@@ -62,6 +62,7 @@ audio{width:100%;margin-top:10px}
 .uploads{display:flex;gap:16px;flex-wrap:wrap;margin-top:12px;padding-top:12px;border-top:1px dashed #d4af3730}
 .uploads label{font-size:13.5px;color:#c9bb98}.uploads input[type=file]{width:auto;max-width:210px;padding:7px 10px;font-size:13px;margin:3px 0 0}
 .settingsCard{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.tgFields{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%;margin-top:6px}.tgFields label{font-size:13.5px;color:#c9bb98;display:block}.tgFields input{margin:4px 0 0}.tgBtns{display:flex;gap:10px;flex-wrap:wrap;width:100%}@media(max-width:640px){.tgFields{grid-template-columns:1fr}}
 .switch{display:flex;align-items:center;gap:10px;cursor:pointer;font-size:16px}
 .switch input{width:22px;height:22px;accent-color:#c9972f;margin:0}
 .loginCard{max-width:440px;margin:40px auto;text-align:center;padding:34px 28px}
@@ -178,7 +179,17 @@ $('#app').innerHTML=`<div class="wrap"><div class="adminHead"><h1 class="pageTit
 <div class="stat"><div class="n">$${rev.toFixed(2)}</div><div class="l">ចំណូលអនុម័តរួច</div></div>
 <div class="stat"><div class="n">${d.books.length}</div><div class="l">សៀវភៅក្នុងហាង</div></div></div>
 <div class="panel settingsCard"><b style="color:#f0d27a">⚙️ ការកំណត់</b>
-<label class="switch"><input type="checkbox" ${d.settings.showCopiesSold?'checked':''} onchange="toggleSold(this.checked)"> បង្ហាញចំនួនលក់បាន (Show copies sold)</label></div>
+<label class="switch"><input type="checkbox" ${d.settings.showCopiesSold?'checked':''} onchange="toggleSold(this.checked)"> បង្ហាញចំនួនលក់បាន (Show copies sold)</label>
+<div class="tgFields">
+<div><label>✈️ Telegram Bot Token ${d.settings.telegramTokenSet?'· ✅ បានកំណត់រួច':'· ❌ មិនទាន់កំណត់'}</label>
+<input type="password" id="tg-token" autocomplete="off" placeholder="${d.settings.telegramTokenSet?'•••••••• (ទុកទទេ = រក្សាដដែល)':'ឧ. 123456789:AA... ពី @BotFather'}"></div>
+<div><label>Telegram Chat ID</label>
+<input type="text" id="tg-chat" autocomplete="off" inputmode="numeric" placeholder="ឧ. 123456789" value="${esc(d.settings.telegramChatId||'')}"></div>
+</div>
+<p class="muted" style="width:100%;margin:2px 0">ពេលមានកម្ម៉ង់ថ្មី សារនឹងផ្ញើទៅ Telegram នេះភ្លាម (កូដ សៀវភៅ សរុប ឈ្មោះ ទូរស័ព្ទ)។ Token រក្សាទុកតែក្នុង server មិនបង្ហាញចេញក្រៅទេ។</p>
+<div class="tgBtns"><button class="btn sm" onclick="saveTelegram()">💾 រក្សាទុក Telegram</button>
+<button class="btn ghost sm" onclick="testTelegram()">✈️ សាកផ្ញើសារ Test</button>
+${d.settings.telegramTokenSet?'<button class="btn danger sm" onclick="clearTelegramToken()">លុប Token</button>':''}</div></div>
 <h2 class="secTitle">កម្ម៉ង់ · Orders (${d.orders.length})</h2>
 ${d.orders.map(o=>`<div class="orderRow"><div><span class="code">${o.code}</span><span class="pill ${o.status}">${o.status==='pending'?'រង់ចាំពិនិត្យ':o.status==='approved'?'អនុម័តរួច':'បដិសេធ'}</span>
 <div class="who">👤 ${esc(o.name)} · 📱 ${esc(o.phone)}</div>
@@ -211,6 +222,15 @@ async function deleteOrder(code){if(!await askConfirm('លុបកម្ម៉�
 const r=await fetch('/api/admin/order-delete',{method:'POST',headers:AH(),body:JSON.stringify({code})});
 const d=await r.json().catch(()=>({}));if(!r.ok)return alert(d.error||'លុបមិនបាន');adminPage()}
 async function toggleSold(v){await fetch('/api/admin/settings',{method:'POST',headers:AH(),body:JSON.stringify({showCopiesSold:v})});load()}
+async function saveTelegram(silent){const r=await fetch('/api/admin/settings',{method:'POST',headers:AH(),body:JSON.stringify({telegramBotToken:$('#tg-token').value,telegramChatId:$('#tg-chat').value})});
+const d=await r.json().catch(()=>({}));if(!r.ok){alert(d.error||'រក្សាទុកមិនបាន');return false}
+if(!silent){alert('រក្សាទុក Telegram រួច ✅');adminPage()}return true}
+async function testTelegram(){if(!await saveTelegram(true))return;
+const r=await fetch('/api/admin/telegram-test',{method:'POST',headers:AH(),body:'{}'});
+const d=await r.json().catch(()=>({}));alert(r.ok?'ផ្ញើសារ Test រួច ✅ មើលក្នុង Telegram':(d.error||'ផ្ញើមិនបាន'));if(r.ok)adminPage()}
+async function clearTelegramToken(){if(!await askConfirm('លុប Telegram Bot Token មែនទេ? ការជូនដំណឹងកម្ម៉ង់នឹងឈប់'))return;
+const r=await fetch('/api/admin/settings',{method:'POST',headers:AH(),body:JSON.stringify({telegramBotTokenClear:true})});
+const d=await r.json().catch(()=>({}));if(!r.ok)return alert(d.error||'លុបមិនបាន');alert('លុប Token រួច');adminPage()}
 async function viewSlip(code){const r=await fetch('/api/admin/slip/'+code,{headers:{'x-admin-token':sessionStorage.adminToken}});const b=await r.blob();
 document.getElementById('slip-'+code).innerHTML=`<img src="${URL.createObjectURL(b)}">`}
 async function saveBook(id){await fetch('/api/admin/books/'+id,{method:'POST',headers:AH(),body:JSON.stringify({price:+$('#pr-'+id).value,pages:+$('#pg-'+id).value||null,preorder:$('#pre-'+id).checked})});alert('Saved ✅');load()}
