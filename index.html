@@ -1,0 +1,115 @@
+<!doctype html><html lang="km"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>បណ្ណាគារ លំហអារម្មណ៍ — បណ្ណាគារសៀវភៅអេឡិចត្រូនិច</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0a0a0a;color:#f5efe0;font-family:'Kantumruy Pro','Noto Sans Khmer',system-ui,sans-serif}
+a{color:#d4af37}header{position:sticky;top:0;z-index:20;background:#000e;border-bottom:1px solid #d4af3755;display:flex;gap:12px;align-items:center;padding:12px 18px;flex-wrap:wrap}
+.logo{font-weight:800;color:#d4af37;font-size:20px;cursor:pointer}.sp{flex:1}
+.btn{background:#d4af37;color:#000;border:0;border-radius:10px;padding:10px 16px;font-weight:700;cursor:pointer}
+.btn.ghost{background:transparent;color:#d4af37;border:1px solid #d4af37}.btn:disabled{opacity:.45}
+.hero{text-align:center;padding:44px 18px 24px;background:radial-gradient(ellipse at top,#2a2110,#0a0a0a 70%)}
+.hero h1{color:#d4af37;margin:6px}.wrap{max-width:1180px;margin:auto;padding:18px}
+input,select{width:100%;padding:11px;border-radius:10px;border:1px solid #d4af3766;background:#161616;color:#fff;margin:6px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:16px}
+.card{background:#141414;border:1px solid #d4af3733;border-radius:14px;overflow:hidden;cursor:pointer}
+.card img{width:100%;aspect-ratio:2/3;object-fit:cover;display:block;background:#222}
+.card .b{padding:10px}.price{color:#d4af37;font-weight:800}.badge{display:inline-block;background:#d4af37;color:#000;border-radius:20px;padding:2px 9px;font-size:12px;font-weight:700;margin:2px}
+.badge.pre{background:#7a2e2e;color:#fff}.muted{color:#bdb49b;font-size:14px}
+.detail{display:grid;grid-template-columns:300px 1fr;gap:24px}@media(max-width:700px){.detail{grid-template-columns:1fr}}
+.detail img.cover{width:100%;border-radius:14px}.prev{display:flex;gap:8px;overflow:auto}.prev img{height:220px;border-radius:8px;cursor:pointer}
+.panel{background:#141414;border:1px solid #d4af3744;border-radius:14px;padding:18px;margin:14px 0}
+.khqr{max-width:320px;width:100%;border-radius:12px;background:#fff}
+#stickyOrders{display:none}@media(max-width:700px){#stickyOrders{display:block;position:fixed;left:12px;right:12px;bottom:12px;z-index:30;text-align:center}}
+table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid #333;padding:8px;text-align:left;vertical-align:top}
+</style></head><body>
+<header><div class="logo" onclick="go('#/')">📚 បណ្ណាគារ លំហអារម្មណ៍</div><span class="muted">Khmer E-Book Store</span><div class="sp"></div>
+<button class="btn ghost" onclick="go('#/vip')">VIP</button>
+<button class="btn" onclick="go('#/orders')">ពិនិត្យការកម្ម៉ង់ / ទាញយកសៀវភៅ</button>
+<button class="btn ghost" onclick="go('#/cart')">🛒 <span id="cartN">0</span></button></header>
+<main id="app"></main>
+<a id="stickyOrders" class="btn" href="#/orders">ពិនិត្យការកម្ម៉ង់ / ទាញយកសៀវភៅ</a>
+<script>
+let CAT={books:[],settings:{}},cart=JSON.parse(localStorage.cart||'[]');
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const khr=p=>'៛'+Math.round(p*(CAT.settings.khrRate||4100)/100)*100 .toLocaleString();
+function go(h){location.hash=h}function saveCart(){localStorage.cart=JSON.stringify(cart);$('#cartN').textContent=cart.length}
+async function load(){CAT=await(await fetch('/api/catalog')).json();saveCart();route()}
+function card(b){return `<div class="card" onclick="go('#/book/${b.id}')">${b.cover?`<img loading="lazy" src="${b.cover}">`:'<div style="aspect-ratio:2/3;display:grid;place-items:center">📖</div>'}<div class="b">
+${b.hasAudio?'<span class="badge">🎧 មានសម្លេង</span>':''}${b.preorder?'<span class="badge pre">Pre-Order កំពុងកែសម្រួល</span>':''}${b.importNeeded?'<span class="badge pre">Import needed</span>':''}
+<div>${esc(b.title)}</div><div class="muted">${b.pages?b.pages+' ទំព័រ · ':''}PDF ខ្មែរ${b.copiesSold!==undefined?' · លក់បាន '+b.copiesSold:''}</div>
+<div class="price">$${b.price.toFixed(2)} <span class="muted">(${khr(b.price)})</span></div></div></div>`}
+function home(){const q=($('#q')?.value||'').toLowerCase();const list=CAT.books.filter(b=>b.title.toLowerCase().includes(q));
+$('#app').innerHTML=`<section class="hero"><div class="muted">បណ្ណាគារសៀវភៅអេឡិចត្រូនិច · Khmer E-Book Store</div>
+<h1>Khmer e-books, verified, then yours.</h1><p>បង់តាម Bakong KHQR ផ្ញើ slip យើងពិនិត្យ (៧ព្រឹក–១០យប់) រួច download បើកភ្លាម។</p>
+<p class="muted">PDF, checked by hand · Bakong KHQR (ABA, ACLEDA, Wing) · Telegram <a href="https://t.me/HR6866662">@HR6866662</a> · 071 686 6662</p></section>
+<div class="wrap"><h2>Our shelf — E-books on sale now (${list.length})</h2>
+<input id="q" placeholder="ស្វែងរកសៀវភៅ…" value="${esc(q)}" oninput="home();let i=$('#q');i.focus();i.setSelectionRange(i.value.length,i.value.length)">
+<div class="grid">${list.map(card).join('')}</div></div>`}
+function detail(id){const b=CAT.books.find(x=>x.id===id);if(!b)return home();
+$('#app').innerHTML=`<div class="wrap"><button class="btn ghost" onclick="go('#/')">← ធ្នើសៀវភៅ</button><div class="detail" style="margin-top:16px">
+<div>${b.cover?`<img class="cover" src="${b.cover}">`:''}</div><div>
+${b.hasAudio?'<span class="badge">🎧 មានសម្លេង</span>':''}${b.preorder?'<span class="badge pre">Pre-Order កំពុងកែសម្រួល</span>':''}
+<h1>${esc(b.title)}</h1><p class="muted">${esc(b.author)} · ${b.pages?b.pages+' ទំព័រ · ':''}${b.chapters?b.chapters+' ជំពូក · ':''}PDF ខ្មែរ</p>
+<p>${esc(b.description||'')}</p><h2 class="price">$${b.price.toFixed(2)} (${khr(b.price)})</h2>
+${b.hasAudio&&b.audioReady?`<div class="panel">🎧 ស្ដាប់សាកល្បង ១ នាទីដំបូង<br><audio controls src="/api/audio-preview/${b.id}"></audio></div>`:b.hasAudio?'<p class="muted">🎧 មានសម្លេង (audio import needed)</p>':''}
+${b.preorder?`<a class="btn" href="https://t.me/HR6866662" target="_blank">ចុះឈ្មោះ Pre-Order តាម Telegram</a><p class="muted">មិនទាន់បង់ប្រាក់ទេ</p>`
+:b.importNeeded?'<button class="btn" disabled>PDF ត្រូវនាំចូលសិន</button>'
+:`<button class="btn" onclick="addCart('${b.id}')">ដាក់ក្នុងកន្ត្រក</button> <button class="btn ghost" onclick="addCart('${b.id}');go('#/cart')">ទិញឥឡូវ</button>`}
+<h3>សាកអាន</h3><div class="prev">${(b.previews||[]).map(p=>`<img src="${p}" onclick="window.open('${p}')">`).join('')||'<span class="muted">មិនទាន់មានរូបសាកអាន</span>'}</div>
+</div></div></div>`}
+function addCart(id){if(!cart.includes(id))cart.push(id);saveCart();alert('ដាក់ក្នុងកន្ត្រករួច ✅')}
+function cartPage(){const items=cart.map(id=>CAT.books.find(b=>b.id===id)).filter(Boolean);const total=items.reduce((s,b)=>s+b.price,0);
+$('#app').innerHTML=`<div class="wrap"><h1>កន្ត្រក / Checkout</h1>${items.map(b=>`<div class="panel">${esc(b.title)} — <b class="price">$${b.price.toFixed(2)}</b> <button class="btn ghost" onclick="cart=cart.filter(x=>x!=='${b.id}');saveCart();cartPage()">ដកចេញ</button></div>`).join('')||'<p>កន្ត្រកទទេ</p>'}
+<div class="panel"><h3>សរុប $${total.toFixed(2)} (${khr(total)})</h3><p class="muted">VIP Silver/Gold បញ្ចុះតម្លៃស្វ័យប្រវត្តិតាមលេខទូរស័ព្ទ។ ស្កេន KHQR រួចភ្ជាប់ slip៖</p>
+<img class="khqr" src="/khqr.jpg"><input id="name" placeholder="ឈ្មោះ"><input id="phone" placeholder="លេខទូរស័ព្ទ (សម្រាប់ download/VIP)">
+<label>រូប slip <input type="file" id="slip" accept="image/*"></label>
+<button class="btn" onclick="checkout()">ផ្ញើការកម្ម៉ង់</button><div id="msg"></div></div></div>`}
+async function checkout(){const f=$('#slip').files[0];if(!f)return alert('សូមភ្ជាប់ slip');
+const slip=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(f)});
+const res=await fetch('/api/orders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:$('#name').value,phone:$('#phone').value,items:cart,slip})});
+const d=await res.json();if(!res.ok)return alert(d.error);
+cart=[];saveCart();$('#app').innerHTML=`<div class="wrap"><div class="panel"><h1>✅ ទទួលការកម្ម៉ង់រួច</h1>
+<p>លេខកូដ៖ <b style="font-size:24px;color:#d4af37">${d.code}</b> · សរុប $${d.total.toFixed(2)}${d.discount?' · VIP បញ្ចុះ $'+d.discount.toFixed(2):''}</p>
+<p>⚠️ រក្សាលេខកូដនេះទុក! យើងពិនិត្យ slip ៧ព្រឹក–១០យប់ រួចចូល «ពិនិត្យការកម្ម៉ង់» ដោយលេខកូដ + ទូរស័ព្ទ ដើម្បី download។</p>
+<button class="btn" onclick="go('#/orders')">ពិនិត្យការកម្ម៉ង់ / ទាញយកសៀវភៅ</button></div></div>`}
+function ordersPage(){$('#app').innerHTML=`<div class="wrap"><h1>ពិនិត្យការកម្ម៉ង់របស់ខ្ញុំ</h1><div class="panel">
+<input id="code" placeholder="លេខកូដកម្ម៉ង់ (DS…)"><input id="phone" placeholder="លេខទូរស័ព្ទ">
+<button class="btn" onclick="lookup()">ពិនិត្យ / ទាញយក</button><div id="out"></div></div></div>`}
+async function lookup(){const res=await fetch('/api/orders/lookup',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:$('#code').value,phone:$('#phone').value})});
+const d=await res.json();$('#out').innerHTML=res.ok?`<p>ស្ថានភាព៖ <b>${d.order.status}</b> · $${d.order.total.toFixed(2)} · VIP: ${d.vip.tier||'—'} (សរុបអនុម័ត $${d.vip.total.toFixed(2)})</p>
+${d.order.items.map(i=>`<div>${esc(i.title)}</div>`).join('')}
+${d.links.map(l=>`<p><a class="btn" href="${l.url}">⬇ Download ${esc(l.title)} (${l.type.toUpperCase()})</a></p>`).join('')||'<p class="muted">រង់ចាំការអនុម័ត slip សិន</p>'}`:'<p>'+esc(d.error)+'</p>'}
+function vipPage(){$('#app').innerHTML=`<div class="wrap"><h1>VIP</h1><div class="panel"><p>មិនបង់ថ្លៃ មិនចុះឈ្មោះ — គិតតាមលេខទូរស័ព្ទកម្ម៉ង់ដែលអនុម័តរួច៖</p>
+<p>🥈 Silver $30–&lt;$50 = បញ្ចុះ 5%<br>🥇 Gold $50+ = បញ្ចុះ 10%</p><p class="muted">ពិនិត្យស្ថានភាពនៅទំព័រ «ពិនិត្យការកម្ម៉ង់»</p></div></div>`}
+function adminPage(){const t=sessionStorage.adminToken;
+if(!t){$('#app').innerHTML=`<div class="wrap"><h1>Admin</h1><div class="panel"><input type="password" id="pass" placeholder="Admin passcode">
+<button class="btn" onclick="adminLogin()">ចូល · Unlock</button></div></div>`;return}
+fetch('/api/admin/orders',{headers:{'x-admin-token':t}}).then(r=>r.json()).then(d=>{
+if(d.error){sessionStorage.removeItem('adminToken');return adminPage()}
+$('#app').innerHTML=`<div class="wrap"><h1>Store Admin</h1>
+<label><input type="checkbox" style="width:auto" ${d.settings.showCopiesSold?'checked':''} onchange="toggleSold(this.checked)"> បង្ហាញចំនួនលក់បាន (Show copies sold)</label>
+<h2>Orders (${d.orders.length})</h2>${d.orders.map(o=>`<div class="panel"><b>${o.code}</b> ${esc(o.name)} ${esc(o.phone)} · $${o.total.toFixed(2)} · <b>${o.status}</b><br>
+${o.items.map(i=>esc(i.title)).join('<br>')}<br><button class="btn ghost" onclick="viewSlip('${o.code}')">មើល slip</button>
+<button class="btn" onclick="setStatus('${o.code}','approved')">Approve</button> <button class="btn ghost" onclick="setStatus('${o.code}','rejected')">Reject</button><div id="slip-${o.code}"></div></div>`).join('')}
+<h2>Books (${d.books.length})</h2>${d.books.map(b=>`<div class="panel"><b>${b.num}. ${esc(b.title)}</b> ${b.importNeeded?'(import-needed)':''}<br>
+តម្លៃ $<input style="width:90px;display:inline" id="pr-${b.id}" type="number" step="0.01" value="${b.price}">
+ទំព័រ <input style="width:80px;display:inline" id="pg-${b.id}" type="number" value="${b.pages||''}">
+<label><input type="checkbox" style="width:auto" id="pre-${b.id}" ${b.preorder?'checked':''}> Pre-Order កំពុងកែសម្រួល</label>
+<button class="btn" onclick="saveBook('${b.id}')">Save</button><br>
+PDF <input type="file" style="width:auto" accept=".pdf" onchange="uploadBook('${b.id}','pdf',this)">
+Audio <input type="file" style="width:auto" accept=".mp3" onchange="uploadBook('${b.id}','audio',this)">
+Cover <input type="file" style="width:auto" accept="image/*" onchange="uploadBook('${b.id}','cover',this)"></div>`).join('')}</div>`})}
+async function adminLogin(){const r=await fetch('/api/admin/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({passcode:$('#pass').value})});
+const d=await r.json();if(!r.ok)return alert(d.error);sessionStorage.adminToken=d.token;adminPage()}
+const AH=()=>({'Content-Type':'application/json','x-admin-token':sessionStorage.adminToken});
+async function setStatus(code,status){await fetch('/api/admin/order-status',{method:'POST',headers:AH(),body:JSON.stringify({code,status})});adminPage()}
+async function toggleSold(v){await fetch('/api/admin/settings',{method:'POST',headers:AH(),body:JSON.stringify({showCopiesSold:v})});load()}
+async function viewSlip(code){const r=await fetch('/api/admin/slip/'+code,{headers:{'x-admin-token':sessionStorage.adminToken}});const b=await r.blob();
+document.getElementById('slip-'+code).innerHTML=`<img style="max-width:360px;width:100%" src="${URL.createObjectURL(b)}">`}
+async function saveBook(id){await fetch('/api/admin/books/'+id,{method:'POST',headers:AH(),body:JSON.stringify({price:+$('#pr-'+id).value,pages:+$('#pg-'+id).value||null,preorder:$('#pre-'+id).checked})});alert('Saved ✅');load()}
+async function uploadBook(id,kind,input){const f=input.files[0];if(!f)return;const data=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(f)});
+const res=await fetch('/api/admin/books/'+id,{method:'POST',headers:AH(),body:JSON.stringify({upload:{kind,data}})});alert(res.ok?'Upload រួច ✅':'បរាជ័យ');load()}
+function route(){const h=location.hash||'#/';window.scrollTo(0,0);
+if(h.startsWith('#/book/'))detail(h.slice(7));else if(h==='#/cart')cartPage();else if(h==='#/orders')ordersPage();
+else if(h==='#/vip')vipPage();else if(h==='#/admin')adminPage();else home()}
+addEventListener('hashchange',route);load();
+</script></body></html>
