@@ -625,8 +625,8 @@ function vipPage(){$('#app').innerHTML=`<div class="wrap">
 <p>💡 <b>ចំណាំសំខាន់៖</b> ការបញ្ចុះចាប់ផ្តើមពី<b>កម្ម៉ង់បន្ទាប់</b> បន្ទាប់ពីកម្ម៉ង់ដែលធ្វើឱ្យអ្នកដល់កម្រិតត្រូវបានអនុម័តរួច។ ឧទាហរណ៍ អ្នកមានសរុប $28 ហើយកម្ម៉ង់បន្ថែម $2.99 — កម្ម៉ង់នេះនៅបង់ពេញ $2.99 សិន ពេលអនុម័តរួចសរុបក្លាយជា $30.99 អ្នកក្លាយជា Silver ហើយកម្ម៉ង់បន្ទាប់ទៅបញ្ចុះ 5% គ្រប់ដង។</p></div>
 
 <div class="panel"><h3 style="margin-top:0">🔍 ពិនិត្យកម្រិត VIP របស់ខ្ញុំ</h3>
-<p class="muted">ដាក់លេខកូដកម្ម៉ង់ណាមួយរបស់អ្នក (DS…) និងលេខទូរស័ព្ទដែលប្រើកម្ម៉ង់ ប្រព័ន្ធនឹងបង្ហាញកម្រិត និងទឹកប្រាក់អនុម័តរួចសរុបរបស់អ្នក។</p>
-<input id="vipCode" placeholder="លេខកូដកម្ម៉ង់ (DS…)"><input id="vipPhone" placeholder="លេខទូរស័ព្ទ">
+<p class="muted">ដាក់តែលេខទូរស័ព្ទដែលអ្នកប្រើកម្ម៉ង់ប៉ុណ្ណោះ ប្រព័ន្ធនឹងបង្ហាញកម្រិត និងទឹកប្រាក់អនុម័តរួចសរុបរបស់អ្នក។</p>
+<input id="vipPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="លេខទូរស័ព្ទ" onkeydown="if(event.key==='Enter')vipCheck()">
 <button class="btn" onclick="vipCheck()">ពិនិត្យកម្រិត VIP</button><div id="vipOut"></div></div>
 
 <h2 style="margin:30px 0 4px">❓ សំណួរញឹកញាប់</h2>
@@ -637,15 +637,15 @@ function vipPage(){$('#app').innerHTML=`<div class="wrap">
 <details><summary>កម្រិត VIP មានថ្ងៃផុតកំណត់ទេ? ធ្លាក់កម្រិតវិញទេ?</summary><p>គ្មានថ្ងៃផុតកំណត់ទេ ហើយមិនធ្លាក់កម្រិតវិញដែរ។ ទឹកប្រាក់សន្សំបូករហូត ដល់ Silver ហើយនៅ Silver ដល់ Gold ហើយនៅ Gold ជារៀងរហូត។</p></details>
 <details><summary>បញ្ចុះតម្លៃប្រើបានជាមួយសៀវភៅគ្រប់ប្រភេទទេ?</summary><p>បានគ្រប់សៀវភៅដែលបើកលក់ក្នុងហាង រួមទាំងសៀវភៅមានសម្លេងផង។ បញ្ចុះគិតលើទឹកប្រាក់សរុបក្នុងកន្ត្រក ទោះទិញមួយក្បាល ឬច្រើនក្បាលក្នុងកម្ម៉ង់តែមួយក៏ដោយ។</p></details>
 <details><summary>ហេតុអ្វីកម្ម៉ង់របស់ខ្ញុំមិនឃើញបញ្ចុះ?</summary><p>មូលហេតុទូទៅមាន ៣៖ (១) ទឹកប្រាក់អនុម័តរួចសរុបរបស់អ្នកមិនទាន់ដល់ $30; (២) កម្ម៉ង់ដែលធ្វើឱ្យដល់កម្រិតមិនទាន់ត្រូវបានអនុម័តនៅឡើយ — ការបញ្ចុះចាប់ផ្តើមពីកម្ម៉ង់បន្ទាប់ក្រោយអនុម័ត; (៣) អ្នកបានដាក់លេខទូរស័ព្ទខុសពីលេខដែលធ្លាប់កម្ម៉ង់។ ពិនិត្យកម្រិតរបស់អ្នកនៅប្រអប់ខាងលើ ឬទាក់ទង Telegram @HR6866662 / 071 686 6662។</p></details>
-<details><summary>ពិនិត្យថាខ្ញុំដល់កម្រិតណាហើយយ៉ាងណា?</summary><p>ប្រើប្រអប់ «ពិនិត្យកម្រិត VIP» ខាងលើ ដោយដាក់លេខកូដកម្ម៉ង់ និងលេខទូរស័ព្ទរបស់អ្នក។ ឬចូលទំព័រ «ពិនិត្យការកម្ម៉ង់» ក៏បង្ហាញកម្រិត VIP និងទឹកប្រាក់សរុបដែរ។</p></details>
+<details><summary>ពិនិត្យថាខ្ញុំដល់កម្រិតណាហើយយ៉ាងណា?</summary><p>ប្រើប្រអប់ «ពិនិត្យកម្រិត VIP» ខាងលើ ដោយដាក់តែលេខទូរស័ព្ទរបស់អ្នកប៉ុណ្ណោះ។</p></details>
 </div>
 <div style="text-align:center;margin:26px 0"><button class="btn" onclick="go('#/')">📚 មើលសៀវភៅទាំងអស់</button></div>
 </div>`}
 async function vipCheck(){const out=$('#vipOut');out.innerHTML='<p class="muted">កំពុងពិនិត្យ…</p>';
-try{const res=await fetch('/api/orders/lookup',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:$('#vipCode').value,phone:$('#vipPhone').value})});
-const d=await res.json();if(!res.ok){out.innerHTML='<p>'+esc(d.error||'រកមិនឃើញ — ពិនិត្យលេខកូដ និងទូរស័ព្ទ')+'</p>';return}
-const t=d.vip.total,tier=d.vip.tier,pct=Math.min(100,t/50*100);
-const next=tier==='Gold'?'🥇 អ្នកនៅកម្រិតខ្ពស់បំផុត Gold ហើយ — បញ្ចុះ 10% គ្រប់កម្ម៉ង់!':tier==='Silver'?'🥈 អ្នកជា Silver (បញ្ចុះ 5%) — ទិញបន្ថែម <b>$'+(50-t).toFixed(2)+'</b> ទៀតដល់ Gold បញ្ចុះ 10%':'ទិញបន្ថែម <b>$'+(30-t).toFixed(2)+'</b> ទៀតដល់ Silver បញ្ចុះ 5%';
+try{const res=await fetch('/api/vip/check',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({phone:$('#vipPhone').value})});
+const d=await res.json();if(!res.ok){out.innerHTML='<p>'+esc(d.error||'ពិនិត្យលេខទូរស័ព្ទម្តងទៀត')+'</p>';return}
+const t=d.approvedTotal,tier=d.tier,pct=Math.min(100,t/50*100);
+const next=tier==='Gold'?'🥇 អ្នកនៅកម្រិតខ្ពស់បំផុត Gold ហើយ — បញ្ចុះ 10% គ្រប់កម្ម៉ង់!':tier==='Silver'?'🥈 អ្នកជា Silver (បញ្ចុះ 5%) — ទិញបន្ថែម <b>$'+d.nextTierRemaining.toFixed(2)+'</b> ទៀតដល់ Gold បញ្ចុះ 10%':'ទិញបន្ថែម <b>$'+d.nextTierRemaining.toFixed(2)+'</b> ទៀតដល់ Silver បញ្ចុះ 5%';
 out.innerHTML=`<p style="font-size:19px">កម្រិតរបស់អ្នក៖ <b>${tier==='Gold'?'🥇 Gold — បញ្ចុះ 10%':tier==='Silver'?'🥈 Silver — បញ្ចុះ 5%':'📚 អតិថិជនទូទៅ'}</b><br>ទឹកប្រាក់អនុម័តរួចសរុប៖ <b>$${t.toFixed(2)}</b></p>
 <div class="vipProg"><div class="vipProgFill" style="width:${pct}%"></div></div>
 <p class="muted" style="display:flex;justify-content:space-between;margin:0"><span>$0</span><span>🥈 $30</span><span>🥇 $50</span></p><p>${next}</p>`}
