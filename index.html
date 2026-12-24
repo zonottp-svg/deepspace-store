@@ -60,7 +60,7 @@ function addCart(id){if(!cart.includes(id))cart.push(id);saveCart();alert('ដ�
 function cartPage(){const items=cart.map(id=>CAT.books.find(b=>b.id===id)).filter(Boolean);const total=items.reduce((s,b)=>s+b.price,0);
 $('#app').innerHTML=`<div class="wrap"><h1>កន្ត្រក / Checkout</h1>${items.map(b=>`<div class="panel">${esc(b.title)} — <b class="price">$${b.price.toFixed(2)}</b> <button class="btn ghost" onclick="cart=cart.filter(x=>x!=='${b.id}');saveCart();cartPage()">ដកចេញ</button></div>`).join('')||'<p>កន្ត្រកទទេ</p>'}
 <div class="panel"><h3>សរុប $${total.toFixed(2)} (${khr(total)})</h3><p class="muted">VIP Silver/Gold បញ្ចុះតម្លៃស្វ័យប្រវត្តិតាមលេខទូរស័ព្ទ។ ស្កេន KHQR រួចភ្ជាប់ slip៖</p>
-<img class="khqr" src="/khqr.jpg"><input id="name" placeholder="ឈ្មោះ"><input id="phone" placeholder="លេខទូរស័ព្ទ (សម្រាប់ download/VIP)">
+<img class="khqr" src="https://raw.githubusercontent.com/zonottp-svg/deepspace-store/main/deepspace-images-part1/public/khqr.jpg"><input id="name" placeholder="ឈ្មោះ"><input id="phone" placeholder="លេខទូរស័ព្ទ (សម្រាប់ download/VIP)">
 <label>រូប slip <input type="file" id="slip" accept="image/*"></label>
 <button class="btn" onclick="checkout()">ផ្ញើការកម្ម៉ង់</button><div id="msg"></div></div></div>`}
 async function checkout(){const f=$('#slip').files[0];if(!f)return alert('សូមភ្ជាប់ slip');

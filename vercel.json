@@ -3,18 +3,6 @@
     {
       "source": "/api/:path*",
       "destination": "/api/index.js?path=:path*"
-    },
-    {
-      "source": "/covers/:file*",
-      "destination": "/api/index.js?path=__static/covers/:file*"
-    },
-    {
-      "source": "/previews/:file*",
-      "destination": "/api/index.js?path=__static/previews/:file*"
-    },
-    {
-      "source": "/khqr.jpg",
-      "destination": "/api/index.js?path=__static/khqr.jpg"
     }
   ],
   "functions": {
@@ -22,5 +10,7 @@
       "includeFiles": "{public/**,data/catalog.json,deepspace-images-part*/public/**,index.html}",
       "maxDuration": 60
     }
-  }
+  },
+  "framework": null,
+  "outputDirectory": "."
 }
