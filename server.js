@@ -81,7 +81,13 @@ const server=http.createServer(async(req,res)=>{
   }
   // SPA static
   let file=path.join(PUB,p==='/'?'index.html':p);
-  if(!file.startsWith(PUB)||!fs.existsSync(file)||fs.statSync(file).isDirectory())file=path.join(PUB,'index.html');
+  if(!file.startsWith(PUB)||!fs.existsSync(file)||fs.statSync(file).isDirectory()){
+    file=path.join(PUB,'index.html');
+    for(const part of ['deepspace-images-part1','deepspace-images-part2','deepspace-images-part3']){
+      const alt=path.join(ROOT,part,'public',p);
+      if(alt.startsWith(path.join(ROOT,part))&&fs.existsSync(alt)&&!fs.statSync(alt).isDirectory()){file=alt;break}
+    }
+  }
   res.writeHead(200,{'Content-Type':mime[path.extname(file)]||'application/octet-stream'});fs.createReadStream(file).pipe(res);
  }catch(e){json(res,500,{error:e.message})}
 });
