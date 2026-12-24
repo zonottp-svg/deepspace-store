@@ -316,6 +316,26 @@ textarea:focus{border-color:#e8c766;box-shadow:0 0 0 3px #d4af3726}
 .shareBtn:hover{background:#c9972f;color:#171106}
 #toast{position:fixed;left:50%;bottom:96px;transform:translate(-50%,16px);background:#171310;border:1px solid #c9a227;color:#fff6de;padding:13px 22px;border-radius:999px;font:700 15px 'Kantumruy Pro',sans-serif;z-index:200;opacity:0;pointer-events:none;transition:.3s;box-shadow:0 16px 40px #000c}
 #toast.show{opacity:1;transform:translate(-50%,0)}
+/* Ebook flip reader */
+#readerModal{display:none;position:fixed;inset:0;z-index:300;background:rgba(5,4,2,.96);flex-direction:column;color:#fff6de}
+#readerModal.open{display:flex}
+.readerBar{display:flex;align-items:center;gap:8px;padding:10px 12px;background:#171310;border-bottom:1px solid #c9a22766;flex-wrap:wrap}
+.readerBar .rtitle{flex:1;min-width:120px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.readerBar button{background:#2a2113;color:#f0d27a;border:1px solid #c9a22788;border-radius:10px;padding:9px 13px;font:700 15px 'Kantumruy Pro',sans-serif;cursor:pointer}
+.readerBar button:disabled{opacity:.35;cursor:default}
+.readerStage{flex:1;overflow:auto;display:flex;align-items:flex-start;justify-content:center;padding:18px 10px 28px;perspective:1600px;-webkit-overflow-scrolling:touch}
+.readerPage{background:#fffdf4;border-radius:6px;box-shadow:0 24px 60px #000d,0 0 0 1px #c9a22744;transform-origin:left center;max-width:100%}
+.readerPage canvas{display:block;max-width:100%;height:auto;border-radius:6px}
+.readerPage.flipNext{animation:flipNext .45s ease}
+.readerPage.flipPrev{animation:flipPrev .45s ease;transform-origin:right center}
+@keyframes flipNext{0%{transform:rotateY(72deg);opacity:.25}100%{transform:rotateY(0);opacity:1}}
+@keyframes flipPrev{0%{transform:rotateY(-72deg);opacity:.25}100%{transform:rotateY(0);opacity:1}}
+.readerFoot{display:flex;align-items:center;justify-content:center;gap:10px;padding:10px;background:#171310;border-top:1px solid #c9a22766;flex-wrap:wrap}
+.readerFoot button{background:linear-gradient(180deg,#f0d27a,#c9972f);color:#171106;border:0;border-radius:999px;padding:11px 22px;font:800 16px 'Kantumruy Pro',sans-serif;cursor:pointer}
+.readerFoot button:disabled{opacity:.35;cursor:default}
+.readerFoot input{width:64px;text-align:center;background:#0d0a06;color:#fff6de;border:1px solid #c9a22788;border-radius:10px;padding:9px 4px;font:700 15px 'Kantumruy Pro',sans-serif}
+.readerMsg{margin:auto;text-align:center;padding:40px 20px;line-height:2}
+@media(max-width:640px){.readerBar .rtitle{flex-basis:100%;order:-1}.readerStage{padding:10px 4px 20px}}
 </style></head><body><div id="skinBanner" role="banner"></div><div id="promoBanner" role="banner"></div><canvas id="skinFx" aria-hidden="true"></canvas>
 <header><div class="logo" onclick="go('#/')">📚 បណ្ណាគារ លំហអារម្មណ៍</div><span class="muted">Khmer E-Book Store</span><div class="sp"></div>
 <button class="btn ghost" id="installBtn" onclick="installApp()">📲 ដាក់លើអេក្រង់</button>
@@ -323,6 +343,14 @@ textarea:focus{border-color:#e8c766;box-shadow:0 0 0 3px #d4af3726}
 <button class="btn" onclick="go('#/orders')">ពិនិត្យការកម្ម៉ង់ / ទាញយកសៀវភៅ</button>
 <button class="btn ghost" onclick="go('#/cart')">🛒 <span id="cartN">0</span></button></header>
 <main id="app"></main><div id="lightbox" onclick="this.classList.remove('open')"><button aria-label="Close">✕</button><img alt=""></div>
+<div id="readerModal" role="dialog" aria-label="អានសៀវភៅ">
+<div class="readerBar"><div class="rtitle" id="readerTitle">📖 អានសៀវភៅ</div>
+<button onclick="readerZoom(-1)" aria-label="បង្រួម">−</button><span id="readerZoomLbl">100%</span><button onclick="readerZoom(1)" aria-label="ពង្រីក">+</button>
+<button onclick="readerFull()" aria-label="ពេញអេក្រង់">⛶</button><button onclick="closeReader()" aria-label="បិទ">✕ បិទ</button></div>
+<div class="readerStage" id="readerStage"><div class="readerMsg" id="readerMsg">កំពុងបើកសៀវភៅ…</div><div class="readerPage" id="readerPage" style="display:none"><canvas id="readerCanvas"></canvas></div></div>
+<div class="readerFoot"><button id="readerPrev" onclick="readerGo(-1)">◀ មុន</button>
+<span>ទំព័រ <input id="readerPageNo" type="number" min="1" value="1" onchange="readerJump(this.value)"> / <b id="readerTotal">–</b></span>
+<button id="readerNext" onclick="readerGo(1)">បន្ទាប់ ▶</button></div></div>
 <a id="stickyOrders" class="btn" href="#/orders">ពិនិត្យការកម្ម៉ង់ / ទាញយកសៀវភៅ</a>
 <script>
 let CAT={books:[],settings:{}},CATF='all',cart=JSON.parse(localStorage.cart||'[]');
@@ -599,7 +627,7 @@ function ordersPage(){$('#app').innerHTML=`<div class="wrap"><h1>ពិនិត
 async function lookup(){const res=await fetch('/api/orders/lookup',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:$('#code').value,phone:$('#phone').value})});
 const d=await res.json();$('#out').innerHTML=res.ok?`<p>ស្ថានភាព៖ <b>${d.order.status}</b> · $${d.order.total.toFixed(2)}${d.order.promoDiscount?' · 🎄 Christmas 25% -$'+d.order.promoDiscount.toFixed(2):''}${d.order.discount?' · 👑 VIP -$'+d.order.discount.toFixed(2):''} · VIP: ${d.vip.tier||'—'} (សរុបអនុម័ត $${d.vip.total.toFixed(2)})</p>
 ${d.order.items.map(i=>`<div>${esc(i.title)}</div>`).join('')}
-${d.links.map(l=>`<p><a class="btn" href="${l.url}">⬇ Download ${esc(l.title)} (${l.type.toUpperCase()})</a></p>`).join('')||'<p class="muted">រង់ចាំការអនុម័ត slip សិន</p>'}`:'<p>'+esc(d.error)+'</p>'}
+${(window._dlLinks=d.links).map((l,ix)=>`<p>${l.type==='pdf'?`<button class="btn" onclick="openReader(${ix})">📖 អានសៀវភៅ ${esc(l.title)}</button> `:''}<a class="btn ghost" href="${l.url}">⬇ Download ${esc(l.title)} (${l.type.toUpperCase()})</a></p>`).join('')||'<p class="muted">រង់ចាំការអនុម័ត slip សិន</p>'}`:'<p>'+esc(d.error)+'</p>'}
 function vipPage(){$('#app').innerHTML=`<div class="wrap">
 <div class="vipHero"><div class="crown">👑</div><h1>សមាជិក VIP</h1>
 <p style="max-width:720px;margin:auto">ទិញសៀវភៅកាន់តែច្រើន បញ្ចុះតម្លៃកាន់តែច្រើន! ប្រព័ន្ធ VIP របស់បណ្ណាគារ លំហអារម្មណ៍ គិតស្វ័យប្រវត្តិតាម<b>លេខទូរស័ព្ទ</b>ដែលអ្នកប្រើកម្ម៉ង់ — ពេលទឹកប្រាក់កម្ម៉ង់ដែលបានអនុម័តរួចសរុបដល់កម្រិត អ្នកនឹងបានបញ្ចុះតម្លៃគ្រប់កម្ម៉ង់បន្ទាប់ ដោយមិនបាច់ធ្វើអ្វីបន្ថែមទេ។</p>
@@ -821,4 +849,45 @@ async function installApp(){
   d.onclick=e=>{if(e.target===d)d.remove()};document.body.appendChild(d);
 }
 if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}))}
+/* Ebook flip reader (PDF.js, lazy-loaded) */
+let _reader={doc:null,page:1,total:0,zoom:1,rendering:false,url:''};
+function loadPdfJs(){return new Promise((res,rej)=>{if(window.pdfjsLib)return res();
+const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+s.onload=()=>{pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';res()};
+s.onerror=()=>rej(new Error('load'));document.head.appendChild(s)})}
+async function openReader(i){const l=(window._dlLinks||[])[i];if(!l)return;
+_reader={doc:null,page:1,total:0,zoom:1,rendering:false,url:l.url};
+$('#readerTitle').textContent='📖 '+l.title;$('#readerModal').classList.add('open');document.body.style.overflow='hidden';
+$('#readerPage').style.display='none';const msg=$('#readerMsg');msg.style.display='block';msg.textContent='កំពុងបើកសៀវភៅ…';readerSync();
+try{await loadPdfJs();const r=await fetch(l.url);if(!r.ok)throw new Error(r.status);
+const data=await r.arrayBuffer();_reader.doc=await pdfjsLib.getDocument({data}).promise;_reader.total=_reader.doc.numPages;
+msg.style.display='none';$('#readerPage').style.display='block';await readerRender(0)}
+catch(e){msg.textContent='បើកសៀវភៅមិនបានទេ សូមសាក Download ជំនួស ឬពិនិត្យអ៊ីនធឺណិត។'}}
+function closeReader(){$('#readerModal').classList.remove('open');document.body.style.overflow='';
+if(_reader.doc){_reader.doc.destroy();_reader.doc=null}if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}
+function readerSync(){$('#readerPageNo').value=_reader.page;$('#readerTotal').textContent=_reader.total||'–';
+$('#readerPrev').disabled=!_reader.doc||_reader.page<=1;$('#readerNext').disabled=!_reader.doc||_reader.page>=_reader.total;
+$('#readerZoomLbl').textContent=Math.round(_reader.zoom*100)+'%'}
+async function readerRender(dir){if(!_reader.doc||_reader.rendering)return;_reader.rendering=true;
+try{const page=await _reader.doc.getPage(_reader.page);const stage=$('#readerStage');
+const base=page.getViewport({scale:1});const fit=Math.min((stage.clientWidth-24)/base.width,1.6);
+const vp=page.getViewport({scale:fit*_reader.zoom});const cv=$('#readerCanvas');const dpr=Math.min(devicePixelRatio||1,2);
+cv.width=vp.width*dpr;cv.height=vp.height*dpr;cv.style.width=vp.width+'px';
+await page.render({canvasContext:cv.getContext('2d'),viewport:vp,transform:dpr!==1?[dpr,0,0,dpr,0,0]:null}).promise;
+const pg=$('#readerPage');pg.classList.remove('flipNext','flipPrev');void pg.offsetWidth;
+if(dir>0)pg.classList.add('flipNext');else if(dir<0)pg.classList.add('flipPrev');
+stage.scrollTop=0}catch(e){}finally{_reader.rendering=false;readerSync()}}
+function readerGo(d){const n=_reader.page+d;if(n<1||n>_reader.total)return;_reader.page=n;readerRender(d)}
+function readerJump(v){const n=Math.max(1,Math.min(_reader.total||1,parseInt(v)||1));const d=n>_reader.page?1:(n<_reader.page?-1:0);_reader.page=n;readerRender(d)}
+function readerZoom(d){_reader.zoom=Math.max(.6,Math.min(2.5,_reader.zoom+d*.2));readerSync();readerRender(0)}
+function readerFull(){const m=$('#readerModal');if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
+else if(m.requestFullscreen)m.requestFullscreen().catch(()=>{})}
+document.addEventListener('keydown',e=>{if(!$('#readerModal').classList.contains('open'))return;
+if(e.key==='ArrowRight'||e.key===' ')readerGo(1);else if(e.key==='ArrowLeft')readerGo(-1);else if(e.key==='Escape')closeReader()});
+(function(){let x0=null,y0=null;const st=()=>$('#readerStage');
+document.addEventListener('touchstart',e=>{if(!$('#readerModal').classList.contains('open'))return;
+x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});
+document.addEventListener('touchend',e=>{if(x0===null||!$('#readerModal').classList.contains('open'))return;
+const dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;x0=null;
+if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.6)readerGo(dx<0?1:-1)},{passive:true})})();
 </script></body></html>
