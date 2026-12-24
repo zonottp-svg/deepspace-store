@@ -36,7 +36,15 @@ input,select,textarea{width:100%;padding:13px 16px;border-radius:14px;border:1px
 .card .badges{position:absolute;top:10px;left:10px;display:flex;flex-direction:column;gap:6px;align-items:flex-start}
 .card .b{padding:15px}.card .t{font-weight:700;font-size:16.5px;line-height:1.65;min-height:54px;color:#fff6de}.price{color:#f0d27a;font-weight:800;font-size:20px}.price .muted{font-size:13px}
 .badge{display:inline-block;background:linear-gradient(135deg,#f3d67c,#c9972f);color:#171106;border-radius:999px;padding:3px 11px;font-size:12px;font-weight:800;box-shadow:0 6px 16px #0008}
-.badge.pre{background:#8c3030;color:#fff}.muted{color:#c9bb98;font-size:14.5px;line-height:1.7}
+.badge.pre{background:#8c3030;color:#fff}.badge.promo{background:linear-gradient(135deg,#c0392b,#7b1a12);color:#fff}
+.oldPrice{color:#c9bb98;text-decoration:line-through;text-decoration-thickness:2px;font-size:.72em;font-weight:700;margin-right:7px}
+.salePrice{color:#7ee2a0}.promoNote{color:#7ee2a0;font-size:13.5px;font-weight:700}
+#promoBanner{display:none;text-align:center;padding:13px 16px;color:#fff;background:linear-gradient(90deg,#5e0f0f,#b02318 35%,#14663c 65%,#5e0f0f);box-shadow:inset 0 -1px 0 #f3d67c88}
+#promoBanner.show{display:block}
+#promoBanner .big{font-family:Moul,serif;font-size:clamp(16px,3.2vw,24px);line-height:1.7;text-shadow:0 2px 10px #000a}
+#promoBanner .sub{font-size:14px;opacity:.95}
+.cartLines{line-height:2}.cartLines .row{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.cartLines .save{color:#7ee2a0;font-weight:700}.muted{color:#c9bb98;font-size:14.5px;line-height:1.7}
 .detail{display:grid;grid-template-columns:minmax(260px,360px) 1fr;gap:clamp(22px,5vw,54px);align-items:start}
 .detail .coverBox{position:sticky;top:96px}.detail img.cover{width:100%;border-radius:16px;border:1px solid #d4af3755;box-shadow:0 30px 60px #000c}
 .detail h1{font-family:'Kantumruy Pro',sans-serif;font-weight:800;font-size:clamp(25px,3.6vw,38px);line-height:1.5;margin:14px 0;color:#fff6de}.prev{display:flex;gap:12px;overflow-x:auto;padding:6px 2px 14px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}.prev img{height:250px;border-radius:12px;cursor:pointer;border:1px solid #d4af3744;box-shadow:0 14px 30px #0009;scroll-snap-align:start;flex:0 0 auto}#lightbox{display:none;position:fixed;inset:0;background:rgba(0,0,0,.94);z-index:100;align-items:center;justify-content:center;padding:16px}#lightbox.open{display:flex}#lightbox img{max-width:100%;max-height:92vh;border-radius:12px}#lightbox button{position:absolute;top:14px;right:14px;width:48px;height:48px;border-radius:50%;border:1px solid #d4af37;background:#171310;color:#f0d27a;font-size:22px;cursor:pointer}.audioPanel{overflow:visible}.audioPanel audio{display:block;width:100%;max-width:100%}
@@ -304,7 +312,7 @@ textarea:focus{border-color:#e8c766;box-shadow:0 0 0 3px #d4af3726}
 .vipProgFill{height:100%;border-radius:999px;background:linear-gradient(90deg,#9aa7b8,#f0d27a);transition:width .5s}
 @media(max-width:760px){.vipTiers{grid-template-columns:1fr}.vipTier.gold{transform:none}.vipSteps{grid-template-columns:1fr 1fr}.vipTable th,.vipTable td{padding:9px 6px;font-size:14.5px}}
 @media(max-width:440px){.vipSteps{grid-template-columns:1fr}}
-</style></head><body><div id="skinBanner" role="banner"></div><canvas id="skinFx" aria-hidden="true"></canvas>
+</style></head><body><div id="skinBanner" role="banner"></div><div id="promoBanner" role="banner"></div><canvas id="skinFx" aria-hidden="true"></canvas>
 <header><div class="logo" onclick="go('#/')">📚 បណ្ណាគារ លំហអារម្មណ៍</div><span class="muted">Khmer E-Book Store</span><div class="sp"></div>
 <button class="btn ghost" id="installBtn" onclick="installApp()">📲 ដាក់លើអេក្រង់</button>
 <button class="btn ghost" onclick="go('#/vip')">VIP</button>
@@ -316,6 +324,20 @@ textarea:focus{border-color:#e8c766;box-shadow:0 0 0 3px #d4af3726}
 let CAT={books:[],settings:{}},CATF='all',cart=JSON.parse(localStorage.cart||'[]');
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const khr=p=>'៛'+Math.round(p*(CAT.settings.khrRate||4100)/100)*100 .toLocaleString();
+/* --- Christmas promo 25% (25 Dec Asia/Phnom_Penh, or Admin settings.promo25) --- */
+const PROMO_RATE=.25,money=n=>Math.round((+n+Number.EPSILON)*100)/100;
+function promoOn(){if(CAT.settings&&CAT.settings.promo)return!!CAT.settings.promo.active;
+ if(CAT.settings&&CAT.settings.promo25)return true;
+ try{const p=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Phnom_Penh',month:'numeric',day:'numeric'}).formatToParts(new Date());
+  return +p.find(x=>x.type==='month').value===12&&+p.find(x=>x.type==='day').value===25}catch(e){return false}}
+const salePrice=price=>money(price*(1-PROMO_RATE));
+function priceHTML(price,cls=''){if(!promoOn())return `<span class="${cls}">$${price.toFixed(2)}</span> <span class="muted">(${khr(price)})</span>`;
+ const sp=salePrice(price);
+ return `<span class="oldPrice">$${price.toFixed(2)}</span><span class="salePrice ${cls}">$${sp.toFixed(2)}</span> <span class="muted">(${khr(sp)})</span> <span class="promoNote">🎄 -25%</span>`}
+function renderPromo(){const el=document.getElementById('promoBanner');if(!el)return;
+ if(!promoOn()){el.className='';el.innerHTML='';return}
+ el.className='show';
+ el.innerHTML=`<div class="big">🎄 ប្រូម៉ូសិនបុណ្យណូអែល បញ្ចុះ 25% គ្រប់សៀវភៅ! 🎁</div><div class="sub">ថ្ងៃទី ២៥ ធ្នូ តែមួយថ្ងៃប៉ុណ្ណោះ · សមាជិក VIP បញ្ចុះបន្ថែមទៀត (Silver 5% · Gold 10%) លើតម្លៃក្រោយប្រូម៉ូសិន</div>`}
 function go(h){location.hash=h}function openLightbox(src){const l=$('#lightbox');l.querySelector('img').src=src;l.classList.add('open')}function saveCart(){localStorage.cart=JSON.stringify(cart);$('#cartN').textContent=cart.length}
 
 /* --- Seasonal skins: auto by date in Asia/Phnom_Penh --- */
@@ -391,11 +413,11 @@ function startSkinFx(type){if(_skinFxStop){_skinFxStop();_skinFxStop=null}
  raf=requestAnimationFrame(frame);
  _skinFxStop=()=>{cancelAnimationFrame(raf);removeEventListener('resize',resize);ctx.clearRect(0,0,W,H)}}
 applySkin();
-async function load(){CAT=await(await fetch('/api/catalog')).json();saveCart();route()}
+async function load(){CAT=await(await fetch('/api/catalog')).json();renderPromo();saveCart();route()}
 function card(b){return `<div class="card" onclick="go('#/book/${b.id}')"><div class="coverWrap">${b.cover?`<img class="coverImg" loading="lazy" src="${b.cover}">`:'<div style="aspect-ratio:2/3;display:grid;place-items:center;font-size:54px">📖</div>'}<div class="badges">
-${b.hasAudio?'<span class="badge">🎧 មានសម្លេង</span>':''}${b.preorder?'<span class="badge pre">Pre-Order កំពុងកែសម្រួល</span>':''}${b.importNeeded?'<span class="badge pre">Import needed</span>':''}</div></div><div class="b">
+${promoOn()?'<span class="badge promo">🎄 -25%</span>':''}${b.hasAudio?'<span class="badge">🎧 មានសម្លេង</span>':''}${b.preorder?'<span class="badge pre">Pre-Order កំពុងកែសម្រួល</span>':''}${b.importNeeded?'<span class="badge pre">Import needed</span>':''}</div></div><div class="b">
 <div class="t">${esc(b.title)}</div><div class="muted">${b.pages?b.pages+' ទំព័រ · ':''}PDF ខ្មែរ${b.copiesSold!==undefined?' · លក់បាន '+b.copiesSold:''}</div>
-<div class="price">$${b.price.toFixed(2)} <span class="muted">(${khr(b.price)})</span></div></div></div>`}
+<div class="price">${priceHTML(b.price)}</div></div></div>`}
 const CATS=['អភិវឌ្ឍខ្លួន','អាជីវកម្ម & ហិរញ្ញវត្ថុ','ជំនាញ & ការគ្រប់គ្រងគំនិត','រឿងនិទាន','ភាសា','ប្រលោមលោក'];
 const CAT_SELF=new Set([1,3,6,10,11,12,13,14,18,19,21,22,24,28,29,35,39,43]);
 function bookCat(b){if(b.category)return b.category;const n=+(String(b.id).match(/\d+/)||[0])[0];return n===8?CATS[2]:CAT_SELF.has(n)?CATS[0]:CATS[1]}
@@ -454,7 +476,7 @@ function spineShow(el,id){const b=CAT.books.find(x=>x.id===id),tip=$('#spineTip'
   ${b.cover?`<img src="${b.cover}" alt="">`:'<div class="tipNo">📖</div>'}
   <div><div class="tipCat">${esc(bookCat(b))}</div><div class="tipTitle">${esc(b.title)}</div>
   <div class="tipAuthor">by ${esc(b.author||'Deep Space - លំហអារម្មណ៍')}</div>
-  <div class="tipPrice">$${b.price.toFixed(2)} <span>(${khr(b.price)})</span></div>
+  <div class="tipPrice">${priceHTML(b.price)}</div>
   ${b.hasAudio?'<span class="tipBadge">🎧 មានសម្លេង</span>':''}${b.preorder?'<span class="tipBadge pre">Pre-Order កំពុងកែសម្រួល</span>':''}${b.importNeeded?'<span class="tipBadge pre">កំពុងនាំចូល PDF</span>':''}
   </div></div>
   <div class="tipBtns"><button class="tipAdd" ${canBuy?'':'disabled'} onclick="event.stopPropagation();addCart('${b.id}')">${canBuy?'ដាក់ក្នុងកន្ត្រក':'មិនទាន់បើកលក់'}</button>
@@ -526,9 +548,9 @@ ${chArr.length?`<h3>📑 មាតិកា / ជំពូក</h3><ol class="chL
 function detail(id){const b=CAT.books.find(x=>x.id===id);if(!b)return home();
 $('#app').innerHTML=`<div class="wrap"><button class="btn ghost" onclick="go('#/')">← ធ្នើសៀវភៅ</button><div class="detail" style="margin-top:16px">
 <div class="coverBox">${b.cover?`<img class="cover" src="${b.cover}">`:''}</div><div>
-${b.hasAudio?'<span class="badge">🎧 មានសម្លេង</span>':''}${b.preorder?'<span class="badge pre">Pre-Order កំពុងកែសម្រួល</span>':''}
+${promoOn()?'<span class="badge promo">🎄 Christmas -25%</span> ':''}${b.hasAudio?'<span class="badge">🎧 មានសម្លេង</span>':''}${b.preorder?'<span class="badge pre">Pre-Order កំពុងកែសម្រួល</span>':''}
 <h1>${esc(b.title)}</h1><p class="muted">${esc(b.author)} · ${b.pages?b.pages+' ទំព័រ · ':''}${b.chapters?b.chapters+' ជំពូក · ':''}PDF ខ្មែរ</p>
-${b.description&&!/ទំព័រ.*PDF/.test(b.description)?`<p>${esc(b.description)}</p>`:''}<h2 class="price">$${b.price.toFixed(2)} (${khr(b.price)})</h2>
+${b.description&&!/ទំព័រ.*PDF/.test(b.description)?`<p>${esc(b.description)}</p>`:''}<h2 class="price">${priceHTML(b.price)}</h2>${promoOn()?'<p class="promoNote">🎄 តម្លៃប្រូម៉ូសិនណូអែល — VIP បញ្ចុះបន្ថែមទៀតពេលកម្ម៉ង់</p>':''}
 ${b.hasAudio&&b.audioReady?`<div class="panel audioPanel">🎧 ស្ដាប់សាកល្បង ១ នាទីដំបូង<br><audio controls src="/api/audio-preview/${b.id}"></audio></div>`:b.hasAudio?'<p class="muted">🎧 មានសម្លេង (audio import needed)</p>':''}
 ${b.preorder?`<a class="btn" href="https://t.me/HR6866662" target="_blank">ចុះឈ្មោះ Pre-Order តាម Telegram</a><p class="muted">មិនទាន់បង់ប្រាក់ទេ</p>`
 :b.importNeeded?'<button class="btn" disabled>PDF ត្រូវនាំចូលសិន</button>'
@@ -537,9 +559,16 @@ ${aboutHTML(b)}
 <h3>សាកអាន</h3><div class="prev">${(b.previews||[]).map(p=>`<img src="${p}" onclick="openLightbox('${p}')">`).join('')||'<span class="muted">មិនទាន់មានរូបសាកអាន</span>'}</div>
 </div></div></div>`}
 function addCart(id){if(!cart.includes(id))cart.push(id);saveCart();alert('ដាក់ក្នុងកន្ត្រករួច ✅')}
-function cartPage(){const items=cart.map(id=>CAT.books.find(b=>b.id===id)).filter(Boolean);const total=items.reduce((s,b)=>s+b.price,0);
-$('#app').innerHTML=`<div class="wrap"><h1>កន្ត្រក / Checkout</h1>${items.map(b=>`<div class="panel">${esc(b.title)} — <b class="price">$${b.price.toFixed(2)}</b> <button class="btn ghost" onclick="cart=cart.filter(x=>x!=='${b.id}');saveCart();cartPage()">ដកចេញ</button></div>`).join('')||'<p>កន្ត្រកទទេ</p>'}
-<div class="panel"><h3>សរុប $${total.toFixed(2)} (${khr(total)})</h3><p class="muted">VIP Silver/Gold បញ្ចុះតម្លៃស្វ័យប្រវត្តិតាមលេខទូរស័ព្ទ។ ស្កេន KHQR រួចភ្ជាប់ slip៖</p>
+function cartPage(){const items=cart.map(id=>CAT.books.find(b=>b.id===id)).filter(Boolean);
+const subtotal=money(items.reduce((s,b)=>s+b.price,0));
+const promoDiscount=promoOn()?money(subtotal*PROMO_RATE):0;
+const total=money(subtotal-promoDiscount);
+$('#app').innerHTML=`<div class="wrap"><h1>កន្ត្រក / Checkout</h1>${items.map(b=>`<div class="panel">${esc(b.title)} — <b class="price">${priceHTML(b.price)}</b> <button class="btn ghost" onclick="cart=cart.filter(x=>x!=='${b.id}');saveCart();cartPage()">ដកចេញ</button></div>`).join('')||'<p>កន្ត្រកទទេ</p>'}
+<div class="panel"><div class="cartLines">
+<div class="row"><span>តម្លៃដើមសរុប</span><b>$${subtotal.toFixed(2)} (${khr(subtotal)})</b></div>
+${promoDiscount?`<div class="row save"><span>🎄 Christmas 25%</span><b>-$${promoDiscount.toFixed(2)}</b></div>`:''}
+<div class="row"><span>សរុបត្រូវបង់${promoDiscount?' (ក្រោយប្រូម៉ូសិន)':''}</span><b class="price">$${total.toFixed(2)} (${khr(total)})</b></div>
+</div><p class="muted">👑 VIP Silver/Gold បញ្ចុះតម្លៃបន្ថែមទៀតស្វ័យប្រវត្តិតាមលេខទូរស័ព្ទ${promoDiscount?' លើតម្លៃក្រោយប្រូម៉ូសិន':''} — តម្លៃចុងក្រោយបង្ហាញពេលផ្ញើកម្ម៉ង់រួច។ សូមបង់តាម KHQR តាមតម្លៃក្រោយបញ្ចុះ រួចភ្ជាប់ slip៖</p>
 <img class="khqr" src="/api/khqr"><input id="name" placeholder="ឈ្មោះ"><input id="phone" placeholder="លេខទូរស័ព្ទ (សម្រាប់ download/VIP)">
 <label>រូប slip <input type="file" id="slip" accept="image/*"></label>
 <button class="btn" onclick="checkout()">ផ្ញើការកម្ម៉ង់</button><div id="msg"></div></div></div>`}
@@ -548,14 +577,15 @@ const slip=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.re
 const res=await fetch('/api/orders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:$('#name').value,phone:$('#phone').value,items:cart,slip})});
 const d=await res.json();if(!res.ok)return alert(d.error);
 cart=[];saveCart();$('#app').innerHTML=`<div class="wrap"><div class="panel"><h1>✅ ទទួលការកម្ម៉ង់រួច</h1>
-<p>លេខកូដ៖ <b style="font-size:24px;color:#d4af37">${d.code}</b> · សរុប $${d.total.toFixed(2)}${d.discount?' · VIP បញ្ចុះ $'+d.discount.toFixed(2):''}</p>
+<p>លេខកូដ៖ <b style="font-size:24px;color:#d4af37">${d.code}</b> · សរុប $${d.total.toFixed(2)}</p>
+${d.subtotal!==undefined?`<div class="cartLines"><div class="row"><span>តម្លៃដើម</span><b>$${d.subtotal.toFixed(2)}</b></div>${d.promoDiscount?`<div class="row save"><span>🎄 Christmas 25%</span><b>-$${d.promoDiscount.toFixed(2)}</b></div>`:''}${d.discount?`<div class="row save"><span>👑 VIP ${esc(d.vipTier||'')} បញ្ចុះបន្ថែម</span><b>-$${d.discount.toFixed(2)}</b></div>`:''}<div class="row"><span>សរុបត្រូវបង់</span><b class="price">$${d.total.toFixed(2)} (${khr(d.total)})</b></div></div>`:''}
 <p>⚠️ រក្សាលេខកូដនេះទុក! យើងពិនិត្យ slip ៧ព្រឹក–១០យប់ រួចចូល «ពិនិត្យការកម្ម៉ង់» ដោយលេខកូដ + ទូរស័ព្ទ ដើម្បី download។</p>
 <button class="btn" onclick="go('#/orders')">ពិនិត្យការកម្ម៉ង់ / ទាញយកសៀវភៅ</button></div></div>`}
 function ordersPage(){$('#app').innerHTML=`<div class="wrap"><h1>ពិនិត្យការកម្ម៉ង់របស់ខ្ញុំ</h1><div class="panel">
 <input id="code" placeholder="លេខកូដកម្ម៉ង់ (DS…)"><input id="phone" placeholder="លេខទូរស័ព្ទ">
 <button class="btn" onclick="lookup()">ពិនិត្យ / ទាញយក</button><div id="out"></div></div></div>`}
 async function lookup(){const res=await fetch('/api/orders/lookup',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:$('#code').value,phone:$('#phone').value})});
-const d=await res.json();$('#out').innerHTML=res.ok?`<p>ស្ថានភាព៖ <b>${d.order.status}</b> · $${d.order.total.toFixed(2)} · VIP: ${d.vip.tier||'—'} (សរុបអនុម័ត $${d.vip.total.toFixed(2)})</p>
+const d=await res.json();$('#out').innerHTML=res.ok?`<p>ស្ថានភាព៖ <b>${d.order.status}</b> · $${d.order.total.toFixed(2)}${d.order.promoDiscount?' · 🎄 Christmas 25% -$'+d.order.promoDiscount.toFixed(2):''}${d.order.discount?' · 👑 VIP -$'+d.order.discount.toFixed(2):''} · VIP: ${d.vip.tier||'—'} (សរុបអនុម័ត $${d.vip.total.toFixed(2)})</p>
 ${d.order.items.map(i=>`<div>${esc(i.title)}</div>`).join('')}
 ${d.links.map(l=>`<p><a class="btn" href="${l.url}">⬇ Download ${esc(l.title)} (${l.type.toUpperCase()})</a></p>`).join('')||'<p class="muted">រង់ចាំការអនុម័ត slip សិន</p>'}`:'<p>'+esc(d.error)+'</p>'}
 function vipPage(){$('#app').innerHTML=`<div class="wrap">
@@ -638,6 +668,7 @@ $('#app').innerHTML=`<div class="wrap"><div class="adminHead"><h1 class="pageTit
 <div class="stat"><div class="n">${d.books.length}</div><div class="l">សៀវភៅក្នុងហាង</div></div></div>
 <div class="panel settingsCard"><b style="color:#f0d27a">⚙️ ការកំណត់</b>
 <label class="switch"><input type="checkbox" ${d.settings.showCopiesSold?'checked':''} onchange="toggleSold(this.checked)"> បង្ហាញចំនួនលក់បាន (Show copies sold)</label>
+<label class="switch"><input type="checkbox" ${d.settings.promo25?'checked':''} onchange="togglePromo(this.checked)"> 🎄 ប្រូម៉ូសិនណូអែល 25% (បើកដោយដៃសម្រាប់សាកល្បង — ថ្ងៃ ២៥ ធ្នូ បើកស្វ័យប្រវត្តិ${d.settings.promoActive?' · ឥឡូវកំពុងដំណើរការ ✅':''})</label>
 <div class="tgFields">
 <div><label>✈️ Telegram Bot Token ${d.settings.telegramTokenSet?'· ✅ បានកំណត់រួច':'· ❌ មិនទាន់កំណត់'}</label>
 <input type="password" id="tg-token" autocomplete="off" placeholder="${d.settings.telegramTokenSet?'•••••••• (ទុកទទេ = រក្សាដដែល)':'ឧ. 123456789:AA... ពី @BotFather'}"></div>
@@ -651,7 +682,7 @@ ${d.settings.telegramTokenSet?'<button class="btn danger sm" onclick="clearTeleg
 <h2 class="secTitle">កម្ម៉ង់ · Orders (${d.orders.length})</h2>
 ${d.orders.map(o=>`<div class="orderRow"><div><span class="code">${o.code}</span><span class="pill ${o.status}">${o.status==='pending'?'រង់ចាំពិនិត្យ':o.status==='approved'?'អនុម័តរួច':'បដិសេធ'}</span>
 <div class="who">👤 ${esc(o.name)} · 📱 ${esc(o.phone)}</div>
-<div class="items">${o.items.map(i=>'📖 '+esc(i.title)).join('<br>')}</div></div>
+<div class="items">${o.items.map(i=>'📖 '+esc(i.title)).join('<br>')}${o.promoDiscount?'<br>🎄 Christmas 25%: -$'+o.promoDiscount.toFixed(2)+' (ដើម $'+(o.subtotal||0).toFixed(2)+')':''}${o.discount?'<br>👑 VIP '+(o.vipTier||'')+': -$'+o.discount.toFixed(2):''}</div></div>
 <div><div class="total">$${o.total.toFixed(2)}</div>
 <div class="orderBtns" style="margin-top:10px"><button class="btn ghost sm" onclick="viewSlip('${o.code}')">🧾 មើល slip</button>
 <button class="btn sm" onclick="setStatus('${o.code}','approved')">✅ Approve</button>
@@ -695,6 +726,9 @@ async function deleteOrder(code){if(!await askConfirm('លុបកម្ម៉�
 const r=await fetch('/api/admin/order-delete',{method:'POST',headers:AH(),body:JSON.stringify({code})});
 const d=await r.json().catch(()=>({}));if(!r.ok)return alert(d.error||'លុបមិនបាន');adminPage()}
 async function toggleSold(v){await fetch('/api/admin/settings',{method:'POST',headers:AH(),body:JSON.stringify({showCopiesSold:v})});load()}
+async function togglePromo(v){const r=await fetch('/api/admin/settings',{method:'POST',headers:AH(),body:JSON.stringify({promo25:v})});
+const d=await r.json().catch(()=>({}));if(!r.ok)return alert(d.error||'រក្សាទុកមិនបាន');
+alert(v?'🎄 បើកប្រូម៉ូសិនណូអែល 25% រួច — តម្លៃគ្រប់សៀវភៅបញ្ចុះភ្លាម':'បិទប្រូម៉ូសិនដោយដៃរួច (ថ្ងៃ ២៥ ធ្នូ នៅបើកស្វ័យប្រវត្តិ)');load()}
 async function saveTelegram(silent){const r=await fetch('/api/admin/settings',{method:'POST',headers:AH(),body:JSON.stringify({telegramBotToken:$('#tg-token').value,telegramChatId:$('#tg-chat').value})});
 const d=await r.json().catch(()=>({}));if(!r.ok){alert(d.error||'រក្សាទុកមិនបាន');return false}
 if(!silent){alert('រក្សាទុក Telegram រួច ✅');adminPage()}return true}
