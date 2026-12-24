@@ -312,6 +312,10 @@ textarea:focus{border-color:#e8c766;box-shadow:0 0 0 3px #d4af3726}
 .vipProgFill{height:100%;border-radius:999px;background:linear-gradient(90deg,#9aa7b8,#f0d27a);transition:width .5s}
 @media(max-width:760px){.vipTiers{grid-template-columns:1fr}.vipTier.gold{transform:none}.vipSteps{grid-template-columns:1fr 1fr}.vipTable th,.vipTable td{padding:9px 6px;font-size:14.5px}}
 @media(max-width:440px){.vipSteps{grid-template-columns:1fr}}
+.shareBtn{position:absolute;top:8px;right:18px;z-index:3;width:38px;height:38px;border-radius:50%;border:1px solid #d4af3788;background:rgba(10,8,5,.82);color:#f0d27a;font-size:17px;cursor:pointer;display:grid;place-items:center;box-shadow:0 6px 16px #000a}
+.shareBtn:hover{background:#c9972f;color:#171106}
+#toast{position:fixed;left:50%;bottom:96px;transform:translate(-50%,16px);background:#171310;border:1px solid #c9a227;color:#fff6de;padding:13px 22px;border-radius:999px;font:700 15px 'Kantumruy Pro',sans-serif;z-index:200;opacity:0;pointer-events:none;transition:.3s;box-shadow:0 16px 40px #000c}
+#toast.show{opacity:1;transform:translate(-50%,0)}
 </style></head><body><div id="skinBanner" role="banner"></div><div id="promoBanner" role="banner"></div><canvas id="skinFx" aria-hidden="true"></canvas>
 <header><div class="logo" onclick="go('#/')">📚 បណ្ណាគារ លំហអារម្មណ៍</div><span class="muted">Khmer E-Book Store</span><div class="sp"></div>
 <button class="btn ghost" id="installBtn" onclick="installApp()">📲 ដាក់លើអេក្រង់</button>
@@ -414,8 +418,15 @@ function startSkinFx(type){if(_skinFxStop){_skinFxStop();_skinFxStop=null}
  _skinFxStop=()=>{cancelAnimationFrame(raf);removeEventListener('resize',resize);ctx.clearRect(0,0,W,H)}}
 applySkin();
 async function load(){CAT=await(await fetch('/api/catalog')).json();renderPromo();saveCart();route()}
+
+function bookLink(id){return location.origin+location.pathname+'#/book/'+id}
+function showToast(msg){let t=document.getElementById('toast');if(!t){t=document.createElement('div');t.id='toast';document.body.appendChild(t)}t.textContent=msg;t.classList.add('show');clearTimeout(window._toastT);window._toastT=setTimeout(()=>t.classList.remove('show'),2200)}
+async function copyBookLink(id,ev){if(ev){ev.stopPropagation();ev.preventDefault()}const url=bookLink(id);
+ try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(url)}
+ else{const ta=document.createElement('textarea');ta.value=url;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.focus();ta.select();document.execCommand('copy');ta.remove()}
+ showToast('កូពីលីងរួច ✅')}catch(e){prompt('កូពីលីងនេះ៖',url)}}
 function card(b){return `<div class="card" onclick="go('#/book/${b.id}')"><div class="coverWrap">${b.cover?`<img class="coverImg" loading="lazy" src="${b.cover}">`:'<div style="aspect-ratio:2/3;display:grid;place-items:center;font-size:54px">📖</div>'}<div class="badges">
-${promoOn()?'<span class="badge promo">🎄 -25%</span>':''}${b.hasAudio?'<span class="badge">🎧 មានសម្លេង</span>':''}${b.preorder?'<span class="badge pre">Pre-Order កំពុងកែសម្រួល</span>':''}${b.importNeeded?'<span class="badge pre">Import needed</span>':''}</div></div><div class="b">
+${promoOn()?'<span class="badge promo">🎄 -25%</span>':''}${b.hasAudio?'<span class="badge">🎧 មានសម្លេង</span>':''}${b.preorder?'<span class="badge pre">Pre-Order កំពុងកែសម្រួល</span>':''}${b.importNeeded?'<span class="badge pre">Import needed</span>':''}</div><button type="button" class="shareBtn" aria-label="កូពីលីងសៀវភៅ" title="កូពីលីង" onclick="copyBookLink('${b.id}',event)">🔗</button></div><div class="b">
 <div class="t">${esc(b.title)}</div><div class="muted">${b.pages?b.pages+' ទំព័រ · ':''}PDF ខ្មែរ${b.copiesSold!==undefined?' · លក់បាន '+b.copiesSold:''}</div>
 <div class="price">${priceHTML(b.price)}</div></div></div>`}
 const CATS=['អភិវឌ្ឍខ្លួន','អាជីវកម្ម & ហិរញ្ញវត្ថុ','ជំនាញ & ការគ្រប់គ្រងគំនិត','រឿងនិទាន','ភាសា','ប្រលោមលោក'];
@@ -480,7 +491,7 @@ function spineShow(el,id){const b=CAT.books.find(x=>x.id===id),tip=$('#spineTip'
   ${b.hasAudio?'<span class="tipBadge">🎧 មានសម្លេង</span>':''}${b.preorder?'<span class="tipBadge pre">Pre-Order កំពុងកែសម្រួល</span>':''}${b.importNeeded?'<span class="tipBadge pre">កំពុងនាំចូល PDF</span>':''}
   </div></div>
   <div class="tipBtns"><button class="tipAdd" ${canBuy?'':'disabled'} onclick="event.stopPropagation();addCart('${b.id}')">${canBuy?'ដាក់ក្នុងកន្ត្រក':'មិនទាន់បើកលក់'}</button>
-  <button class="tipView" onclick="go('#/book/${b.id}')">មើលលម្អិត</button></div>`;
+  <button class="tipView" onclick="go('#/book/${b.id}')">មើលលម្អិត</button><button class="tipView" onclick="copyBookLink('${b.id}',event)">🔗 កូពីលីង</button></div>`;
  const r=el.getBoundingClientRect(),tw=Math.min(272,innerWidth-20);
  tip.style.left=Math.max(10,Math.min(r.left+r.width/2-tw/2,innerWidth-tw-10))+'px';
  tip.classList.add('show');
@@ -555,6 +566,7 @@ ${b.hasAudio&&b.audioReady?`<div class="panel audioPanel">🎧 ស្ដាប�
 ${b.preorder?`<a class="btn" href="https://t.me/HR6866662" target="_blank">ចុះឈ្មោះ Pre-Order តាម Telegram</a><p class="muted">មិនទាន់បង់ប្រាក់ទេ</p>`
 :b.importNeeded?'<button class="btn" disabled>PDF ត្រូវនាំចូលសិន</button>'
 :`<button class="btn" onclick="addCart('${b.id}')">ដាក់ក្នុងកន្ត្រក</button> <button class="btn ghost" onclick="addCart('${b.id}');go('#/cart')">ទិញឥឡូវ</button>`}
+<button class="btn ghost" onclick="copyBookLink('${b.id}',event)">🔗 កូពីលីងសៀវភៅ</button>
 ${aboutHTML(b)}
 <h3>សាកអាន</h3><div class="prev">${(b.previews||[]).map(p=>`<img src="${p}" onclick="openLightbox('${p}')">`).join('')||'<span class="muted">មិនទាន់មានរូបសាកអាន</span>'}</div>
 </div></div></div>`}
@@ -711,7 +723,7 @@ ${d.books.map(b=>`<div class="bookRow">${b.cover?`<img src="${b.cover.startsWith
 <div><label>ជំពូក</label><input id="ch-${b.id}" type="number" value="${b.chapters||''}"></div>
 <div><label>ប្រភេទ</label><select id="cat-${b.id}">${catOptions(bookCat(b),d.books)}</select></div>
 <label class="chk"><input type="checkbox" style="width:20px;height:20px;accent-color:#c9972f" id="pre-${b.id}" ${b.preorder?'checked':''}> Pre-Order កំពុងកែសម្រួល</label>
-<button class="btn sm" onclick="saveBook('${b.id}')">💾 Save</button></div>
+<button class="btn sm" onclick="saveBook('${b.id}')">💾 Save</button><button class="btn sm ghost" onclick="copyBookLink('${b.id}',event)">🔗 កូពីលីង</button></div>
 <div class="uploads">
 <label>📄 PDF<input type="file" accept=".pdf" onchange="uploadBook('${b.id}','pdf',this)"></label>
 <label>🎧 Audio MP3<input type="file" accept=".mp3,.m4a,.wav,audio/*" onchange="uploadBook('${b.id}','audio',this)"></label>
