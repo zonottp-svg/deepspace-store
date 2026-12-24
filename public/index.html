@@ -170,11 +170,11 @@ footer{padding-bottom:110px}
 .spineHead{position:relative;text-align:center;margin-bottom:2px}
 .spineHead .eyebrow{color:#e8c766}
 .spineHead h2{font-family:Moul,serif;font-weight:400;font-size:clamp(20px,3vw,30px);margin:4px 0 0;color:#fff3d6;text-shadow:0 4px 22px #000}
-.spineScroll{position:relative;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;
+.spineScroll{position:relative;height:278px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;
  scrollbar-width:thin;scrollbar-color:#c9972f66 transparent;padding:16px 0 0;scroll-padding:0 40px}
 .spineScroll::-webkit-scrollbar{height:6px}.spineScroll::-webkit-scrollbar-thumb{background:#c9972f66;border-radius:99px}
-.spineRow{display:flex;align-items:flex-end;gap:0;width:100%;min-width:100%;justify-content:flex-start;padding:0}
-.spine{position:relative;flex:1 1 0;min-width:0;width:auto;height:var(--h);margin:0;padding:0;border:0;cursor:pointer;
+.spineRow{display:flex;align-items:flex-end;gap:0;width:100%;min-width:100%;height:262px;justify-content:flex-start;padding:0}
+.spine{position:relative;flex:1 1 0;align-self:flex-end;min-width:0;width:auto;height:var(--h);max-height:262px;margin:0;padding:0;border:0;cursor:pointer;
  border-radius:2px 2px 0 0;overflow:hidden;background:#3a2412;scroll-snap-align:center;
  transform:rotate(var(--lean,0deg));transform-origin:bottom center;
  box-shadow:inset 2px 0 3px rgba(0,0,0,.45),inset -1px 0 0 rgba(232,199,102,.55),inset -3px 0 4px rgba(0,0,0,.35);
@@ -192,7 +192,7 @@ footer{padding-bottom:110px}
 .spine:hover,.spine:focus-visible,.spine.active{transform:translateY(-14px) scale(1.05);z-index:5;outline:none;
  filter:brightness(1.13);box-shadow:inset 3px 0 5px #000c,inset -2px 0 0 #f3d67c,inset -5px 0 7px #0007,
  0 26px 34px #000d,0 0 0 1px #f3d67c99,0 0 26px #d4af3766}
-.spinePlank{position:relative;height:20px;margin:0 -14px;border-radius:3px;
+.spinePlank{position:relative;height:20px;margin:0 -14px;flex:none;border-radius:3px;
  background:linear-gradient(180deg,#a06a34 0,#7a4c20 30%,#54320f 62%,#33200a 100%);
  box-shadow:0 18px 30px #000d,inset 0 2px 2px #f0c98a99,inset 0 -5px 7px #000b}
 .spinePlank:before{content:"";position:absolute;left:0;right:0;top:5px;height:1px;background:rgba(0,0,0,.35)}
@@ -222,8 +222,9 @@ footer{padding-bottom:110px}
 @media(max-width:760px){
  .spineShelf{padding:0 8px;margin-top:18px}
  .spineCabinet{border-radius:20px;padding-top:24px}
- .spine{flex:0 0 34px;height:calc(var(--h) * .92)}
- .spineRow{width:max-content;min-width:100%;justify-content:flex-start;padding:0}
+ .spine{flex:0 0 34px;height:calc(var(--h) * .92);max-height:242px}
+ .spineRow{width:max-content;min-width:100%;height:242px;justify-content:flex-start;padding:0}
+ .spineScroll{height:258px}
  .spineScroll{scroll-padding:0 40vw}
  .spineCaption{font-size:13.5px}
 }
@@ -383,8 +384,8 @@ function footerHTML(){return `<footer class="siteFooter"><div class="footGrid">
 const SPINE_PALETTE=['linear-gradient(180deg,#5b1f2a,#2c0f16)','linear-gradient(180deg,#0f4c4c,#072a2a)','linear-gradient(180deg,#6b4a12,#33230a)','linear-gradient(180deg,#24365e,#101a30)','linear-gradient(180deg,#3c5a24,#1c2c10)','linear-gradient(180deg,#7a3a14,#3a1c08)'];
 function spineHTML(b,i){const n=b.num||(+(String(b.id).match(/\d+/)||[i+1])[0]);
  const h=240+((n*37)%22),w=26,lean=0;
- const inner=b.cover?`<img loading="lazy" src="${b.cover}" alt="">`:`<span class="noCover" style="background:${SPINE_PALETTE[n%SPINE_PALETTE.length]}">📖</span>`;
- return `<button type="button" class="spine" style="--h:${h}px;--w:${w}px;--lean:${lean}deg" aria-label="${esc(b.title)}"
+ const inner=b.cover?`<img loading="eager" src="${b.cover}" alt="">`:`<span class="noCover" style="background:${SPINE_PALETTE[n%SPINE_PALETTE.length]}">📖</span>`;
+ return `<button type="button" class="spine" style="--h:${h}px;--w:${w}px;--lean:${lean}deg;background:${SPINE_PALETTE[n%SPINE_PALETTE.length]}" aria-label="${esc(b.title)}"
   onmouseenter="if(matchMedia('(hover:hover)').matches)spineHover(this,'${b.id}')" onmouseleave="spineLeave()" onfocus="if(matchMedia('(hover:hover)').matches)spineHover(this,'${b.id}')" onblur="spineLeave()"
   onclick="spineClick(event,this,'${b.id}')">${inner}<span class="shade"></span>${b.hasAudio?'<span class="dot">🎧</span>':''}<span class="num">${n}</span></button>`}
 function spineShelfHTML(){if(!CAT.books.length)return'';
