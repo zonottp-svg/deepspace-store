@@ -144,6 +144,19 @@ footer{padding-bottom:110px}
  #shelf .card .b{padding:13px 2px 2px}
  #shelf .card .badges{left:12px}
 }
+
+.aboutBook{margin-top:22px}
+.aboutBook h2{font-family:'Kantumruy Pro',sans-serif;font-size:22px;margin:0 0 10px;color:#fff6de}
+.aboutBook .desc{line-height:1.9;color:#efe6cf;margin:0 0 14px}
+.aboutBook h3{font-size:16.5px;margin:18px 0 8px;color:#f0d27a}
+.hlList{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.hlList li{background:#ffffff08;border:1px solid #d4af3733;border-radius:12px;padding:10px 14px;line-height:1.7}
+.chList{margin:0;padding-left:22px;line-height:1.9;color:#efe6cf}
+.metaGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:6px}
+.metaGrid .m{background:#ffffff08;border:1px solid #d4af3733;border-radius:12px;padding:10px 14px}
+.metaGrid .k{display:block;font-size:12.5px;color:#c9bb98;margin-bottom:2px}
+.metaGrid .v{font-weight:700;color:#fff6de;line-height:1.6}
+@media(max-width:640px){.metaGrid{grid-template-columns:1fr 1fr}.aboutBook h2{font-size:20px}}
 </style></head><body>
 <header><div class="logo" onclick="go('#/')">📚 បណ្ណាគារ លំហអារម្មណ៍</div><span class="muted">Khmer E-Book Store</span><div class="sp"></div>
 <button class="btn ghost" onclick="go('#/vip')">VIP</button>
@@ -204,6 +217,35 @@ $('#app').innerHTML=`<section class="hero"><div class="heroGrid"><div>
 <div class="catChips"><button class="catChip${CATF==='all'?' on':''}" onclick="setCat('all')">ទាំងអស់ <span class="n">${CAT.books.length}</span></button>${CATS.map(c=>`<button class="catChip${CATF===c?' on':''}" onclick="setCat('${c}')">${c} <span class="n">${CAT.books.filter(b=>bookCat(b)===c).length}</span></button>`).join('')}</div>
 <div class="grid">${list.map(card).join('')||'<p class="muted">រកមិនឃើញសៀវភៅទេ</p>'}</div></div>
 ${footerHTML()}`}
+
+function aboutHTML(b){
+ const generic=!b.description||/ទំព័រ.*PDF|import-needed/.test(b.description);
+ const desc=generic
+  ? `«${b.title}» ជាសៀវភៅអេឡិចត្រូនិចភាសាខ្មែរ ក្នុងប្រភេទ${bookCat(b)}${b.pages?` មាន ${b.pages} ទំព័រ`:''}${b.chapters?` ចែកជា ${b.chapters} ជំពូក`:''}។ មើលរូបសាកអានខាងក្រោម ដើម្បីឃើញចំណុចពិសេសក្នុងសៀវភៅ មុនសម្រេចចិត្តទិញ។${b.preorder?' សៀវភៅនេះកំពុងកែសម្រួល — ចុះឈ្មោះ Pre-Order តាម Telegram សិន មិនទាន់បង់ប្រាក់ទេ។':''}${b.importNeeded?' ឯកសារ PDF កំពុងនាំចូល នឹងបើកលក់ឆាប់ៗនេះ។':''}`
+  : b.description;
+ const chRaw=b.chapterList||b.chaptersList||b.contents||null;
+ const chArr=Array.isArray(chRaw)?chRaw:(typeof chRaw==='string'&&chRaw.trim()?chRaw.split(/\n|;/).map(x=>x.trim()).filter(Boolean):[]);
+ const hl=[];
+ if((b.previews||[]).length)hl.push(`👀 សាកអានមុនទិញ — មានរូបសាកអាន ${b.previews.length} រូប ចុចមើលធំបាន`);
+ if(b.hasAudio)hl.push('🎧 មានសម្លេងអានពេញសៀវភៅ — ស្ដាប់សាកល្បង ១ នាទីដំបូងបានឥតគិតថ្លៃ');
+ if(b.pages)hl.push(`📄 ${b.pages} ទំព័រ${b.chapters?` · ${b.chapters} ជំពូក`:''} ទម្រង់ PDF អានលើទូរស័ព្ទ និងកុំព្យូទ័របាន`);
+ hl.push('💳 បង់តាម KHQR (ABA · ACLEDA · Wing) ផ្ញើ slip រួចទាញយកក្រោយយើងផ្ទៀងផ្ទាត់ (៧ព្រឹក–១០យប់)');
+ hl.push('👑 VIP ឥតគិតថ្លៃ — Silver បញ្ចុះ 5% · Gold បញ្ចុះ 10% តាមលេខទូរស័ព្ទ');
+ const size=b.fileSize||b.size||b.pdfSize||null;
+ const meta=[['អ្នកនិពន្ធ',b.author||'Deep Space - លំហអារម្មណ៍'],['ប្រភេទ',bookCat(b)],
+  ['ចំនួនទំព័រ',b.pages?b.pages+' ទំព័រ':'—'],['ចំនួនជំពូក',b.chapters?b.chapters+' ជំពូក':'—'],
+  ['ភាសា',b.language||'ខ្មែរ'],['ទម្រង់',b.hasAudio?'PDF + 🎧 MP3':'PDF'],
+  ...(size?[['ទំហំឯកសារ',String(size)]]:[]),
+  ['ស្ថានភាព',b.preorder?'Pre-Order កំពុងកែសម្រួល':b.importNeeded?'កំពុងនាំចូល PDF':'មានលក់'],
+  ...(b.num?[['លេខសៀវភៅ','សៀវភៅទី '+b.num]]:[])];
+ return `<section class="panel aboutBook"><h2>📖 អំពីសៀវភៅនេះ</h2>
+<p class="desc">${esc(desc)}</p>
+<h3>✨ ចំណុចពិសេស</h3><ul class="hlList">${hl.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+${chArr.length?`<h3>📑 មាតិកា / ជំពូក</h3><ol class="chList">${chArr.map(c=>`<li>${esc(c)}</li>`).join('')}</ol>`
+ :b.chapters?`<h3>📑 មាតិកា / ជំពូក</h3><p class="muted">សៀវភៅនេះមាន ${b.chapters} ជំពូក — មើលរូបសាកអានខាងក្រោម។</p>`:''}
+<h3>ℹ️ ព័ត៌មានសៀវភៅ</h3><div class="metaGrid">${meta.map(m=>`<div class="m"><span class="k">${esc(m[0])}</span><span class="v">${esc(m[1])}</span></div>`).join('')}</div>
+</section>`}
+
 function detail(id){const b=CAT.books.find(x=>x.id===id);if(!b)return home();
 $('#app').innerHTML=`<div class="wrap"><button class="btn ghost" onclick="go('#/')">← ធ្នើសៀវភៅ</button><div class="detail" style="margin-top:16px">
 <div class="coverBox">${b.cover?`<img class="cover" src="${b.cover}">`:''}</div><div>
@@ -214,6 +256,7 @@ ${b.hasAudio&&b.audioReady?`<div class="panel audioPanel">🎧 ស្ដាប�
 ${b.preorder?`<a class="btn" href="https://t.me/HR6866662" target="_blank">ចុះឈ្មោះ Pre-Order តាម Telegram</a><p class="muted">មិនទាន់បង់ប្រាក់ទេ</p>`
 :b.importNeeded?'<button class="btn" disabled>PDF ត្រូវនាំចូលសិន</button>'
 :`<button class="btn" onclick="addCart('${b.id}')">ដាក់ក្នុងកន្ត្រក</button> <button class="btn ghost" onclick="addCart('${b.id}');go('#/cart')">ទិញឥឡូវ</button>`}
+${aboutHTML(b)}
 <h3>សាកអាន</h3><div class="prev">${(b.previews||[]).map(p=>`<img src="${p}" onclick="openLightbox('${p}')">`).join('')||'<span class="muted">មិនទាន់មានរូបសាកអាន</span>'}</div>
 </div></div></div>`}
 function addCart(id){if(!cart.includes(id))cart.push(id);saveCart();alert('ដាក់ក្នុងកន្ត្រករួច ✅')}
