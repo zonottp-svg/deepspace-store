@@ -271,6 +271,39 @@ textarea:focus{border-color:#e8c766;box-shadow:0 0 0 3px #d4af3726}
 .createWide{margin-top:4px}.createWide textarea{margin:3px 0 8px}
 .bookFields select{width:auto;max-width:230px;margin:3px 0 0;padding:9px 12px}
 @media(max-width:640px){.createGrid{grid-template-columns:1fr}.bookFields select{max-width:100%}}
+
+/* VIP page */
+.vipHero{text-align:center;padding:34px 22px;background:linear-gradient(160deg,#241a08,#100e0a 65%);border:1px solid var(--skin-accent,#d4af37);border-radius:24px;box-shadow:0 18px 40px #0007;margin:16px 0}
+.vipHero .crown{font-size:52px;line-height:1.2}
+.vipHero h1{font-family:Moul,serif;color:#f0d27a;margin:8px 0;font-size:clamp(26px,5vw,40px)}
+.vipFree{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.vipFree span{border:1px solid #d4af3766;background:#ffffff08;border-radius:999px;padding:7px 16px;font-weight:700;font-size:14.5px}
+.vipTiers{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:16px 0}
+.vipTier{border-radius:20px;padding:22px 18px;text-align:center;border:1px solid #d4af3744;background:linear-gradient(160deg,#1b160f,#100e0a);box-shadow:0 18px 40px #0007}
+.vipTier .medal{font-size:44px;line-height:1.25}
+.vipTier h3{margin:6px 0 2px;font-size:21px}
+.vipTier .off{font-size:34px;font-weight:800;line-height:1.3}
+.vipTier.silver{border-color:#c0c8d4aa}.vipTier.silver .off{color:#d7dee8}
+.vipTier.gold{border-color:#d4af37;background:linear-gradient(160deg,#2b1f07,#14100a);transform:scale(1.03)}
+.vipTier.gold .off{color:#f0d27a}
+.vipBar{position:relative;height:16px;border-radius:999px;background:#ffffff14;margin:34px 6px 8px}
+.vipBarFill{position:absolute;inset:0 auto 0 0;border-radius:999px;background:linear-gradient(90deg,#9aa7b8,#d7dee8 60%,#f0d27a)}
+.vipMark{position:absolute;top:-26px;transform:translateX(-50%);font-size:13px;font-weight:700;white-space:nowrap;color:#c9bb98}
+.vipMark::after{content:'';position:absolute;left:50%;top:24px;width:2px;height:14px;background:#d4af37}
+.vipSteps{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:16px 0}
+.vipStep{background:#ffffff06;border:1px solid #d4af3733;border-radius:18px;padding:18px}
+.vipStep .n{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#f3d67c,#c9972f);color:#171106;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:18px;margin-bottom:10px}
+.vipTable{width:100%;border-collapse:collapse;margin:10px 0}
+.vipTable th,.vipTable td{padding:11px 10px;border-bottom:1px solid #d4af3726;text-align:left;vertical-align:top}
+.vipTable th{color:#f0d27a}
+.vipSave{color:#8fe3a8;font-weight:700}
+.vipFaq details{border:1px solid #d4af3733;border-radius:16px;padding:14px 18px;margin:10px 0;background:#ffffff05}
+.vipFaq summary{cursor:pointer;font-weight:700;color:#f3e9cf}
+.vipFaq p{margin:8px 0 2px}
+.vipProg{height:18px;border-radius:999px;background:#ffffff14;overflow:hidden;margin:12px 0 6px}
+.vipProgFill{height:100%;border-radius:999px;background:linear-gradient(90deg,#9aa7b8,#f0d27a);transition:width .5s}
+@media(max-width:760px){.vipTiers{grid-template-columns:1fr}.vipTier.gold{transform:none}.vipSteps{grid-template-columns:1fr 1fr}.vipTable th,.vipTable td{padding:9px 6px;font-size:14.5px}}
+@media(max-width:440px){.vipSteps{grid-template-columns:1fr}}
 </style></head><body><div id="skinBanner" role="banner"></div><canvas id="skinFx" aria-hidden="true"></canvas>
 <header><div class="logo" onclick="go('#/')">📚 បណ្ណាគារ លំហអារម្មណ៍</div><span class="muted">Khmer E-Book Store</span><div class="sp"></div>
 <button class="btn ghost" id="installBtn" onclick="installApp()">📲 ដាក់លើអេក្រង់</button>
@@ -525,8 +558,68 @@ async function lookup(){const res=await fetch('/api/orders/lookup',{method:'POST
 const d=await res.json();$('#out').innerHTML=res.ok?`<p>ស្ថានភាព៖ <b>${d.order.status}</b> · $${d.order.total.toFixed(2)} · VIP: ${d.vip.tier||'—'} (សរុបអនុម័ត $${d.vip.total.toFixed(2)})</p>
 ${d.order.items.map(i=>`<div>${esc(i.title)}</div>`).join('')}
 ${d.links.map(l=>`<p><a class="btn" href="${l.url}">⬇ Download ${esc(l.title)} (${l.type.toUpperCase()})</a></p>`).join('')||'<p class="muted">រង់ចាំការអនុម័ត slip សិន</p>'}`:'<p>'+esc(d.error)+'</p>'}
-function vipPage(){$('#app').innerHTML=`<div class="wrap"><h1>VIP</h1><div class="panel"><p>មិនបង់ថ្លៃ មិនចុះឈ្មោះ — គិតតាមលេខទូរស័ព្ទកម្ម៉ង់ដែលអនុម័តរួច៖</p>
-<p>🥈 Silver $30–&lt;$50 = បញ្ចុះ 5%<br>🥇 Gold $50+ = បញ្ចុះ 10%</p><p class="muted">ពិនិត្យស្ថានភាពនៅទំព័រ «ពិនិត្យការកម្ម៉ង់»</p></div></div>`}
+function vipPage(){$('#app').innerHTML=`<div class="wrap">
+<div class="vipHero"><div class="crown">👑</div><h1>សមាជិក VIP</h1>
+<p style="max-width:720px;margin:auto">ទិញសៀវភៅកាន់តែច្រើន បញ្ចុះតម្លៃកាន់តែច្រើន! ប្រព័ន្ធ VIP របស់បណ្ណាគារ លំហអារម្មណ៍ គិតស្វ័យប្រវត្តិតាម<b>លេខទូរស័ព្ទ</b>ដែលអ្នកប្រើកម្ម៉ង់ — ពេលទឹកប្រាក់កម្ម៉ង់ដែលបានអនុម័តរួចសរុបដល់កម្រិត អ្នកនឹងបានបញ្ចុះតម្លៃគ្រប់កម្ម៉ង់បន្ទាប់ ដោយមិនបាច់ធ្វើអ្វីបន្ថែមទេ។</p>
+<div class="vipFree"><span>✅ មិនបង់ថ្លៃចូលសមាជិក</span><span>✅ មិនបាច់ចុះឈ្មោះ / គ្មានពាក្យសម្ងាត់</span><span>✅ គ្មានថ្ងៃផុតកំណត់</span><span>✅ បញ្ចុះស្វ័យប្រវត្តិពេលកម្ម៉ង់</span></div></div>
+
+<h2 style="text-align:center;margin:28px 0 4px">កម្រិត VIP ទាំង ៣</h2>
+<p class="muted" style="text-align:center;margin:0">គិតពីទឹកប្រាក់សរុបនៃកម្ម៉ង់ដែលបាន<b>អនុម័តរួច</b> (ផ្ទៀងផ្ទាត់ slip រួច) របស់លេខទូរស័ព្ទតែមួយ</p>
+<div class="vipTiers">
+<div class="vipTier"><div class="medal">📚</div><h3>អតិថិជនទូទៅ</h3><div class="off">0%</div>
+<p class="muted">ទឹកប្រាក់អនុម័តរួចសរុប<br><b>ក្រោម $30</b></p><p>ទិញតាមតម្លៃធម្មតា ហើយទឹកប្រាក់រាល់កម្ម៉ង់នឹងបូកសន្សំទៅរកកម្រិត Silver។</p></div>
+<div class="vipTier silver"><div class="medal">🥈</div><h3>Silver</h3><div class="off">បញ្ចុះ 5%</div>
+<p class="muted">ទឹកប្រាក់អនុម័តរួចសរុប<br><b>$30 ដល់ក្រោម $50</b></p><p>គ្រប់កម្ម៉ង់បន្ទាប់ បញ្ចុះ <b>5%</b> ស្វ័យប្រវត្តិ ទាំងសៀវភៅ PDF និងសៀវភៅមានសម្លេង។</p></div>
+<div class="vipTier gold"><div class="medal">🥇</div><h3>Gold</h3><div class="off">បញ្ចុះ 10%</div>
+<p class="muted">ទឹកប្រាក់អនុម័តរួចសរុប<br><b>$50 ឡើងទៅ</b></p><p>កម្រិតខ្ពស់បំផុត — គ្រប់កម្ម៉ង់បន្ទាប់ បញ្ចុះ <b>10%</b> ស្វ័យប្រវត្តិ រហូតទៅ។</p></div>
+</div>
+<div class="panel"><b>ផ្លូវទៅកាន់ Gold</b>
+<div class="vipBar"><div class="vipBarFill" style="width:100%"></div>
+<span class="vipMark" style="left:2%">$0</span><span class="vipMark" style="left:60%">🥈 $30 · Silver 5%</span><span class="vipMark" style="left:93%">🥇 $50 · Gold 10%</span></div>
+<p class="muted" style="margin:4px 0 0">ទឹកប្រាក់បូកសន្សំមិនកំណត់ពេលទេ — ទិញយឺតៗក៏ដល់ដែរ ហើយដល់កម្រិតណា រក្សាកម្រិតនោះជារៀងរហូត (មិនធ្លាក់ចុះវិញទេ)។</p></div>
+
+<h2 style="margin:30px 0 4px">ដំណើរការយ៉ាងណា?</h2>
+<div class="vipSteps">
+<div class="vipStep"><div class="n">1</div><b>កម្ម៉ង់ដោយលេខទូរស័ព្ទដដែល</b><p class="muted">រាល់ពេលកម្ម៉ង់ សូមប្រើលេខទូរស័ព្ទតែមួយដដែល។ លេខនេះហើយជា «គណនី VIP» របស់អ្នក — មិនបាច់ចុះឈ្មោះ មិនបាច់ដាក់ពាក្យសម្ងាត់ទេ។</p></div>
+<div class="vipStep"><div class="n">2</div><b>បង់តាម KHQR ហើយភ្ជាប់ slip</b><p class="muted">ស្កេន KHQR បង់ប្រាក់ រួចភ្ជាប់រូប slip ពេលកម្ម៉ង់។ យើងផ្ទៀងផ្ទាត់ slip ម៉ោង ៧ព្រឹក–១០យប់។</p></div>
+<div class="vipStep"><div class="n">3</div><b>អនុម័តរួច ទឹកប្រាក់បូកសន្សំ</b><p class="muted">ពេលកម្ម៉ង់ត្រូវបានអនុម័ត ទឹកប្រាក់ដែលអ្នកបានបង់ពិតនឹងបូកចូលសរុប VIP របស់លេខទូរស័ព្ទនោះភ្លាម។ កម្ម៉ង់ដែលមិនទាន់អនុម័ត ឬត្រូវបដិសេធ មិនរាប់ទេ។</p></div>
+<div class="vipStep"><div class="n">4</div><b>បញ្ចុះស្វ័យប្រវត្តិលើកក្រោយ</b><p class="muted">ដល់ $30 បាន Silver 5% ដល់ $50 បាន Gold 10%។ ពេលកម្ម៉ង់លើកក្រោយ ប្រព័ន្ធកាត់បញ្ចុះឱ្យខ្លួនឯង អ្នកបង់តែតម្លៃក្រោយបញ្ចុះប៉ុណ្ណោះ។</p></div>
+</div>
+
+<div class="panel"><h3 style="margin-top:0">🧮 ឧទាហរណ៍គណនាតម្លៃ</h3>
+<table class="vipTable"><tr><th>កម្ម៉ង់</th><th>តម្លៃដើម</th><th>🥈 Silver បញ្ចុះ 5%</th><th>🥇 Gold បញ្ចុះ 10%</th></tr>
+<tr><td>សៀវភៅ ១ ក្បាល</td><td>$2.99</td><td>បង់ <b>$2.84</b> <span class="vipSave">(ចំណេញ $0.15)</span></td><td>បង់ <b>$2.69</b> <span class="vipSave">(ចំណេញ $0.30)</span></td></tr>
+<tr><td>សៀវភៅមានសម្លេង ១ ក្បាល</td><td>$4.99</td><td>បង់ <b>$4.74</b> <span class="vipSave">(ចំណេញ $0.25)</span></td><td>បង់ <b>$4.49</b> <span class="vipSave">(ចំណេញ $0.50)</span></td></tr>
+<tr><td>កម្ម៉ង់ច្រើនក្បាលសរុប</td><td>$10.00</td><td>បង់ <b>$9.50</b> <span class="vipSave">(ចំណេញ $0.50)</span></td><td>បង់ <b>$9.00</b> <span class="vipSave">(ចំណេញ $1.00)</span></td></tr></table>
+<p class="muted">បញ្ចុះគិតលើ<b>ទឹកប្រាក់សរុបក្នុងកន្ត្រក</b>ទាំងមូល ហើយបង្ហាញច្បាស់ក្នុងវិក្កយបត្រកម្ម៉ង់របស់អ្នក (ឧ. «VIP បញ្ចុះ $0.50»)។ តម្លៃជារៀលគិតតាមអត្រាប្តូរប្រាក់របស់ហាង។</p>
+<p>💡 <b>ចំណាំសំខាន់៖</b> ការបញ្ចុះចាប់ផ្តើមពី<b>កម្ម៉ង់បន្ទាប់</b> បន្ទាប់ពីកម្ម៉ង់ដែលធ្វើឱ្យអ្នកដល់កម្រិតត្រូវបានអនុម័តរួច។ ឧទាហរណ៍ អ្នកមានសរុប $28 ហើយកម្ម៉ង់បន្ថែម $2.99 — កម្ម៉ង់នេះនៅបង់ពេញ $2.99 សិន ពេលអនុម័តរួចសរុបក្លាយជា $30.99 អ្នកក្លាយជា Silver ហើយកម្ម៉ង់បន្ទាប់ទៅបញ្ចុះ 5% គ្រប់ដង។</p></div>
+
+<div class="panel"><h3 style="margin-top:0">🔍 ពិនិត្យកម្រិត VIP របស់ខ្ញុំ</h3>
+<p class="muted">ដាក់លេខកូដកម្ម៉ង់ណាមួយរបស់អ្នក (DS…) និងលេខទូរស័ព្ទដែលប្រើកម្ម៉ង់ ប្រព័ន្ធនឹងបង្ហាញកម្រិត និងទឹកប្រាក់អនុម័តរួចសរុបរបស់អ្នក។</p>
+<input id="vipCode" placeholder="លេខកូដកម្ម៉ង់ (DS…)"><input id="vipPhone" placeholder="លេខទូរស័ព្ទ">
+<button class="btn" onclick="vipCheck()">ពិនិត្យកម្រិត VIP</button><div id="vipOut"></div></div>
+
+<h2 style="margin:30px 0 4px">❓ សំណួរញឹកញាប់</h2>
+<div class="vipFaq">
+<details><summary>ត្រូវបង់ថ្លៃ ឬចុះឈ្មោះជាសមាជិកទេ?</summary><p>ទេ។ VIP ឥតគិតថ្លៃទាំងស្រុង មិនបាច់ចុះឈ្មោះ មិនបាច់បង្កើតគណនី ឬពាក្យសម្ងាត់ទេ។ គ្រាន់តែកម្ម៉ង់ដោយលេខទូរស័ព្ទដដែលរាល់ដង ប្រព័ន្ធនឹងគិតឱ្យស្វ័យប្រវត្តិ។</p></details>
+<details><summary>ទឹកប្រាក់អ្វីខ្លះដែលរាប់ចូល VIP?</summary><p>រាប់តែទឹកប្រាក់នៃកម្ម៉ង់ដែលបាន<b>អនុម័តរួច</b>ប៉ុណ្ណោះ គឺកម្ម៉ង់ដែលយើងបានផ្ទៀងផ្ទាត់ slip រួចរាល់។ កម្ម៉ង់ដែលកំពុងរង់ចាំពិនិត្យ ឬត្រូវបដិសេធ មិនរាប់ទេ។ ទឹកប្រាក់ដែលរាប់គឺទឹកប្រាក់អ្នកបានបង់ពិត (ក្រោយបញ្ចុះ VIP បើមាន)។</p></details>
+<details><summary>បើខ្ញុំប្តូរលេខទូរស័ព្ទ ឬកម្ម៉ង់ដោយលេខផ្សេង?</summary><p>ទឹកប្រាក់សន្សំជាប់នឹងលេខទូរស័ព្ទនីមួយៗដាច់ដោយឡែក។ បើកម្ម៉ង់ដោយលេខផ្សេង ទឹកប្រាក់នឹងទៅសន្សំលើលេខនោះវិញ មិនបូកបញ្ចូលគ្នាទេ។ ដូច្នេះសូមប្រើលេខតែមួយដដែលរាល់ដង ដើម្បីដល់កម្រិតលឿន។ បើអ្នកបានប្តូរលេខជាអចិន្ត្រៃយ៍ សូមទាក់ទង Telegram @HR6866662។</p></details>
+<details><summary>កម្រិត VIP មានថ្ងៃផុតកំណត់ទេ? ធ្លាក់កម្រិតវិញទេ?</summary><p>គ្មានថ្ងៃផុតកំណត់ទេ ហើយមិនធ្លាក់កម្រិតវិញដែរ។ ទឹកប្រាក់សន្សំបូករហូត ដល់ Silver ហើយនៅ Silver ដល់ Gold ហើយនៅ Gold ជារៀងរហូត។</p></details>
+<details><summary>បញ្ចុះតម្លៃប្រើបានជាមួយសៀវភៅគ្រប់ប្រភេទទេ?</summary><p>បានគ្រប់សៀវភៅដែលបើកលក់ក្នុងហាង រួមទាំងសៀវភៅមានសម្លេងផង។ បញ្ចុះគិតលើទឹកប្រាក់សរុបក្នុងកន្ត្រក ទោះទិញមួយក្បាល ឬច្រើនក្បាលក្នុងកម្ម៉ង់តែមួយក៏ដោយ។</p></details>
+<details><summary>ហេតុអ្វីកម្ម៉ង់របស់ខ្ញុំមិនឃើញបញ្ចុះ?</summary><p>មូលហេតុទូទៅមាន ៣៖ (១) ទឹកប្រាក់អនុម័តរួចសរុបរបស់អ្នកមិនទាន់ដល់ $30; (២) កម្ម៉ង់ដែលធ្វើឱ្យដល់កម្រិតមិនទាន់ត្រូវបានអនុម័តនៅឡើយ — ការបញ្ចុះចាប់ផ្តើមពីកម្ម៉ង់បន្ទាប់ក្រោយអនុម័ត; (៣) អ្នកបានដាក់លេខទូរស័ព្ទខុសពីលេខដែលធ្លាប់កម្ម៉ង់។ ពិនិត្យកម្រិតរបស់អ្នកនៅប្រអប់ខាងលើ ឬទាក់ទង Telegram @HR6866662 / 071 686 6662។</p></details>
+<details><summary>ពិនិត្យថាខ្ញុំដល់កម្រិតណាហើយយ៉ាងណា?</summary><p>ប្រើប្រអប់ «ពិនិត្យកម្រិត VIP» ខាងលើ ដោយដាក់លេខកូដកម្ម៉ង់ និងលេខទូរស័ព្ទរបស់អ្នក។ ឬចូលទំព័រ «ពិនិត្យការកម្ម៉ង់» ក៏បង្ហាញកម្រិត VIP និងទឹកប្រាក់សរុបដែរ។</p></details>
+</div>
+<div style="text-align:center;margin:26px 0"><button class="btn" onclick="go('#/')">📚 មើលសៀវភៅទាំងអស់</button></div>
+</div>`}
+async function vipCheck(){const out=$('#vipOut');out.innerHTML='<p class="muted">កំពុងពិនិត្យ…</p>';
+try{const res=await fetch('/api/orders/lookup',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:$('#vipCode').value,phone:$('#vipPhone').value})});
+const d=await res.json();if(!res.ok){out.innerHTML='<p>'+esc(d.error||'រកមិនឃើញ — ពិនិត្យលេខកូដ និងទូរស័ព្ទ')+'</p>';return}
+const t=d.vip.total,tier=d.vip.tier,pct=Math.min(100,t/50*100);
+const next=tier==='Gold'?'🥇 អ្នកនៅកម្រិតខ្ពស់បំផុត Gold ហើយ — បញ្ចុះ 10% គ្រប់កម្ម៉ង់!':tier==='Silver'?'🥈 អ្នកជា Silver (បញ្ចុះ 5%) — ទិញបន្ថែម <b>$'+(50-t).toFixed(2)+'</b> ទៀតដល់ Gold បញ្ចុះ 10%':'ទិញបន្ថែម <b>$'+(30-t).toFixed(2)+'</b> ទៀតដល់ Silver បញ្ចុះ 5%';
+out.innerHTML=`<p style="font-size:19px">កម្រិតរបស់អ្នក៖ <b>${tier==='Gold'?'🥇 Gold — បញ្ចុះ 10%':tier==='Silver'?'🥈 Silver — បញ្ចុះ 5%':'📚 អតិថិជនទូទៅ'}</b><br>ទឹកប្រាក់អនុម័តរួចសរុប៖ <b>$${t.toFixed(2)}</b></p>
+<div class="vipProg"><div class="vipProgFill" style="width:${pct}%"></div></div>
+<p class="muted" style="display:flex;justify-content:space-between;margin:0"><span>$0</span><span>🥈 $30</span><span>🥇 $50</span></p><p>${next}</p>`}
+catch(e){out.innerHTML='<p>មានបញ្ហាក្នុងការភ្ជាប់ សូមសាកម្តងទៀត។</p>'}}
 function adminPage(){const t=sessionStorage.adminToken;
 if(!t){$('#app').innerHTML=`<div class="wrap"><div class="panel loginCard"><div class="logo" style="font-size:22px">📚 បណ្ណាគារ លំហអារម្មណ៍</div>
 <h1 class="pageTitle" style="margin:14px 0 4px">Admin</h1><p class="muted">ដាក់ passcode ដើម្បីចូលគ្រប់គ្រងហាង</p>
