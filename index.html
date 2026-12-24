@@ -808,6 +808,7 @@ ${d.books.map(b=>`<div class="bookRow">${b.cover?`<img src="${b.cover.startsWith
 <label>📄 PDF<input type="file" accept=".pdf" onchange="uploadBook('${b.id}','pdf',this)"></label>
 <label>🎧 Audio MP3<input type="file" accept=".mp3,.m4a,.wav,audio/*" onchange="uploadBook('${b.id}','audio',this)"></label>
 <label>🖼️ Cover<input type="file" accept="image/*" onchange="uploadBook('${b.id}','cover',this)"></label>
+<label>👀 រូបសាកអាន ដល់ ៥ រូប (ជំនួសឈុតចាស់ · ឥឡូវមាន ${((b.previewUrls||[]).filter(Boolean).length||(b.previews||[]).length)} រូប)<input type="file" accept="image/*" multiple onchange="uploadPreviews('${b.id}',this)"></label>
 </div></div></div>`).join('')}</div>`})}
 async function adminLogin(){const r=await fetch('/api/admin/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({passcode:$('#pass').value})});
 const d=await r.json();if(!r.ok)return alert(d.error);sessionStorage.adminToken=d.token;adminPage()}
@@ -859,7 +860,7 @@ async function makePreviewBlob(f){
  return new Blob([buf],{type:'audio/wav'});
 }
 async function postUpload(id,kind,data){const r=await fetch('/api/admin/books/'+id,{method:'POST',headers:AH(),body:JSON.stringify({upload:{kind,data}})});if(!r.ok)throw new Error(kind+' upload failed');return r}
-const extOf=(f,kind)=>{const m=(f.name||'').match(/\.([a-z0-9]+)$/i);let e=m?m[1].toLowerCase():(kind==='preview'?'wav':kind==='pdf'?'pdf':kind==='cover'?'jpg':'mp3');if(e==='jpeg')e='jpg';return e};
+const extOf=(f,kind)=>{const m=(f.name||'').match(/\.([a-z0-9]+)$/i);let e=m?m[1].toLowerCase():(kind==='preview'?'wav':kind==='pdf'?'pdf':(kind==='cover'||/^preview[1-5]$/.test(kind))?'jpg':'mp3');if(e==='jpeg')e='jpg';return e};
 // Large files go browser -> Supabase directly via signed URL (Vercel body limit bypassed).
 // Local dev (no Supabase) falls back to the old small base64 POST.
 async function directUpload(id,kind,file){
@@ -882,6 +883,15 @@ async function uploadBook(id,kind,input){const f=input.files[0];if(!f)return;inp
    catch(e){alert('Upload សម្លេងរួច ✅ តែបង្កើតសាកល្បង ១ នាទីមិនបាន — ប្រើ fallback សិន')}
   }else alert('Upload រួច ✅');
  }catch(e){alert('បរាជ័យ ❌ '+(e.message||''))}
+ input.disabled=false;load()}
+// Sample-reading images: pick up to 5 at once, uploaded in order as preview1..5
+// via the same signed-upload flow (covers bucket); the new set replaces the old.
+async function uploadPreviews(id,input){const all=[...input.files],files=all.slice(0,5);if(!files.length)return;
+ if(all.length>5)alert('យកតែ ៥ រូបដំបូងទេ');
+ input.disabled=true;
+ try{for(let i=0;i<files.length;i++)await directUpload(id,'preview'+(i+1),files[i]);
+  alert('Upload រូបសាកអាន '+files.length+' រូបរួច ✅ (ជំនួសឈុតចាស់)')}
+ catch(e){alert('បរាជ័យ ❌ '+(e.message||''))}
  input.disabled=false;load()}
 function route(){const h=location.hash||'#/';window.scrollTo(0,0);
 if(h.startsWith('#/book/'))detail(h.slice(7));else if(h==='#/cart')cartPage();else if(h==='#/orders')ordersPage();
