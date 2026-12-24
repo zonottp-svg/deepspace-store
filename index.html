@@ -157,6 +157,77 @@ footer{padding-bottom:110px}
 .metaGrid .k{display:block;font-size:12.5px;color:#c9bb98;margin-bottom:2px}
 .metaGrid .v{font-weight:700;color:#fff6de;line-height:1.6}
 @media(max-width:640px){.metaGrid{grid-template-columns:1fr 1fr}.aboutBook h2{font-size:20px}}
+
+/* --- Interactive book-spine shelf (2026-12-24) --- */
+.spineShelf{max-width:1280px;margin:26px auto 8px;padding:0 clamp(10px,3vw,28px)}
+.spineCabinet{position:relative;border-radius:26px;padding:34px clamp(10px,2.4vw,30px) 0;overflow:hidden;
+ background:
+  radial-gradient(1100px 340px at 50% -90px,rgba(240,210,122,.20),transparent 62%),
+  radial-gradient(700px 260px at 12% 0,rgba(10,122,92,.14),transparent 60%),
+  linear-gradient(180deg,#241a0e 0,#171008 46%,#0d0906 100%);
+ border:1px solid #d4af3755;box-shadow:inset 0 1px 0 #f0d27a33,inset 0 -30px 60px #000a,0 34px 70px #000b}
+.spineCabinet:before{content:"";position:absolute;inset:10px;border:1px solid #d4af3726;border-radius:18px;pointer-events:none}
+.spineHead{position:relative;text-align:center;margin-bottom:6px}
+.spineHead .eyebrow{color:#e8c766}
+.spineHead h2{font-family:Moul,serif;font-weight:400;font-size:clamp(20px,3vw,30px);margin:4px 0 0;color:#fff3d6;text-shadow:0 4px 22px #000}
+.spineScroll{position:relative;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;
+ scrollbar-width:thin;scrollbar-color:#c9972f66 transparent;padding:26px 6px 0;scroll-padding:0 40px}
+.spineScroll::-webkit-scrollbar{height:6px}.spineScroll::-webkit-scrollbar-thumb{background:#c9972f66;border-radius:99px}
+.spineRow{display:flex;align-items:flex-end;gap:2px;width:max-content;min-width:100%;justify-content:center;padding:0 8px}
+.spine{position:relative;flex:0 0 auto;width:var(--w);height:var(--h);margin:0;padding:0;border:0;cursor:pointer;
+ border-radius:3px 5px 2px 2px;overflow:hidden;background:#221809;scroll-snap-align:center;
+ transform:rotate(var(--lean,0deg));transform-origin:bottom center;
+ box-shadow:inset 3px 0 5px #000c,inset -2px 0 0 #e8c76688,inset -5px 0 7px #0007,2px 0 5px #0009;
+ transition:transform .38s cubic-bezier(.2,.9,.25,1.25),box-shadow .38s ease,filter .38s ease}
+.spine img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;display:block;filter:saturate(1.08) contrast(1.03)}
+.spine .shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.62),transparent 26%,rgba(255,240,200,.14) 52%,transparent 74%,rgba(0,0,0,.55)),linear-gradient(180deg,rgba(0,0,0,.28),transparent 22%,transparent 78%,rgba(0,0,0,.42))}
+.spine:before,.spine:after{content:"";position:absolute;left:0;right:0;height:3px;z-index:2;
+ background:linear-gradient(90deg,#8a6420,#f3d67c 45%,#a87c28);box-shadow:0 1px 3px #000c}
+.spine:before{top:9px}.spine:after{bottom:26px}
+.spine .num{position:absolute;left:50%;bottom:4px;transform:translateX(-50%);z-index:2;color:#f3d67c;
+ font:800 10px 'Kantumruy Pro',sans-serif;background:rgba(0,0,0,.55);border:1px solid #d4af3766;
+ border-radius:99px;padding:0 5px;line-height:1.5;white-space:nowrap}
+.spine .dot{position:absolute;top:16px;left:50%;transform:translateX(-50%);z-index:2;font-size:10px;filter:drop-shadow(0 2px 3px #000)}
+.spine .noCover{position:absolute;inset:0;display:grid;place-items:center;font-size:17px;color:#f3d67c}
+.spine:hover,.spine:focus-visible,.spine.active{transform:translateY(-20px) rotate(-2.2deg) scale(1.07);z-index:5;outline:none;
+ filter:brightness(1.13);box-shadow:inset 3px 0 5px #000c,inset -2px 0 0 #f3d67c,inset -5px 0 7px #0007,
+ 0 26px 34px #000d,0 0 0 1px #f3d67c99,0 0 26px #d4af3766}
+.spinePlank{position:relative;height:20px;margin:0 -14px;border-radius:3px;
+ background:linear-gradient(180deg,#a06a34 0,#7a4c20 30%,#54320f 62%,#33200a 100%);
+ box-shadow:0 18px 30px #000d,inset 0 2px 2px #f0c98a99,inset 0 -5px 7px #000b}
+.spinePlank:before{content:"";position:absolute;left:0;right:0;top:5px;height:1px;background:rgba(0,0,0,.35)}
+.spineCaption{position:relative;text-align:center;color:#d8c9a3;font-size:14.5px;padding:14px 10px 18px}
+.spineCaption b{color:#f0d27a}
+#spineTip{position:fixed;z-index:90;width:272px;max-width:calc(100vw - 20px);background:linear-gradient(165deg,#fffaf0,#f3ead8);
+ color:#1c160d;border:1px solid #c9a227;border-radius:18px;padding:14px;box-shadow:0 30px 60px #000c,0 0 0 4px #d4af3722;
+ opacity:0;pointer-events:none;transform:translateY(10px) scale(.96);transform-origin:bottom center;
+ transition:opacity .22s ease,transform .28s cubic-bezier(.2,.9,.3,1.3)}
+#spineTip.show{opacity:1;pointer-events:auto;transform:none}
+#spineTip .tipTop{display:flex;gap:12px;cursor:pointer}
+#spineTip img{width:62px;height:92px;object-fit:cover;border-radius:5px 8px 8px 5px;box-shadow:-4px 0 0 #0003,0 10px 18px #0006;flex:0 0 auto}
+#spineTip .tipNo{width:62px;height:92px;border-radius:8px;display:grid;place-items:center;font-size:28px;background:#241a0e;color:#f3d67c;flex:0 0 auto}
+#spineTip .tipCat{color:#0a7a5c;font-weight:800;font-size:12px;letter-spacing:.4px}
+#spineTip .tipTitle{font-weight:800;font-size:16px;line-height:1.55;margin:2px 0}
+#spineTip .tipAuthor{color:#6a5c42;font-size:13px;line-height:1.5}
+#spineTip .tipPrice{font-weight:800;font-size:19px;color:#8a6420;margin-top:4px}
+#spineTip .tipPrice span{font-size:13px;color:#6a5c42;font-weight:600}
+#spineTip .tipBtns{display:flex;gap:8px;margin-top:12px}
+#spineTip .tipBtns button{flex:1;border-radius:999px;padding:10px 8px;font:800 14px 'Kantumruy Pro',sans-serif;cursor:pointer;transition:.18s}
+#spineTip .tipAdd{background:linear-gradient(135deg,#f3d67c,#c9972f);color:#171106;border:0;box-shadow:0 8px 18px #c9972f44}
+#spineTip .tipAdd:hover{filter:brightness(1.07)}
+#spineTip .tipAdd:disabled{opacity:.5;cursor:not-allowed}
+#spineTip .tipView{background:#171106;color:#f0d27a;border:1px solid #171106}
+#spineTip .tipBadge{display:inline-block;background:#0a7a5c;color:#fff;border-radius:99px;padding:1px 9px;font-size:12px;font-weight:800;margin-top:5px}
+#spineTip .tipBadge.pre{background:#8a6420}
+@media(max-width:760px){
+ .spineShelf{padding:0 8px;margin-top:18px}
+ .spineCabinet{border-radius:20px;padding-top:24px}
+ .spine{width:calc(var(--w) * 1.3);height:calc(var(--h) * .92)}
+ .spineRow{justify-content:flex-start;padding:0 34vw 0 12px}
+ .spineScroll{scroll-padding:0 34vw}
+ .spineCaption{font-size:13.5px}
+}
+@media(prefers-reduced-motion:reduce){.spine,#spineTip{transition:none}}
 </style></head><body>
 <header><div class="logo" onclick="go('#/')">📚 បណ្ណាគារ លំហអារម្មណ៍</div><span class="muted">Khmer E-Book Store</span><div class="sp"></div>
 <button class="btn ghost" onclick="go('#/vip')">VIP</button>
@@ -198,6 +269,49 @@ function footerHTML(){return `<footer class="siteFooter"><div class="footGrid">
 <a class="footLink" href="tel:0716866662">📞 071 686 6662</a></div></div>
 <div class="footBottom"><span>© 2026 បណ្ណាគារ លំហអារម្មណ៍។ រក្សាសិទ្ធិគ្រប់យ៉ាង។</span>
 <span class="pol"><button onclick="showPolicy('refund')">គោលការណ៍សងប្រាក់</button><button onclick="showPolicy('privacy')">គោលការណ៍ឯកជនភាព</button><button onclick="showPolicy('terms')">លក្ខខណ្ឌប្រើប្រាស់</button></span></div></footer>`}
+
+/* --- Interactive book-spine shelf --- */
+const SPINE_PALETTE=['linear-gradient(180deg,#5b1f2a,#2c0f16)','linear-gradient(180deg,#0f4c4c,#072a2a)','linear-gradient(180deg,#6b4a12,#33230a)','linear-gradient(180deg,#24365e,#101a30)','linear-gradient(180deg,#3c5a24,#1c2c10)','linear-gradient(180deg,#7a3a14,#3a1c08)'];
+function spineHTML(b,i){const n=b.num||(+(String(b.id).match(/\d+/)||[i+1])[0]);
+ const h=202+((n*37)%66),w=22+((n*13)%9),lean=(n%11===0)?1.6:(n%13===0)?-1.4:0;
+ const inner=b.cover?`<img loading="lazy" src="${b.cover}" alt="">`:`<span class="noCover" style="background:${SPINE_PALETTE[n%SPINE_PALETTE.length]}">📖</span>`;
+ return `<button type="button" class="spine" style="--h:${h}px;--w:${w}px;--lean:${lean}deg" aria-label="${esc(b.title)}"
+  onmouseenter="if(matchMedia('(hover:hover)').matches)spineHover(this,'${b.id}')" onmouseleave="spineLeave()" onfocus="if(matchMedia('(hover:hover)').matches)spineHover(this,'${b.id}')" onblur="spineLeave()"
+  onclick="spineClick(event,this,'${b.id}')">${inner}<span class="shade"></span>${b.hasAudio?'<span class="dot">🎧</span>':''}<span class="num">${n}</span></button>`}
+function spineShelfHTML(){if(!CAT.books.length)return'';
+ return `<section class="spineShelf" aria-label="ធ្នើសៀវភៅ"><div class="spineCabinet">
+ <div class="spineHead"><div class="eyebrow">✦ The Spine Shelf ✦</div><h2>ធ្នើសៀវភៅទាំង ${CAT.books.length} ក្បាល</h2></div>
+ <div class="spineScroll" onscroll="spineLeave(true)"><div class="spineRow">${CAT.books.map(spineHTML).join('')}</div></div>
+ <div class="spinePlank"></div>
+ <div class="spineCaption">ចុចលើសៀវភៅ ដើម្បីមើលព័ត៌មានលម្អិត · <b>${CAT.books.length} ក្បាល</b></div>
+ </div></section><div id="spineTip" onmouseenter="clearTimeout(window._spineT)" onmouseleave="spineLeave()"></div>`}
+function spineShow(el,id){const b=CAT.books.find(x=>x.id===id),tip=$('#spineTip');if(!b||!tip)return;
+ document.querySelectorAll('.spine.active').forEach(s=>{if(s!==el)s.classList.remove('active')});
+ el.classList.add('active');
+ const canBuy=!b.preorder&&!b.importNeeded;
+ tip.innerHTML=`<div class="tipTop" onclick="go('#/book/${b.id}')">
+  ${b.cover?`<img src="${b.cover}" alt="">`:'<div class="tipNo">📖</div>'}
+  <div><div class="tipCat">${esc(bookCat(b))}</div><div class="tipTitle">${esc(b.title)}</div>
+  <div class="tipAuthor">by ${esc(b.author||'Deep Space - លំហអារម្មណ៍')}</div>
+  <div class="tipPrice">$${b.price.toFixed(2)} <span>(${khr(b.price)})</span></div>
+  ${b.hasAudio?'<span class="tipBadge">🎧 មានសម្លេង</span>':''}${b.preorder?'<span class="tipBadge pre">Pre-Order កំពុងកែសម្រួល</span>':''}${b.importNeeded?'<span class="tipBadge pre">កំពុងនាំចូល PDF</span>':''}
+  </div></div>
+  <div class="tipBtns"><button class="tipAdd" ${canBuy?'':'disabled'} onclick="event.stopPropagation();addCart('${b.id}')">${canBuy?'ដាក់ក្នុងកន្ត្រក':'មិនទាន់បើកលក់'}</button>
+  <button class="tipView" onclick="go('#/book/${b.id}')">មើលលម្អិត</button></div>`;
+ const r=el.getBoundingClientRect(),tw=Math.min(272,innerWidth-20);
+ tip.style.left=Math.max(10,Math.min(r.left+r.width/2-tw/2,innerWidth-tw-10))+'px';
+ tip.classList.add('show');
+ const th=tip.offsetHeight;
+ tip.style.top=(r.top-th-16>8?r.top-th-16:Math.min(r.bottom+14,innerHeight-th-10))+'px'}
+function spineHover(el,id){clearTimeout(window._spineT);spineShow(el,id)}
+function spineLeave(now){if(now&&Date.now()<(window._spineLock||0))return;clearTimeout(window._spineT);const hide=()=>{const t=$('#spineTip');if(t)t.classList.remove('show');
+ document.querySelectorAll('.spine.active').forEach(s=>s.classList.remove('active'))};
+ if(now)hide();else window._spineT=setTimeout(hide,260)}
+function spineClick(ev,el,id){const touch=matchMedia('(hover: none)').matches;
+ if(touch&&!el.classList.contains('active')){ev.preventDefault();window._spineLock=Date.now()+900;spineShow(el,id);
+  el.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'});return}
+ go('#/book/'+id)}
+
 function home(){const q=($('#q')?.value||'').toLowerCase();const list=CAT.books.filter(b=>b.title.toLowerCase().includes(q)&&(CATF==='all'||bookCat(b)===CATF));
 const feat=CAT.books.filter(b=>b.cover&&!b.preorder).slice(0,3);
 $('#app').innerHTML=`<section class="hero"><div class="heroGrid"><div>
@@ -207,6 +321,7 @@ $('#app').innerHTML=`<section class="hero"><div class="heroGrid"><div>
 <div class="heroCount">${CAT.books.length} ក្បាល · ទាញយកក្រោយផ្ទៀងផ្ទាត់</div>
 <div class="heroBtns"><button class="btnBlack" onclick="scrollShelf()">រកមើលសៀវភៅ →</button>
 <button class="heroLink" onclick="goCat('អភិវឌ្ឍខ្លួន')">មើលអភិវឌ្ឍខ្លួន</button></div></div></div></section>
+${spineShelfHTML()}
 <div class="trust"><div><b>📖 PDF, checked by hand</b><span class="muted">គ្រប់ក្បាលពិនិត្យមុនលក់ អានលើទូរស័ព្ទបាន</span></div>
 <div><b>🧾 Bakong KHQR</b><span class="muted">ស្កេនតាម ABA, ACLEDA, Wing ឬ Bakong app</span></div>
 <div><b>🎧 សៀវភៅមានសម្លេង</b><span class="muted">ស្ដាប់សាកល្បង ១ នាទី មុនសម្រេចទិញ</span></div>
