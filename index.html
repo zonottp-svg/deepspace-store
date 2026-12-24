@@ -163,7 +163,8 @@ ${d.orders.map(o=>`<div class="orderRow"><div><span class="code">${o.code}</span
 <div><div class="total">$${o.total.toFixed(2)}</div>
 <div class="orderBtns" style="margin-top:10px"><button class="btn ghost sm" onclick="viewSlip('${o.code}')">🧾 មើល slip</button>
 <button class="btn sm" onclick="setStatus('${o.code}','approved')">✅ Approve</button>
-<button class="btn danger sm" onclick="setStatus('${o.code}','rejected')">Reject</button></div></div>
+<button class="btn danger sm" onclick="setStatus('${o.code}','rejected')">Reject</button>
+<button class="btn danger sm" onclick="deleteOrder('${o.code}')">🗑️ លុបកម្ម៉ង់</button></div></div>
 <div class="slipImg" id="slip-${o.code}"></div></div>`).join('')||'<p class="muted">មិនទាន់មានកម្ម៉ង់ទេ</p>'}
 <h2 class="secTitle">សៀវភៅ · Books (${d.books.length})</h2>
 ${d.books.map(b=>`<div class="bookRow">${b.cover?`<img src="${b.cover.startsWith('http')?b.cover:'https://raw.githubusercontent.com/zonottp-svg/deepspace-store/main/deepspace-images-part1/public'+b.cover}">`:'<div></div>'}<div>
@@ -182,6 +183,9 @@ async function adminLogin(){const r=await fetch('/api/admin/login',{method:'POST
 const d=await r.json();if(!r.ok)return alert(d.error);sessionStorage.adminToken=d.token;adminPage()}
 const AH=()=>({'Content-Type':'application/json','x-admin-token':sessionStorage.adminToken});
 async function setStatus(code,status){await fetch('/api/admin/order-status',{method:'POST',headers:AH(),body:JSON.stringify({code,status})});adminPage()}
+async function deleteOrder(code){if(!confirm('លុបកម្ម៉ង់ '+code+' មែនទេ?\nលុបហើយយកវិញមិនបានទេ'))return;
+const r=await fetch('/api/admin/order-delete',{method:'POST',headers:AH(),body:JSON.stringify({code})});
+const d=await r.json().catch(()=>({}));if(!r.ok)return alert(d.error||'លុបមិនបាន');adminPage()}
 async function toggleSold(v){await fetch('/api/admin/settings',{method:'POST',headers:AH(),body:JSON.stringify({showCopiesSold:v})});load()}
 async function viewSlip(code){const r=await fetch('/api/admin/slip/'+code,{headers:{'x-admin-token':sessionStorage.adminToken}});const b=await r.blob();
 document.getElementById('slip-'+code).innerHTML=`<img src="${URL.createObjectURL(b)}">`}
