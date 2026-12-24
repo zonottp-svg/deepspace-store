@@ -372,8 +372,12 @@ background:linear-gradient(90deg,transparent,rgba(70,45,8,.28) 38%,rgba(40,24,2,
 .readerFoot button:disabled{opacity:.35;cursor:default}
 .readerFoot input{width:64px;text-align:center;background:#0d0a06;color:#fff6de;border:1px solid #c9a22788;border-radius:10px;padding:9px 4px;font:700 15px 'Kantumruy Pro',sans-serif}
 .readerMsg{margin:auto;text-align:center;padding:40px 20px;line-height:2;background:rgba(10,7,3,.72);border:1px solid #c9a22766;border-radius:16px}
-@media(max-width:819px){.readerBar .rtitle{flex-basis:100%;order:-1}.readerStage{padding:22px 10px 36px}
-.leaf{width:100%}.leafL{display:none}.leafR{border-radius:4px 10px 10px 4px}.spine{left:0;transform:none;width:18px}.curlL{display:none}}
+.rotateHint{display:none;text-align:center;padding:8px 12px;background:#241a0d;color:#f0d27a;border-bottom:1px solid #c9a22766;font:700 14px 'Kantumruy Pro',sans-serif;z-index:5}
+@media(max-width:819px){.readerBar .rtitle{flex-basis:100%;order:-1}.readerStage{padding:18px 10px 30px}
+.curl{width:28px;height:28px}.book:hover .curl{width:36px;height:36px}.spine{width:16px}
+.insideCover{font-size:14px;padding:8px}.readerFoot button{padding:10px 16px}}
+@media(max-width:819px) and (orientation:portrait){.rotateHint{display:block}}
+@media(max-height:500px) and (orientation:landscape){.readerStage{padding:10px 12px 14px}.readerBar{padding:6px 10px}.readerBar button{padding:6px 10px}.readerFoot{padding:6px}.readerFoot button{padding:8px 18px}}
 </style></head><body><div id="skinBanner" role="banner"></div><div id="promoBanner" role="banner"></div><canvas id="skinFx" aria-hidden="true"></canvas>
 <header><div class="logo" onclick="go('#/')">📚 បណ្ណាគារ លំហអារម្មណ៍</div><span class="muted">Khmer E-Book Store</span><div class="sp"></div>
 <button class="btn ghost" id="installBtn" onclick="installApp()">📲 ដាក់លើអេក្រង់</button>
@@ -385,6 +389,7 @@ background:linear-gradient(90deg,transparent,rgba(70,45,8,.28) 38%,rgba(40,24,2,
 <div class="readerBar"><div class="rtitle" id="readerTitle">📖 អានសៀវភៅ</div>
 <button onclick="readerZoom(-1)" aria-label="បង្រួម">−</button><span id="readerZoomLbl">100%</span><button onclick="readerZoom(1)" aria-label="ពង្រីក">+</button>
 <button onclick="readerFull()" aria-label="ពេញអេក្រង់">⛶</button><button onclick="closeReader()" aria-label="បិទ">✕ បិទ</button></div>
+<div class="rotateHint" id="rotateHint">📱 បង្វិលទូរស័ព្ទផ្ដេក ដើម្បីអានធំជាងមុន</div>
 <div class="readerStage" id="readerStage"><div class="readerMsg" id="readerMsg">កំពុងបើកសៀវភៅ…</div>
 <div class="bookWrap" id="bookWrap" style="display:none"><div class="bookShadow"></div><div class="book" id="bookEl" title="ចុចខាងស្តាំដើម្បីបង្វិលទំព័របន្ទាប់">
 <div class="leaf leafL" id="leafL"><canvas id="readerCanvasL"></canvas><img id="readerImgL" alt=""><div class="insideCover">📚<span>បណ្ណាគារ លំហអារម្មណ៍</span></div><div class="pageShade shadeL"></div><div class="curl curlL"></div></div>
@@ -895,20 +900,19 @@ async function installApp(){
 if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}))}
 /* Ebook flip reader — realistic open book (PDF.js lazy-loaded; demo = cover + previews) */
 let _reader={doc:null,page:1,total:0,zoom:1,rendering:false,flipping:false,url:'',mode:'pdf',images:[]};
-const spreadMode=()=>window.innerWidth>=820;
 function loadPdfJs(){return new Promise((res,rej)=>{if(window.pdfjsLib)return res();
 const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
 s.onload=()=>{pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';res()};
 s.onerror=()=>rej(new Error('load'));document.head.appendChild(s)})}
-function leafSize(){const st=$('#readerStage');const availW=st.clientWidth-56,availH=st.clientHeight-96;
-let w=spreadMode()?Math.min(availW/2,540):Math.min(availW,540);
-w=Math.min(w,availH/1.414);return Math.max(180,Math.round(w*_reader.zoom))}
+function leafSize(){const st=$('#readerStage'),mob=window.innerWidth<820;
+const availW=st.clientWidth-(mob?38:50),availH=st.clientHeight-(mob?52:82);
+const w=Math.min(availW/2,540,availH/1.414);
+return Math.max(60,Math.round(w*_reader.zoom))}
 function sizeBook(){const w=leafSize(),h=Math.round(w*1.414),b=$('#bookEl');
-b.style.width=(spreadMode()?w*2:w)+'px';b.style.height=h+'px';return{w,h}}
+b.style.width=(w*2)+'px';b.style.height=h+'px';return{w,h}}
 function normPage(n){n=Math.max(1,Math.min(_reader.total||1,n));
-if(spreadMode()&&n>1&&n%2===1)n=n-1;return n}
-function visiblePages(){if(!spreadMode())return[null,_reader.page];
-if(_reader.page===1)return[null,1];
+if(n>1&&n%2===1)n=n-1;return n}
+function visiblePages(){if(_reader.page===1)return[null,1];
 return[_reader.page,_reader.page+1<=_reader.total?_reader.page+1:null]}
 async function drawLeaf(side,n,w){const leaf=$(side==='L'?'#leafL':'#leafR'),cv=$(side==='L'?'#readerCanvasL':'#readerCanvasR'),img=$(side==='L'?'#readerImgL':'#readerImgR');
 if(!n){leaf.classList.add('blank');return}
@@ -930,19 +934,15 @@ c.width=vp.width;c.height=vp.height;
 await page.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;
 return c.toDataURL('image/jpeg',.85)}
 async function flipTo(dest,dir){if(_reader.flipping||dest===_reader.page)return;
-const{w}=sizeBook();const spread=spreadMode();
+const{w}=sizeBook();
 const cur=visiblePages();_reader.page=dest;const nxt=visiblePages();
-let frontN,backN;
-if(spread){frontN=dir>0?cur[1]:cur[0];backN=dir>0?nxt[0]:nxt[1]}
-else{frontN=cur[1];backN=nxt[1]}
+const frontN=dir>0?cur[1]:cur[0],backN=dir>0?nxt[0]:nxt[1];
 const[frontSrc,backSrc]=await Promise.all([pageShot(frontN,w),pageShot(backN,w)]);
 await renderSpread();
 const fl=$('#flipLeaf'),sh=$('#flipShadow');
 $('#flipFront img').src=frontSrc;$('#flipBack img').src=backSrc||frontSrc;
-if(spread){fl.style.width='50%';fl.style.left=dir>0?'50%':'0';fl.style.transformOrigin=dir>0?'left center':'right center';
-sh.style.left=dir>0?'0':'50%';sh.style.width='50%'}
-else{fl.style.width='100%';fl.style.left='0';fl.style.transformOrigin=dir>0?'left center':'right center';
-sh.style.left='0';sh.style.width='100%'}
+fl.style.width='50%';fl.style.left=dir>0?'50%':'0';fl.style.transformOrigin=dir>0?'left center':'right center';
+sh.style.left=dir>0?'0':'50%';sh.style.width='50%';
 fl.classList.add('on');_reader.flipping=true;
 const end=dir>0?-180:180;
 const anim=fl.animate([{transform:'rotateY(0deg)'},{transform:'rotateY('+(end*.55)+'deg) scale(1.012)',offset:.55},{transform:'rotateY('+end+'deg)'}],
@@ -974,8 +974,7 @@ $('#readerPrev').disabled=!_reader.total||_reader.page<=1;
 $('#readerNext').disabled=!_reader.total||Math.max(L||0,R||0)>=_reader.total;
 $('#readerZoomLbl').textContent=Math.round(_reader.zoom*100)+'%'}
 function readerGo(d){if(_reader.flipping||!_reader.total)return;
-let dest;if(!spreadMode())dest=_reader.page+d;
-else if(d>0)dest=_reader.page===1?2:_reader.page+2;
+let dest;if(d>0)dest=_reader.page===1?2:_reader.page+2;
 else dest=_reader.page===2?1:_reader.page-2;
 dest=Math.max(1,Math.min(_reader.total,dest));if(dest===_reader.page)return;
 flipTo(normPage(dest),d)}
@@ -991,10 +990,18 @@ let _rzT;window.addEventListener('resize',()=>{if(!$('#readerModal').classList.c
 clearTimeout(_rzT);_rzT=setTimeout(()=>{_reader.page=normPage(_reader.page);renderSpread()},180)});
 document.addEventListener('keydown',e=>{if(!$('#readerModal').classList.contains('open'))return;
 if(e.key==='ArrowRight'||e.key===' ')readerGo(1);else if(e.key==='ArrowLeft')readerGo(-1);else if(e.key==='Escape')closeReader()});
-(function(){let x0=null,y0=null;
+(function(){let x0=null,y0=null,pinchD=0,pinchZ=1,pinched=false,pinchT;
+const dist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
 document.addEventListener('touchstart',e=>{if(!$('#readerModal').classList.contains('open'))return;
-x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});
-document.addEventListener('touchend',e=>{if(x0===null||!$('#readerModal').classList.contains('open'))return;
+if(e.touches.length===2){pinchD=dist(e.touches);pinchZ=_reader.zoom;pinched=true;x0=null}
+else if(e.touches.length===1&&!pinched){x0=e.touches[0].clientX;y0=e.touches[0].clientY}},{passive:true});
+document.addEventListener('touchmove',e=>{if(!pinchD||e.touches.length!==2||!$('#readerModal').classList.contains('open'))return;
+e.preventDefault();_reader.zoom=Math.max(.6,Math.min(2.5,pinchZ*dist(e.touches)/pinchD));readerSync();
+clearTimeout(pinchT);pinchT=setTimeout(()=>renderSpread(),120)},{passive:false});
+document.addEventListener('touchend',e=>{if(!$('#readerModal').classList.contains('open'))return;
+if(pinched){if(e.touches.length===0){pinched=false;pinchD=0;clearTimeout(pinchT);renderSpread()}return}
+if(x0===null)return;
 const dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;x0=null;
-if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.6)readerGo(dx<0?1:-1)},{passive:true})})();
+if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.6)readerGo(dx<0?1:-1)},{passive:true});
+document.addEventListener('touchcancel',()=>{x0=null;pinched=false;pinchD=0},{passive:true})})();
 </script></body></html>
