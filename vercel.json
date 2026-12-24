@@ -23,7 +23,7 @@
   ],
   "functions": {
     "api/index.js": {
-      "includeFiles": "public/**,data/catalog.json,deepspace-images-part*/public/**",
+      "includeFiles": "{public/**,data/catalog.json,deepspace-images-part*/public/**,index.html}",
       "maxDuration": 60
     }
   }
