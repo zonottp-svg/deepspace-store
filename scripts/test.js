@@ -1,0 +1,27 @@
+// End-to-end: sample PDF -> order+slip -> lookup blocked -> admin approve -> download verifies.
+const {spawn}=require('child_process'),fs=require('fs'),path=require('path');
+const root=path.join(__dirname,'..'),port=3199,base=`http://localhost:${port}`;
+fs.mkdirSync(path.join(root,'private/pdfs'),{recursive:true});
+const sample='%PDF-1.4 sample-deep-space-test';
+fs.writeFileSync(path.join(root,'private/pdfs/book-03.pdf'),sample);
+const srv=spawn('node',['server.js'],{cwd:root,env:{...process.env,PORT:port,ADMIN_PASSCODE:'test-pass'}});
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+(async()=>{try{await wait(700);
+ const cat=await(await fetch(base+'/api/catalog')).json();console.log('catalog',cat.books.length);
+ const slip='data:image/jpeg;base64,'+Buffer.from('fake-slip').toString('base64');
+ let r=await fetch(base+'/api/orders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:'Test',phone:'012345678',items:['book-03'],slip})});
+ const o=await r.json();console.log('order',r.status,o);
+ r=await fetch(base+'/api/orders/lookup',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:o.code,phone:'012345678'})});
+ console.log('lookup pending links',(await r.json()).links.length);
+ r=await fetch(base+'/api/admin/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({passcode:'test-pass'})});
+ const {token}=await r.json();
+ await fetch(base+'/api/admin/order-status',{method:'POST',headers:{'Content-Type':'application/json','x-admin-token':token},body:JSON.stringify({code:o.code,status:'approved'})});
+ r=await fetch(base+'/api/orders/lookup',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:o.code,phone:'012345678'})});
+ const d=await r.json();console.log('lookup approved',d.order.status,d.links.map(l=>l.type));
+ const dl=await fetch(base+d.links[0].url);const txt=await dl.text();
+ console.log('download',dl.status,txt===sample?'MATCH':'MISMATCH');
+ const bad=await fetch(base+'/api/download/book-03?type=pdf&code='+o.code+'&phone=012345678&token=bad');
+ console.log('bad token blocked',bad.status);
+ const pre=await fetch(base+'/api/orders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:'T',phone:'012345678',items:['book-02'],slip})});
+ console.log('preorder blocked',pre.status);
+}catch(e){console.error(e);process.exitCode=1}finally{srv.kill()}})();

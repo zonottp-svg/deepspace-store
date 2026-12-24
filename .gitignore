@@ -1,0 +1,8 @@
+.env
+node_modules/
+data/orders.json
+data/*.tmp
+private/pdfs/*
+private/audio/*
+private/slips/*
+!private/**/.gitkeep
