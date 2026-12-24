@@ -1,26 +1,46 @@
 <!doctype html><html lang="km"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;600;700;800&family=Moul&display=swap" rel="stylesheet">
 <title>បណ្ណាគារ លំហអារម្មណ៍ — បណ្ណាគារសៀវភៅអេឡិចត្រូនិច</title>
-<style>
-*{box-sizing:border-box}body{margin:0;background:#0a0a0a;color:#f5efe0;font-family:'Kantumruy Pro','Noto Sans Khmer',system-ui,sans-serif}
-a{color:#d4af37}header{position:sticky;top:0;z-index:20;background:#000e;border-bottom:1px solid #d4af3755;display:flex;gap:12px;align-items:center;padding:12px 18px;flex-wrap:wrap}
-.logo{font-weight:800;color:#d4af37;font-size:20px;cursor:pointer}.sp{flex:1}
-.btn{background:#d4af37;color:#000;border:0;border-radius:10px;padding:10px 16px;font-weight:700;cursor:pointer}
-.btn.ghost{background:transparent;color:#d4af37;border:1px solid #d4af37}.btn:disabled{opacity:.45}
-.hero{text-align:center;padding:44px 18px 24px;background:radial-gradient(ellipse at top,#2a2110,#0a0a0a 70%)}
-.hero h1{color:#d4af37;margin:6px}.wrap{max-width:1180px;margin:auto;padding:18px}
-input,select{width:100%;padding:11px;border-radius:10px;border:1px solid #d4af3766;background:#161616;color:#fff;margin:6px 0}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:16px}
-.card{background:#141414;border:1px solid #d4af3733;border-radius:14px;overflow:hidden;cursor:pointer}
-.card img{width:100%;aspect-ratio:2/3;object-fit:cover;display:block;background:#222}
-.card .b{padding:10px}.price{color:#d4af37;font-weight:800}.badge{display:inline-block;background:#d4af37;color:#000;border-radius:20px;padding:2px 9px;font-size:12px;font-weight:700;margin:2px}
-.badge.pre{background:#7a2e2e;color:#fff}.muted{color:#bdb49b;font-size:14px}
-.detail{display:grid;grid-template-columns:300px 1fr;gap:24px}@media(max-width:700px){.detail{grid-template-columns:1fr}}
-.detail img.cover{width:100%;border-radius:14px}.prev{display:flex;gap:8px;overflow:auto}.prev img{height:220px;border-radius:8px;cursor:pointer}
-.panel{background:#141414;border:1px solid #d4af3744;border-radius:14px;padding:18px;margin:14px 0}
-.khqr{max-width:320px;width:100%;border-radius:12px;background:#fff}
-#stickyOrders{display:none}@media(max-width:700px){#stickyOrders{display:block;position:fixed;left:12px;right:12px;bottom:12px;z-index:30;text-align:center}}
+<style>*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:#070605;color:#f7f0dd;font-family:'Kantumruy Pro','Noto Sans Khmer',system-ui,sans-serif;line-height:1.65}
+a{color:#e8c766;text-decoration:none}h1,h2,h3{line-height:1.35}
+header{position:sticky;top:0;z-index:40;background:rgba(5,4,3,.92);backdrop-filter:blur(14px);border-bottom:1px solid #d4af374d;display:flex;gap:10px;align-items:center;padding:12px clamp(14px,4vw,42px);flex-wrap:wrap;box-shadow:0 10px 35px #0009}
+.logo{font-family:Moul,serif;color:#f0d27a;font-size:clamp(17px,2.4vw,24px);cursor:pointer;letter-spacing:.2px}.sp{flex:1}
+.btn{display:inline-block;background:linear-gradient(135deg,#f3d67c,#c9972f);color:#171106;border:0;border-radius:999px;padding:11px 20px;font:700 15px 'Kantumruy Pro',sans-serif;cursor:pointer;box-shadow:0 8px 22px #c9972f33;transition:.2s;text-align:center}
+.btn:hover{transform:translateY(-1px);filter:brightness(1.07)}.btn.ghost{background:#ffffff0d;color:#f0d27a;border:1px solid #d4af3777;box-shadow:none}.btn:disabled{opacity:.45;cursor:not-allowed}
+.hero{position:relative;overflow:hidden;text-align:center;padding:clamp(48px,8vw,92px) 18px 54px;background:radial-gradient(900px 420px at 50% -10%,#6b521d88,transparent 65%),radial-gradient(600px 300px at 85% 20%,#3a2c1088,transparent),linear-gradient(#100d08,#070605)}
+.hero:before{content:"";position:absolute;inset:18px;border:1px solid #d4af3733;border-radius:28px;pointer-events:none}
+.hero .kicker{color:#e8c766;letter-spacing:2px;font-weight:700;font-size:13px;text-transform:uppercase}
+.hero h1{font-family:Moul,serif;font-weight:400;font-size:clamp(30px,6vw,62px);color:#fff7df;margin:14px auto;max-width:900px}.hero h1 em{color:#e8c766;font-style:normal}
+.hero p{max-width:760px;margin:10px auto;color:#e9dfc6;font-size:clamp(15px,2vw,19px)}
+.heroCovers{display:flex;justify-content:center;gap:14px;margin:34px auto 6px;perspective:800px}
+.heroCovers img{width:clamp(82px,14vw,138px);aspect-ratio:2/3;object-fit:cover;border-radius:8px 14px 14px 8px;border:1px solid #d4af3766;box-shadow:0 24px 45px #000c;transform:rotate(-4deg)}
+.heroCovers img:nth-child(2){transform:translateY(-14px) scale(1.06)}.heroCovers img:nth-child(3){transform:rotate(4deg)}
+.trust{max-width:1180px;margin:-8px auto 0;padding:0 18px;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;position:relative;z-index:2}
+.trust div{background:linear-gradient(160deg,#1b160d,#100e0a);border:1px solid #d4af3740;border-radius:18px;padding:18px;box-shadow:0 16px 35px #0007}.trust b{color:#f0d27a;display:block;font-size:17px}
+.wrap{max-width:1180px;margin:auto;padding:clamp(18px,4vw,42px) 18px 70px}.shelfHead{display:flex;align-items:end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:18px 0}
+.shelfHead h2{font-family:Moul,serif;font-weight:400;font-size:clamp(24px,4vw,38px);margin:4px 0;color:#fff3d6}.eyebrow{color:#e8c766;font-weight:800;letter-spacing:2px;text-transform:uppercase;font-size:12px}
+input,select{width:100%;padding:13px 16px;border-radius:14px;border:1px solid #d4af3755;background:#14110c;color:#fff;margin:7px 0;font:16px 'Kantumruy Pro',sans-serif;outline:none}input:focus{border-color:#e8c766;box-shadow:0 0 0 3px #d4af3726}
+#q{max-width:520px;border-radius:999px;padding-left:22px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:22px}
+.card{background:linear-gradient(170deg,#1a1610,#0f0d0a);border:1px solid #d4af3738;border-radius:18px;overflow:hidden;cursor:pointer;transition:.25s;box-shadow:0 14px 32px #0008}
+.card:hover{transform:translateY(-6px);border-color:#d4af3799;box-shadow:0 24px 45px #000b}
+.coverWrap{position:relative;overflow:hidden;background:#211a10}.card img.coverImg{width:100%;aspect-ratio:2/3;object-fit:cover;display:block;transition:.35s}.card:hover img.coverImg{transform:scale(1.045)}
+.card .badges{position:absolute;top:10px;left:10px;display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.card .b{padding:15px}.card .t{font-weight:800;font-size:16px;line-height:1.5;min-height:48px}.price{color:#f0d27a;font-weight:800;font-size:20px}.price .muted{font-size:13px}
+.badge{display:inline-block;background:linear-gradient(135deg,#f3d67c,#c9972f);color:#171106;border-radius:999px;padding:3px 11px;font-size:12px;font-weight:800;box-shadow:0 6px 16px #0008}
+.badge.pre{background:#8c3030;color:#fff}.muted{color:#c9bb98;font-size:14px}
+.detail{display:grid;grid-template-columns:minmax(260px,360px) 1fr;gap:clamp(22px,5vw,54px);align-items:start}
+.detail .coverBox{position:sticky;top:96px}.detail img.cover{width:100%;border-radius:16px;border:1px solid #d4af3755;box-shadow:0 30px 60px #000c}
+.detail h1{font-size:clamp(26px,4vw,42px);margin:12px 0;color:#fff6de}.prev{display:flex;gap:12px;overflow:auto;padding:6px 2px 14px}.prev img{height:250px;border-radius:12px;cursor:pointer;border:1px solid #d4af3744;box-shadow:0 14px 30px #0009}
+.panel{background:linear-gradient(160deg,#1b160f,#100e0a);border:1px solid #d4af3744;border-radius:20px;padding:22px;margin:16px 0;box-shadow:0 18px 40px #0007}
+.khqr{max-width:340px;width:100%;border-radius:16px;background:#fff;display:block;margin:14px auto;box-shadow:0 18px 40px #000a}
+footer{border-top:1px solid #d4af3733;padding:34px 18px 96px;text-align:center;color:#c9bb98;background:#050403}footer .logo{font-size:20px}
+#stickyOrders{display:none}
 table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid #333;padding:8px;text-align:left;vertical-align:top}
-</style></head><body>
+audio{width:100%;margin-top:10px}
+@media(max-width:760px){.grid{grid-template-columns:repeat(2,1fr);gap:14px}.card .t{font-size:14px}.detail{grid-template-columns:1fr}.detail .coverBox{position:static;max-width:330px;margin:auto;width:100%}
+header .muted{display:none}#stickyOrders{display:block;position:fixed;left:12px;right:12px;bottom:12px;z-index:50;padding:15px;font-size:16px}
+.heroCovers img:nth-child(3){display:none}.btn{padding:10px 14px}}</style></head><body>
 <header><div class="logo" onclick="go('#/')">📚 បណ្ណាគារ លំហអារម្មណ៍</div><span class="muted">Khmer E-Book Store</span><div class="sp"></div>
 <button class="btn ghost" onclick="go('#/vip')">VIP</button>
 <button class="btn" onclick="go('#/orders')">ពិនិត្យការកម្ម៉ង់ / ទាញយកសៀវភៅ</button>
@@ -33,20 +53,29 @@ const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>(
 const khr=p=>'៛'+Math.round(p*(CAT.settings.khrRate||4100)/100)*100 .toLocaleString();
 function go(h){location.hash=h}function saveCart(){localStorage.cart=JSON.stringify(cart);$('#cartN').textContent=cart.length}
 async function load(){CAT=await(await fetch('/api/catalog')).json();saveCart();route()}
-function card(b){return `<div class="card" onclick="go('#/book/${b.id}')">${b.cover?`<img loading="lazy" src="${b.cover}">`:'<div style="aspect-ratio:2/3;display:grid;place-items:center">📖</div>'}<div class="b">
-${b.hasAudio?'<span class="badge">🎧 មានសម្លេង</span>':''}${b.preorder?'<span class="badge pre">Pre-Order កំពុងកែសម្រួល</span>':''}${b.importNeeded?'<span class="badge pre">Import needed</span>':''}
-<div>${esc(b.title)}</div><div class="muted">${b.pages?b.pages+' ទំព័រ · ':''}PDF ខ្មែរ${b.copiesSold!==undefined?' · លក់បាន '+b.copiesSold:''}</div>
+function card(b){return `<div class="card" onclick="go('#/book/${b.id}')"><div class="coverWrap">${b.cover?`<img class="coverImg" loading="lazy" src="${b.cover}">`:'<div style="aspect-ratio:2/3;display:grid;place-items:center;font-size:54px">📖</div>'}<div class="badges">
+${b.hasAudio?'<span class="badge">🎧 មានសម្លេង</span>':''}${b.preorder?'<span class="badge pre">Pre-Order កំពុងកែសម្រួល</span>':''}${b.importNeeded?'<span class="badge pre">Import needed</span>':''}</div></div><div class="b">
+<div class="t">${esc(b.title)}</div><div class="muted">${b.pages?b.pages+' ទំព័រ · ':''}PDF ខ្មែរ${b.copiesSold!==undefined?' · លក់បាន '+b.copiesSold:''}</div>
 <div class="price">$${b.price.toFixed(2)} <span class="muted">(${khr(b.price)})</span></div></div></div>`}
 function home(){const q=($('#q')?.value||'').toLowerCase();const list=CAT.books.filter(b=>b.title.toLowerCase().includes(q));
-$('#app').innerHTML=`<section class="hero"><div class="muted">បណ្ណាគារសៀវភៅអេឡិចត្រូនិច · Khmer E-Book Store</div>
-<h1>Khmer e-books, verified, then yours.</h1><p>បង់តាម Bakong KHQR ផ្ញើ slip យើងពិនិត្យ (៧ព្រឹក–១០យប់) រួច download បើកភ្លាម។</p>
-<p class="muted">PDF, checked by hand · Bakong KHQR (ABA, ACLEDA, Wing) · Telegram <a href="https://t.me/HR6866662">@HR6866662</a> · 071 686 6662</p></section>
-<div class="wrap"><h2>Our shelf — E-books on sale now (${list.length})</h2>
-<input id="q" placeholder="ស្វែងរកសៀវភៅ…" value="${esc(q)}" oninput="home();let i=$('#q');i.focus();i.setSelectionRange(i.value.length,i.value.length)">
-<div class="grid">${list.map(card).join('')}</div></div>`}
+const feat=CAT.books.filter(b=>b.cover&&!b.preorder).slice(0,3);
+$('#app').innerHTML=`<section class="hero"><div class="kicker">បណ្ណាគារសៀវភៅអេឡិចត្រូនិច · Khmer E-Book Store</div>
+<h1>Khmer e-books, <em>verified, then yours.</em></h1>
+<p>ទិញសៀវភៅ PDF ខ្មែរ បង់តាម Bakong KHQR ផ្ញើ slip យើងពិនិត្យ (៧ព្រឹក–១០យប់) រួច download បើកភ្លាមលើទូរស័ព្ទ។</p>
+<div class="heroCovers">${feat.map(b=>`<img src="${b.cover}" alt="">`).join('')}</div>
+<p class="muted">Telegram <a href="https://t.me/HR6866662">@HR6866662</a> · 071 686 6662</p></section>
+<div class="trust"><div><b>📖 PDF, checked by hand</b><span class="muted">គ្រប់ក្បាលពិនិត្យមុនលក់ អានលើទូរស័ព្ទបាន</span></div>
+<div><b>🧾 Bakong KHQR</b><span class="muted">ស្កេនតាម ABA, ACLEDA, Wing ឬ Bakong app</span></div>
+<div><b>🎧 សៀវភៅមានសម្លេង</b><span class="muted">ស្ដាប់សាកល្បង ១ នាទី មុនសម្រេចទិញ</span></div>
+<div><b>👑 VIP ឥតគិតថ្លៃ</b><span class="muted">Silver បញ្ចុះ 5% · Gold បញ្ចុះ 10%</span></div></div>
+<div class="wrap"><div class="shelfHead"><div><div class="eyebrow">Our shelf</div><h2>E-books on sale now (${list.length})</h2>
+<div class="muted">ចុចលើខូវើ ដើម្បីមើលព័ត៌មាន និងសាកអាន</div></div>
+<input id="q" placeholder="🔎 ស្វែងរកសៀវភៅ…" value="${esc(q)}" oninput="home();let i=$('#q');i.focus();i.setSelectionRange(i.value.length,i.value.length)"></div>
+<div class="grid">${list.map(card).join('')||'<p class="muted">រកមិនឃើញសៀវភៅទេ</p>'}</div></div>
+<footer><div class="logo">បណ្ណាគារ លំហអារម្មណ៍</div><p>Deep Space - លំហអារម្មណ៍ · Telegram <a href="https://t.me/HR6866662">@HR6866662</a> · 071 686 6662</p></footer>`}
 function detail(id){const b=CAT.books.find(x=>x.id===id);if(!b)return home();
 $('#app').innerHTML=`<div class="wrap"><button class="btn ghost" onclick="go('#/')">← ធ្នើសៀវភៅ</button><div class="detail" style="margin-top:16px">
-<div>${b.cover?`<img class="cover" src="${b.cover}">`:''}</div><div>
+<div class="coverBox">${b.cover?`<img class="cover" src="${b.cover}">`:''}</div><div>
 ${b.hasAudio?'<span class="badge">🎧 មានសម្លេង</span>':''}${b.preorder?'<span class="badge pre">Pre-Order កំពុងកែសម្រួល</span>':''}
 <h1>${esc(b.title)}</h1><p class="muted">${esc(b.author)} · ${b.pages?b.pages+' ទំព័រ · ':''}${b.chapters?b.chapters+' ជំពូក · ':''}PDF ខ្មែរ</p>
 <p>${esc(b.description||'')}</p><h2 class="price">$${b.price.toFixed(2)} (${khr(b.price)})</h2>
