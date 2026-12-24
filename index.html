@@ -228,7 +228,41 @@ footer{padding-bottom:110px}
  .spineCaption{font-size:13.5px}
 }
 @media(prefers-reduced-motion:reduce){.spine,#spineTip{transition:none}}
-</style></head><body>
+
+/* --- Seasonal skins (auto by Asia/Phnom_Penh date) --- */
+:root{--skin-accent:#d4af37;--skin-accent2:#f0d27a;--skin-deep:#171106}
+body[data-skin="christmas"]{--skin-accent:#c0392b;--skin-accent2:#f3d67c;--skin-deep:#0d2b1a}
+body[data-skin="newyear"]{--skin-accent:#e8c766;--skin-accent2:#fff3b0;--skin-deep:#14102e}
+body[data-skin="khmernewyear"]{--skin-accent:#b8860b;--skin-accent2:#e8c766;--skin-deep:#4a0e0e}
+body[data-skin="pchumben"]{--skin-accent:#e07b39;--skin-accent2:#f6c177;--skin-deep:#2b1608}
+body[data-skin="water"]{--skin-accent:#1f7a9e;--skin-accent2:#7fd4e8;--skin-deep:#06283d}
+body[data-skin="valentine"]{--skin-accent:#d6336c;--skin-accent2:#ffa8c5;--skin-deep:#3d0a1e}
+body:not([data-skin="default"]) header{border-bottom-color:var(--skin-accent)}
+body:not([data-skin="default"]) .logo{color:var(--skin-accent2)}
+body:not([data-skin="default"]) .btn{background:linear-gradient(135deg,var(--skin-accent2),var(--skin-accent))}
+body:not([data-skin="default"]) .btn.ghost{background:#ffffff0d;color:var(--skin-accent2);border-color:var(--skin-accent)}
+body:not([data-skin="default"]) .badge{background:linear-gradient(135deg,var(--skin-accent2),var(--skin-accent))}
+body:not([data-skin="default"]) .price,body:not([data-skin="default"]) .eyebrow,body:not([data-skin="default"]) a{color:var(--skin-accent2)}
+body:not([data-skin="default"]) .hero h1 em,body:not([data-skin="default"]) .heroCount{color:var(--skin-accent)}
+body:not([data-skin="default"]) .hero .kicker:before{background:var(--skin-accent)}
+body:not([data-skin="default"]) .catChip.on{background:var(--skin-accent);border-color:var(--skin-accent);color:#fff}
+#skinFx{position:fixed;inset:0;z-index:60;pointer-events:none}
+#skinBanner{display:none;position:relative;overflow:hidden;text-align:center;padding:14px 16px 12px;color:#fff;background:linear-gradient(90deg,var(--skin-deep),var(--skin-accent),var(--skin-deep))}
+#skinBanner.show{display:block}
+#skinBanner .greet{font-family:Moul,serif;font-size:clamp(17px,3.4vw,26px);line-height:1.7;text-shadow:0 2px 12px #0009}
+#skinBanner .sub{font-size:14px;opacity:.92}
+#skinBanner .deco{font-size:18px;letter-spacing:10px;line-height:1.4}
+body[data-skin="khmernewyear"] #skinBanner{background:repeating-linear-gradient(90deg,#4a0e0e 0 46px,#5e1212 46px 92px),linear-gradient(90deg,#4a0e0e,#b8860b,#4a0e0e);background-blend-mode:overlay}
+body[data-skin="water"] #skinBanner{background:repeating-radial-gradient(circle at 10px 130%,transparent 0 18px,#ffffff22 19px 21px,transparent 22px 40px),linear-gradient(90deg,#06283d,#1f7a9e,#06283d)}
+.skinLights{display:flex;justify-content:center;gap:14px;margin-bottom:6px}
+.skinLights i{width:9px;height:9px;border-radius:50%;background:#ffd93d;box-shadow:0 0 10px 3px #ffd93d88;animation:skinTwinkle 1.1s infinite alternate}
+.skinLights i:nth-child(3n){background:#ff5d5d;box-shadow:0 0 10px 3px #ff5d5d88;animation-delay:.35s}
+.skinLights i:nth-child(3n+1){background:#5dd95d;box-shadow:0 0 10px 3px #5dd95d88;animation-delay:.7s}
+@keyframes skinTwinkle{from{opacity:.35;transform:scale(.8)}to{opacity:1;transform:scale(1.15)}}
+.skinSwitch{display:flex;align-items:center;gap:8px;font-size:13.5px}
+.skinSwitch select{width:auto;margin:0;padding:7px 10px;font-size:13.5px;border-radius:9px}
+@media(prefers-reduced-motion:reduce){.skinLights i{animation:none}#skinFx{display:none}}
+</style></head><body><div id="skinBanner" role="banner"></div><canvas id="skinFx" aria-hidden="true"></canvas>
 <header><div class="logo" onclick="go('#/')">📚 បណ្ណាគារ លំហអារម្មណ៍</div><span class="muted">Khmer E-Book Store</span><div class="sp"></div>
 <button class="btn ghost" onclick="go('#/vip')">VIP</button>
 <button class="btn" onclick="go('#/orders')">ពិនិត្យការកម្ម៉ង់ / ទាញយកសៀវភៅ</button>
@@ -240,6 +274,80 @@ let CAT={books:[],settings:{}},CATF='all',cart=JSON.parse(localStorage.cart||'[]
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const khr=p=>'៛'+Math.round(p*(CAT.settings.khrRate||4100)/100)*100 .toLocaleString();
 function go(h){location.hash=h}function openLightbox(src){const l=$('#lightbox');l.querySelector('img').src=src;l.classList.add('open')}function saveCart(){localStorage.cart=JSON.stringify(cart);$('#cartN').textContent=cart.length}
+
+/* --- Seasonal skins: auto by date in Asia/Phnom_Penh --- */
+const SKINS={
+ default:{name:'ធម្មតា (ខ្មៅ-មាស)',fx:null},
+ christmas:{name:'🎄 បុណ្យណូអែល',fx:'snow',greet:'🎄 រីករាយបុណ្យណូអែល! 🎅',sub:'សូមឱ្យរដូវបុណ្យនេះនាំមកនូវសេចក្តីសុខ និងសៀវភៅល្អៗដល់អ្នក',deco:'🎄 ✨ 🎁 ✨ 🎄'},
+ newyear:{name:'🎆 ឆ្នាំថ្មីសកល',fx:'fireworks',greet:'🎆 សួស្តីឆ្នាំថ្មី! 🎉',sub:'ឆ្នាំថ្មី គោលដៅថ្មី — ចាប់ផ្តើមដោយសៀវភៅល្អមួយក្បាល',deco:'🎇 ✨ 🥂 ✨ 🎇'},
+ khmernewyear:{name:'🇰🇭 ចូលឆ្នាំខ្មែរ',fx:'confetti',greet:'🙏 សួស្តីឆ្នាំថ្មី ប្រពៃណីជាតិខ្មែរ! 🇰🇭',sub:'សូមឱ្យទេវតាឆ្នាំថ្មីប្រទានពរសុខសប្បាយ និងជោគជ័យគ្រប់ប្រការ',deco:'🌸 🏯 🌼 🏯 🌸'},
+ pchumben:{name:'🪔 បុណ្យភ្ជុំបិណ្ឌ',fx:'lanterns',greet:'🪔 រីករាយបុណ្យភ្ជុំបិណ្ឌ 🙏',sub:'សូមឧទ្ទិសកុសលជូនបុព្វការីជន និងសុខសប្បាយដល់គ្រួសារអ្នក',deco:'🪔 🙏 🪔 🙏 🪔'},
+ water:{name:'🚣 បុណ្យអុំទូក',fx:'bubbles',greet:'🚣 រីករាយបុណ្យអុំទូក! 🌊',sub:'បុណ្យអកអំបុក សំពះព្រះខែ — សូមសុខសប្បាយគ្រប់ៗគ្នា',deco:'🚣 🌊 🏮 🌊 🚣'},
+ valentine:{name:'💗 Valentine',fx:'hearts',greet:'💗 រីករាយថ្ងៃនៃក្តីស្រឡាញ់! 💘',sub:'ជូនសៀវភៅល្អមួយក្បាល ដល់មនុស្សដែលអ្នកស្រឡាញ់',deco:'💗 🌹 💗 🌹 💗'}};
+function detectSkin(m,d){
+ if((m===12&&d===31)||(m===1&&d<=2))return'newyear';
+ if(m===12&&d>=20&&d<=26)return'christmas';
+ if(m===4&&d>=13&&d<=16)return'khmernewyear';
+ if((m===9&&d>=20)||(m===10&&d<=5))return'pchumben';
+ if(m===11&&d>=1&&d<=10)return'water';
+ if(m===2&&d===14)return'valentine';
+ return'default'}
+function autoSkin(){try{const p=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Phnom_Penh',month:'numeric',day:'numeric'}).formatToParts(new Date());
+ const m=+p.find(x=>x.type==='month').value,d=+p.find(x=>x.type==='day').value;return detectSkin(m,d)}catch(e){const n=new Date();return detectSkin(n.getMonth()+1,n.getDate())}}
+function skinMode(){return localStorage.skinPreview||'auto'}
+function currentSkin(){const mode=skinMode();return mode==='auto'?autoSkin():(SKINS[mode]?mode:'default')}
+function skinOptions(){const mode=skinMode();
+ return `<option value="auto"${mode==='auto'?' selected':''}>🎨 Skin: ស្វ័យប្រវត្តិ (Auto)</option>`+
+ Object.keys(SKINS).map(k=>`<option value="${k}"${mode===k?' selected':''}>${SKINS[k].name}</option>`).join('')}
+function setSkinPreview(v){if(v==='auto')localStorage.removeItem('skinPreview');else localStorage.skinPreview=v;applySkin();
+ document.querySelectorAll('.skinSwitch select').forEach(s=>s.value=v)}
+function applySkin(){const key=currentSkin(),s=SKINS[key];
+ document.body.dataset.skin=key;
+ const b=document.getElementById('skinBanner');
+ if(b){if(key==='default'||!s.greet){b.className='';b.innerHTML=''}
+  else{b.className='show';b.innerHTML=(key==='christmas'?'<div class="skinLights">'+'<i></i>'.repeat(15)+'</div>':'')+
+   `<div class="deco">${s.deco}</div><div class="greet">${s.greet}</div><div class="sub">${s.sub}</div>`}}
+ startSkinFx(s.fx)}
+let _skinFxStop=null;
+function startSkinFx(type){if(_skinFxStop){_skinFxStop();_skinFxStop=null}
+ const cv=document.getElementById('skinFx');if(!cv)return;
+ const ctx=cv.getContext('2d');ctx.clearRect(0,0,cv.width,cv.height);
+ if(!type||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ let W,H,raf,parts=[],rockets=[];
+ const resize=()=>{W=cv.width=innerWidth;H=cv.height=innerHeight};resize();addEventListener('resize',resize);
+ const N=Math.min(innerWidth<640?38:70,Math.round(innerWidth/18));
+ const COLORS={snow:['#ffffff'],confetti:['#e8c766','#c0392b','#f3d67c','#fff3d6'],
+  lanterns:['#ffb347','#ff8c42','#ffd93d'],bubbles:['#7fd4e8','#bfefff','#e8c766'],
+  hearts:['#ff6b9d','#ffa8c5','#d6336c'],fireworks:['#ffd93d','#ff5d5d','#5dd9ff','#e8c766','#ff9de2']}[type]||['#fff'];
+ const mk=init=>({x:Math.random()*W,y:init?Math.random()*H:(type==='lanterns'||type==='bubbles'||type==='hearts'?H+20:-20),
+  r:type==='snow'?1+Math.random()*2.6:type==='hearts'?10+Math.random()*14:2+Math.random()*4,
+  vx:(Math.random()-.5)*.7,vy:type==='snow'?.5+Math.random():type==='confetti'?1+Math.random()*1.6:-(.35+Math.random()*.8),
+  rot:Math.random()*6.28,vr:(Math.random()-.5)*.08,c:COLORS[Math.floor(Math.random()*COLORS.length)],a:.45+Math.random()*.55});
+ for(let i=0;i<N;i++)parts.push(mk(true));
+ let lastBoom=0;
+ const frame=t=>{raf=requestAnimationFrame(frame);
+  if(document.hidden)return;
+  ctx.clearRect(0,0,W,H);
+  if(type==='fireworks'){
+   if(t-lastBoom>650&&rockets.length<26){lastBoom=t;const cx=W*(.15+Math.random()*.7),cy=H*(.15+Math.random()*.4),c=COLORS[Math.floor(Math.random()*COLORS.length)];
+    for(let i=0;i<26;i++){const a=i/26*6.283,sp=1.4+Math.random()*2.4;
+     rockets.push({x:cx,y:cy,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:1,c})}}
+   rockets=rockets.filter(p=>p.life>0);
+   for(const p of rockets){p.x+=p.vx;p.y+=p.vy;p.vy+=.035;p.life-=.012;
+    ctx.globalAlpha=Math.max(p.life,0);ctx.fillStyle=p.c;ctx.beginPath();ctx.arc(p.x,p.y,2.2,0,6.283);ctx.fill()}
+   ctx.globalAlpha=1;return}
+  for(const p of parts){
+   p.x+=p.vx+Math.sin(t/900+p.rot)*.35;p.y+=p.vy;p.rot+=p.vr;
+   if(p.y>H+24||p.y<-30||p.x<-30||p.x>W+30)Object.assign(p,mk(false));
+   ctx.globalAlpha=p.a;ctx.fillStyle=p.c;
+   if(type==='confetti'){ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.rot);ctx.fillRect(-p.r,-p.r/2,p.r*2,p.r);ctx.restore()}
+   else if(type==='hearts'){ctx.font=p.r+'px serif';ctx.fillText('💗',p.x,p.y)}
+   else{ctx.shadowBlur=type==='lanterns'?14:0;ctx.shadowColor=p.c;
+    ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,6.283);ctx.fill();ctx.shadowBlur=0}}
+  ctx.globalAlpha=1};
+ raf=requestAnimationFrame(frame);
+ _skinFxStop=()=>{cancelAnimationFrame(raf);removeEventListener('resize',resize);ctx.clearRect(0,0,W,H)}}
+applySkin();
 async function load(){CAT=await(await fetch('/api/catalog')).json();saveCart();route()}
 function card(b){return `<div class="card" onclick="go('#/book/${b.id}')"><div class="coverWrap">${b.cover?`<img class="coverImg" loading="lazy" src="${b.cover}">`:'<div style="aspect-ratio:2/3;display:grid;place-items:center;font-size:54px">📖</div>'}<div class="badges">
 ${b.hasAudio?'<span class="badge">🎧 មានសម្លេង</span>':''}${b.preorder?'<span class="badge pre">Pre-Order កំពុងកែសម្រួល</span>':''}${b.importNeeded?'<span class="badge pre">Import needed</span>':''}</div></div><div class="b">
@@ -268,6 +376,7 @@ function footerHTML(){return `<footer class="siteFooter"><div class="footGrid">
 <a class="footLink" href="https://t.me/HR6866662" target="_blank">✈ @HR6866662</a>
 <a class="footLink" href="tel:0716866662">📞 071 686 6662</a></div></div>
 <div class="footBottom"><span>© 2026 បណ្ណាគារ លំហអារម្មណ៍។ រក្សាសិទ្ធិគ្រប់យ៉ាង។</span>
+<label class="skinSwitch">🎨 <select aria-label="ជ្រើស Skin តាមរដូវបុណ្យ" onchange="setSkinPreview(this.value)">${skinOptions()}</select></label>
 <span class="pol"><button onclick="showPolicy('refund')">គោលការណ៍សងប្រាក់</button><button onclick="showPolicy('privacy')">គោលការណ៍ឯកជនភាព</button><button onclick="showPolicy('terms')">លក្ខខណ្ឌប្រើប្រាស់</button></span></div></footer>`}
 
 /* --- Interactive book-spine shelf --- */
