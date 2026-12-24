@@ -343,9 +343,12 @@ background:
 .leafR{right:0;border-radius:3px 10px 10px 3px}
 .leaf canvas,.leaf img{display:block;width:100%;height:100%;object-fit:cover;user-select:none;-webkit-user-drag:none;background:#fff8e7}
 .leaf.blank{background:linear-gradient(100deg,#f7edd2,#efe0ba 70%,#e2cf9e)}
-.insideCover{display:none;height:100%;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:#8a6d2f;font:800 20px 'Kantumruy Pro',sans-serif;text-align:center;padding:20px}
+.insideCover{display:none;height:100%;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:#8a6d2f;font:800 20px 'Kantumruy Pro',sans-serif;text-align:center;padding:24px;background:linear-gradient(100deg,#f7edd2,#efe0ba 70%,#e2cf9e)}
+.insideCover .icTitle{font-size:1.15em;line-height:1.7}
+.insideCover .icAuthor{font-size:.72em;font-weight:700;color:#a98a4b;line-height:1.7}
 .leaf.blank .insideCover{display:flex}
-.leaf.blank canvas,.leaf.blank img{display:none}
+/* !important: a previous book's inline display:block must never leak onto the blank inside-cover */
+.leaf.blank canvas,.leaf.blank img{display:none!important}
 /* page curvature shading toward spine + outer edge */
 .pageShade{position:absolute;inset:0;pointer-events:none;z-index:2}
 .shadeL{background:linear-gradient(90deg,rgba(0,0,0,.14),transparent 7%,transparent 62%,rgba(90,60,10,.10) 88%,rgba(60,38,4,.38) 100%)}
@@ -392,8 +395,8 @@ background:linear-gradient(90deg,transparent,rgba(70,45,8,.28) 38%,rgba(40,24,2,
 <div class="rotateHint" id="rotateHint">📱 បង្វិលទូរស័ព្ទផ្ដេក ដើម្បីអានធំជាងមុន</div>
 <div class="readerStage" id="readerStage"><div class="readerMsg" id="readerMsg">កំពុងបើកសៀវភៅ…</div>
 <div class="bookWrap" id="bookWrap" style="display:none"><div class="bookShadow"></div><div class="book" id="bookEl" title="ចុចខាងស្តាំដើម្បីបង្វិលទំព័របន្ទាប់">
-<div class="leaf leafL" id="leafL"><canvas id="readerCanvasL"></canvas><img id="readerImgL" alt=""><div class="insideCover">📚<span>បណ្ណាគារ លំហអារម្មណ៍</span></div><div class="pageShade shadeL"></div><div class="curl curlL"></div></div>
-<div class="leaf leafR" id="leafR"><canvas id="readerCanvasR"></canvas><img id="readerImgR" alt=""><div class="insideCover">📚<span>បណ្ណាគារ លំហអារម្មណ៍</span></div><div class="pageShade shadeR"></div><div class="curl curlR"></div></div>
+<div class="leaf leafL blank" id="leafL"><canvas id="readerCanvasL"></canvas><img id="readerImgL" alt=""><div class="insideCover"><span>📚</span><span class="icTitle"></span><span class="icAuthor"></span></div><div class="pageShade shadeL"></div><div class="curl curlL"></div></div>
+<div class="leaf leafR blank" id="leafR"><canvas id="readerCanvasR"></canvas><img id="readerImgR" alt=""><div class="insideCover"><span>📚</span><span class="icTitle"></span><span class="icAuthor"></span></div><div class="pageShade shadeR"></div><div class="curl curlR"></div></div>
 <div class="flipShadow" id="flipShadow"></div>
 <div class="flipLeaf" id="flipLeaf"><div class="flipFace flipFront" id="flipFront"><img alt=""></div><div class="flipFace flipBack" id="flipBack"><img alt=""></div></div>
 <div class="spine"></div></div></div></div>
@@ -899,7 +902,7 @@ async function installApp(){
 }
 if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}))}
 /* Ebook flip reader — realistic open book (PDF.js lazy-loaded; demo = cover + previews) */
-let _reader={doc:null,page:1,total:0,zoom:1,rendering:false,flipping:false,url:'',mode:'pdf',images:[]};
+let _reader={doc:null,page:1,total:0,zoom:1,rendering:false,flipping:false,url:'',mode:'pdf',images:[],title:'',author:'',session:0};
 function loadPdfJs(){return new Promise((res,rej)=>{if(window.pdfjsLib)return res();
 const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
 s.onload=()=>{pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';res()};
@@ -914,15 +917,32 @@ function normPage(n){n=Math.max(1,Math.min(_reader.total||1,n));
 if(n>1&&n%2===1)n=n-1;return n}
 function visiblePages(){if(_reader.page===1)return[null,1];
 return[_reader.page,_reader.page+1<=_reader.total?_reader.page+1:null]}
+/* Blank leaf = generic cream inside-cover (this book's title/author only).
+   Always hide AND clear canvas/img so a previous book can never show through. */
+function blankLeaf(side){const leaf=$(side==='L'?'#leafL':'#leafR'),cv=$(side==='L'?'#readerCanvasL':'#readerCanvasR'),img=$(side==='L'?'#readerImgL':'#readerImgR');
+leaf.classList.add('blank');cv.style.display='none';img.style.display='none';
+img.removeAttribute('src');img.alt='';cv.width=1;cv.height=1;
+leaf.querySelector('.icTitle').textContent=_reader.title||'បណ្ណាគារ លំហអារម្មណ៍';
+leaf.querySelector('.icAuthor').textContent=_reader.author||''}
+function resetReaderLeaves(){blankLeaf('L');blankLeaf('R');
+const fl=$('#flipLeaf');fl.classList.remove('on');fl.style.transform='';
+document.querySelectorAll('#flipFront img,#flipBack img').forEach(im=>{im.removeAttribute('src');im.style.display='none'})}
 async function drawLeaf(side,n,w){const leaf=$(side==='L'?'#leafL':'#leafR'),cv=$(side==='L'?'#readerCanvasL':'#readerCanvasR'),img=$(side==='L'?'#readerImgL':'#readerImgR');
-if(!n){leaf.classList.add('blank');return}
+const session=_reader.session;
+if(!n){blankLeaf(side);return}
+if(_reader.mode==='image'){const src=_reader.images[n-1];
+if(!src){blankLeaf(side);return} /* missing preview -> cream, never a stale image */
+leaf.classList.remove('blank');cv.style.display='none';cv.width=1;cv.height=1;
+img.style.display='block';img.src=src;img.alt='ទំព័រ '+n;return}
+if(!_reader.doc){blankLeaf(side);return}
 leaf.classList.remove('blank');
-if(_reader.mode==='image'){cv.style.display='none';img.style.display='block';img.src=_reader.images[n-1];img.alt='ទំព័រ '+n;return}
-img.style.display='none';cv.style.display='block';
-const page=await _reader.doc.getPage(n);const base=page.getViewport({scale:1});
+img.style.display='none';img.removeAttribute('src');cv.style.display='block';
+const page=await _reader.doc.getPage(n);if(session!==_reader.session)return;
+const base=page.getViewport({scale:1});
 const vp=page.getViewport({scale:(w/base.width)});const dpr=Math.min(devicePixelRatio||1,2);
 cv.width=vp.width*dpr;cv.height=vp.height*dpr;
-await page.render({canvasContext:cv.getContext('2d'),viewport:vp,transform:dpr!==1?[dpr,0,0,dpr,0,0]:null}).promise}
+await page.render({canvasContext:cv.getContext('2d'),viewport:vp,transform:dpr!==1?[dpr,0,0,dpr,0,0]:null}).promise;
+if(session!==_reader.session)blankLeaf(side)}
 async function renderSpread(){if(_reader.mode==='pdf'&&!_reader.doc)return;
 const{w}=sizeBook();const[L,R]=visiblePages();
 await drawLeaf('L',L,w);await drawLeaf('R',R,w);readerSync()}
@@ -940,7 +960,10 @@ const frontN=dir>0?cur[1]:cur[0],backN=dir>0?nxt[0]:nxt[1];
 const[frontSrc,backSrc]=await Promise.all([pageShot(frontN,w),pageShot(backN,w)]);
 await renderSpread();
 const fl=$('#flipLeaf'),sh=$('#flipShadow');
-$('#flipFront img').src=frontSrc;$('#flipBack img').src=backSrc||frontSrc;
+const fImg=$('#flipFront img'),bImg=$('#flipBack img');
+/* No fallback to another page: a missing face stays plain cream */
+if(frontSrc){fImg.src=frontSrc;fImg.style.display='block'}else{fImg.removeAttribute('src');fImg.style.display='none'}
+if(backSrc){bImg.src=backSrc;bImg.style.display='block'}else{bImg.removeAttribute('src');bImg.style.display='none'}
 fl.style.width='50%';fl.style.left=dir>0?'50%':'0';fl.style.transformOrigin=dir>0?'left center':'right center';
 sh.style.left=dir>0?'0':'50%';sh.style.width='50%';
 fl.classList.add('on');_reader.flipping=true;
@@ -949,9 +972,14 @@ const anim=fl.animate([{transform:'rotateY(0deg)'},{transform:'rotateY('+(end*.5
 {duration:850,easing:'cubic-bezier(.25,.6,.3,1)'});
 sh.animate([{opacity:0},{opacity:.85,offset:.5},{opacity:0}],{duration:850,easing:'ease-in-out'});
 try{await anim.finished}catch(e){}
-fl.classList.remove('on');fl.style.transform='';_reader.flipping=false;readerSync()}
+fl.classList.remove('on');fl.style.transform='';
+document.querySelectorAll('#flipFront img,#flipBack img').forEach(im=>{im.removeAttribute('src');im.style.display='none'});
+_reader.flipping=false;readerSync()}
 async function openReader(i){const l=(window._dlLinks||[])[i];if(!l)return;
-_reader={doc:null,page:1,total:0,zoom:1,rendering:false,flipping:false,url:l.url,mode:'pdf',images:[]};
+const bk=(CAT.books||[]).find(x=>x.id===l.bookId);
+_reader={doc:null,page:1,total:0,zoom:1,rendering:false,flipping:false,url:l.url,mode:'pdf',images:[],
+title:(bk&&bk.title)||l.title||'',author:(bk&&bk.author)||'Deep Space - លំហអារម្មណ៍',session:_reader.session+1};
+resetReaderLeaves(); /* page 1 (cover) goes right, left stays generic cream */
 $('#readerTitle').textContent='📖 '+l.title;$('#readerModal').classList.add('open');document.body.style.overflow='hidden';
 $('#bookWrap').style.display='none';const msg=$('#readerMsg');msg.style.display='block';msg.textContent='កំពុងបើកសៀវភៅ…';readerSync();
 try{await loadPdfJs();const r=await fetch(l.url);if(!r.ok)throw new Error(r.status);
@@ -959,14 +987,19 @@ const data=await r.arrayBuffer();_reader.doc=await pdfjsLib.getDocument({data}).
 msg.style.display='none';$('#bookWrap').style.display='block';await renderSpread()}
 catch(e){msg.textContent='បើកសៀវភៅមិនបានទេ សូមសាក Download ជំនួស ឬពិនិត្យអ៊ីនធឺណិត។'}}
 function openDemoReader(id){const b=CAT.books.find(x=>x.id===id);if(!b)return;
-const imgs=[b.cover,...((b.previews)||[]).slice(0,5)].filter(Boolean);
+/* Only this book's own cover + previews — never another book's images */
+const imgs=[b.cover,...((b.previews)||[]).slice(0,5)].filter(x=>typeof x==='string'&&x);
 if(imgs.length<2)return alert('សៀវភៅនេះមិនទាន់មានរូបសាកអានទេ');
-_reader={doc:null,page:1,total:imgs.length,zoom:1,rendering:false,flipping:false,url:'',mode:'image',images:imgs};
+_reader={doc:null,page:1,total:imgs.length,zoom:1,rendering:false,flipping:false,url:'',mode:'image',images:imgs,
+title:b.title||'',author:b.author||'Deep Space - លំហអារម្មណ៍',session:_reader.session+1};
+resetReaderLeaves();
 imgs.forEach(src=>{const im=new Image();im.src=src});
 $('#readerTitle').textContent='📖 សាកអាន៖ '+b.title;$('#readerModal').classList.add('open');document.body.style.overflow='hidden';
 $('#readerMsg').style.display='none';$('#bookWrap').style.display='block';renderSpread()}
 function closeReader(){$('#readerModal').classList.remove('open');document.body.style.overflow='';
-if(_reader.doc){_reader.doc.destroy();_reader.doc=null}_reader.images=[];_reader.mode='pdf';
+if(_reader.doc){_reader.doc.destroy();_reader.doc=null}
+_reader.images=[];_reader.mode='pdf';_reader.title='';_reader.author='';_reader.session++;_reader.flipping=false;
+resetReaderLeaves(); /* nothing from this book survives into the next open */
 if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}
 function readerSync(){const[L,R]=visiblePages();
 $('#readerPageNo').value=_reader.page;$('#readerTotal').textContent=_reader.total||'–';
