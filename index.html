@@ -353,7 +353,8 @@ background:
 .pageShade{position:absolute;inset:0;pointer-events:none;z-index:2}
 .shadeL{background:linear-gradient(90deg,rgba(0,0,0,.14),transparent 7%,transparent 62%,rgba(90,60,10,.10) 88%,rgba(60,38,4,.38) 100%)}
 .shadeR{background:linear-gradient(270deg,rgba(0,0,0,.14),transparent 7%,transparent 62%,rgba(90,60,10,.10) 88%,rgba(60,38,4,.38) 100%)}
-.spine{position:absolute;top:-4px;bottom:-4px;left:50%;width:26px;transform:translateX(-50%);z-index:3;pointer-events:none;
+/* named .bookSpine, NOT .spine: .spine is the shelf book button; sharing it stacked all 48 shelf spines at centre */
+.bookSpine{position:absolute;top:-4px;bottom:-4px;left:50%;width:26px;transform:translateX(-50%);z-index:3;pointer-events:none;
 background:linear-gradient(90deg,transparent,rgba(70,45,8,.28) 38%,rgba(40,24,2,.55) 50%,rgba(70,45,8,.28) 62%,transparent)}
 /* dog-ear curl hint at bottom corners */
 .curl{position:absolute;bottom:0;width:44px;height:44px;z-index:4;pointer-events:none;transition:width .25s,height .25s}
@@ -377,7 +378,7 @@ background:linear-gradient(90deg,transparent,rgba(70,45,8,.28) 38%,rgba(40,24,2,
 .readerMsg{margin:auto;text-align:center;padding:40px 20px;line-height:2;background:rgba(10,7,3,.72);border:1px solid #c9a22766;border-radius:16px}
 .rotateHint{display:none;text-align:center;padding:8px 12px;background:#241a0d;color:#f0d27a;border-bottom:1px solid #c9a22766;font:700 14px 'Kantumruy Pro',sans-serif;z-index:5}
 @media(max-width:819px){.readerBar .rtitle{flex-basis:100%;order:-1}.readerStage{padding:18px 10px 30px}
-.curl{width:28px;height:28px}.book:hover .curl{width:36px;height:36px}.spine{width:16px}
+.curl{width:28px;height:28px}.book:hover .curl{width:36px;height:36px}.bookSpine{width:16px}
 .insideCover{font-size:14px;padding:8px}.readerFoot button{padding:10px 16px}}
 @media(max-width:819px) and (orientation:portrait){.rotateHint{display:block}}
 @media(max-height:500px) and (orientation:landscape){.readerStage{padding:10px 12px 14px}.readerBar{padding:6px 10px}.readerBar button{padding:6px 10px}.readerFoot{padding:6px}.readerFoot button{padding:8px 18px}}
@@ -399,7 +400,7 @@ background:linear-gradient(90deg,transparent,rgba(70,45,8,.28) 38%,rgba(40,24,2,
 <div class="leaf leafR blank" id="leafR"><canvas id="readerCanvasR"></canvas><img id="readerImgR" alt=""><div class="insideCover"><span>📚</span><span class="icTitle"></span><span class="icAuthor"></span></div><div class="pageShade shadeR"></div><div class="curl curlR"></div></div>
 <div class="flipShadow" id="flipShadow"></div>
 <div class="flipLeaf" id="flipLeaf"><div class="flipFace flipFront" id="flipFront"><img alt=""></div><div class="flipFace flipBack" id="flipBack"><img alt=""></div></div>
-<div class="spine"></div></div></div></div>
+<div class="bookSpine"></div></div></div></div>
 <div class="readerFoot"><button id="readerPrev" onclick="readerGo(-1)">◀ មុន</button>
 <span>ទំព័រ <input id="readerPageNo" type="number" min="1" value="1" onchange="readerJump(this.value)"> / <b id="readerTotal">–</b></span>
 <button id="readerNext" onclick="readerGo(1)">បន្ទាប់ ▶</button></div></div>
@@ -559,7 +560,7 @@ function spineShelfHTML(){if(!CAT.books.length)return'';
  <div class="spineCaption">ចុចលើសៀវភៅ ដើម្បីមើលព័ត៌មានលម្អិត · <b>${CAT.books.length} ក្បាល</b></div>
  </div></section><div id="spineTip" onmouseenter="clearTimeout(window._spineT)" onmouseleave="spineLeave()"></div>`}
 function spineShow(el,id){const b=CAT.books.find(x=>x.id===id),tip=$('#spineTip');if(!b||!tip)return;
- document.querySelectorAll('.spine.active,.spine.near').forEach(s=>{if(s!==el)s.classList.remove('active','near')});
+ document.querySelectorAll('.spineRow .spine.active,.spineRow .spine.near').forEach(s=>{if(s!==el)s.classList.remove('active','near')});
  el.classList.add('active');[el.previousElementSibling,el.nextElementSibling].forEach(s=>s&&s.classList&&s.classList.add('near'));
  if(window._spineId===id&&tip.classList.contains('show'))return;window._spineId=id;
  const canBuy=!b.preorder&&!b.importNeeded;
@@ -580,7 +581,7 @@ function spineShow(el,id){const b=CAT.books.find(x=>x.id===id),tip=$('#spineTip'
  tip.style.top=Math.max(minTop,Math.min(r.top-th-16>minTop?r.top-th-16:r.top+18,innerHeight-th-10))+'px'}
 function spineHover(el,id){clearTimeout(window._spineT);spineShow(el,id)}
 function spineLeave(now){if(now&&Date.now()<(window._spineLock||0))return;clearTimeout(window._spineT);const hide=()=>{const t=$('#spineTip');if(t)t.classList.remove('show');
- document.querySelectorAll('.spine.active,.spine.near').forEach(s=>s.classList.remove('active','near'));window._spineId=null};
+ document.querySelectorAll('.spineRow .spine.active,.spineRow .spine.near').forEach(s=>s.classList.remove('active','near'));window._spineId=null};
  if(now)hide();else window._spineT=setTimeout(hide,180)}
 function spineClick(ev,el,id){const touch=matchMedia('(hover: none)').matches;
  if(touch&&!el.classList.contains('active')){ev.preventDefault();window._spineLock=Date.now()+900;spineShow(el,id);
