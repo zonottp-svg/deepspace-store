@@ -26,7 +26,7 @@ header{position:sticky;top:0;z-index:40;background:rgba(5,4,3,.92);backdrop-filt
 @media(max-width:640px){.catChips{flex-wrap:nowrap;overflow-x:auto;padding-bottom:8px;-webkit-overflow-scrolling:touch}.catChip{font-size:14px;padding:9px 16px}}
 .shelfHead{display:flex;align-items:end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:18px 0}
 .shelfHead h2{font-family:Moul,serif;font-weight:400;font-size:clamp(24px,4vw,38px);margin:4px 0;color:#fff3d6}.eyebrow{color:#e8c766;font-weight:800;letter-spacing:2px;text-transform:uppercase;font-size:12px}
-input,select{width:100%;padding:13px 16px;border-radius:14px;border:1px solid #d4af3755;background:#14110c;color:#fff;margin:7px 0;font:16px 'Kantumruy Pro',sans-serif;outline:none}input:focus{border-color:#e8c766;box-shadow:0 0 0 3px #d4af3726}
+input,select,textarea{width:100%;padding:13px 16px;border-radius:14px;border:1px solid #d4af3755;background:#14110c;color:#fff;margin:7px 0;font:16px 'Kantumruy Pro',sans-serif;outline:none}input:focus{border-color:#e8c766;box-shadow:0 0 0 3px #d4af3726}
 #q{max-width:520px;border-radius:999px;padding-left:22px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:22px}
 .card{background:linear-gradient(170deg,#1a1610,#0f0d0a);border:1px solid #d4af3738;border-radius:18px;overflow:hidden;cursor:pointer;transition:.25s;box-shadow:0 14px 32px #0008}
@@ -261,6 +261,15 @@ body[data-skin="water"] #skinBanner{background:repeating-radial-gradient(circle 
 .skinSwitch{display:flex;align-items:center;gap:8px;font-size:13.5px}
 .skinSwitch select{width:auto;margin:0;padding:7px 10px;font-size:13.5px;border-radius:9px}
 @media(prefers-reduced-motion:reduce){.skinLights i{animation:none}#skinFx{display:none}}
+/* --- Admin create book + category edit --- */
+textarea{padding:13px 16px;border-radius:14px;border:1px solid #d4af3755;background:#14110c;color:#fff;margin:7px 0;font:16px 'Kantumruy Pro',sans-serif;outline:none;resize:vertical;min-height:84px}
+textarea:focus{border-color:#e8c766;box-shadow:0 0 0 3px #d4af3726}
+.createGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:6px 14px;margin-top:8px}
+.createGrid label,.createWide label{font-size:13.5px;color:#c9bb98;display:block}
+.createGrid input,.createGrid select{margin:3px 0 6px}
+.createWide{margin-top:4px}.createWide textarea{margin:3px 0 8px}
+.bookFields select{width:auto;max-width:230px;margin:3px 0 0;padding:9px 12px}
+@media(max-width:640px){.createGrid{grid-template-columns:1fr}.bookFields select{max-width:100%}}
 </style></head><body><div id="skinBanner" role="banner"></div><canvas id="skinFx" aria-hidden="true"></canvas>
 <header><div class="logo" onclick="go('#/')">📚 បណ្ណាគារ លំហអារម្មណ៍</div><span class="muted">Khmer E-Book Store</span><div class="sp"></div>
 <button class="btn ghost" onclick="go('#/vip')">VIP</button>
@@ -352,9 +361,17 @@ function card(b){return `<div class="card" onclick="go('#/book/${b.id}')"><div c
 ${b.hasAudio?'<span class="badge">🎧 មានសម្លេង</span>':''}${b.preorder?'<span class="badge pre">Pre-Order កំពុងកែសម្រួល</span>':''}${b.importNeeded?'<span class="badge pre">Import needed</span>':''}</div></div><div class="b">
 <div class="t">${esc(b.title)}</div><div class="muted">${b.pages?b.pages+' ទំព័រ · ':''}PDF ខ្មែរ${b.copiesSold!==undefined?' · លក់បាន '+b.copiesSold:''}</div>
 <div class="price">$${b.price.toFixed(2)} <span class="muted">(${khr(b.price)})</span></div></div></div>`}
-const CATS=['អភិវឌ្ឍខ្លួន','អាជីវកម្ម & ហិរញ្ញវត្ថុ','ជំនាញ & ការគ្រប់គ្រងគំនិត'];
+const CATS=['អភិវឌ្ឍខ្លួន','អាជីវកម្ម & ហិរញ្ញវត្ថុ','ជំនាញ & ការគ្រប់គ្រងគំនិត','រឿងនិទាន','ភាសា','ប្រលោមលោក'];
 const CAT_SELF=new Set([1,3,6,10,11,12,13,14,18,19,21,22,24,28,29,35,39,43]);
 function bookCat(b){if(b.category)return b.category;const n=+(String(b.id).match(/\d+/)||[0])[0];return n===8?CATS[2]:CAT_SELF.has(n)?CATS[0]:CATS[1]}
+// Chips/footer categories come from the catalog itself (counts included),
+// so a new category appears automatically once a book uses it.
+function dynCats(books){const seen=[];(books||CAT.books).forEach(b=>{const c=bookCat(b);if(c&&!seen.includes(c))seen.push(c)});
+ return [...CATS.filter(c=>seen.includes(c)),...seen.filter(c=>!CATS.includes(c))]}
+function catCount(c,books){return (books||CAT.books).filter(b=>bookCat(b)===c).length}
+function catOptions(selected,books){const opts=[...CATS];dynCats(books).forEach(c=>{if(!opts.includes(c))opts.push(c)});
+ if(selected&&!opts.includes(selected))opts.push(selected);
+ return opts.map(c=>`<option value="${esc(c)}"${c===selected?' selected':''}>${esc(c)}</option>`).join('')}
 function setCat(c){CATF=c;home()}
 function goCat(c){CATF=c;if(location.hash&&location.hash!=='#/'){location.hash='#/'}else home();setTimeout(()=>document.getElementById('shelf')?.scrollIntoView({behavior:'smooth'}),60)}
 function scrollShelf(){document.getElementById('shelf')?.scrollIntoView({behavior:'smooth'})}
@@ -366,7 +383,7 @@ function footerHTML(){return `<footer class="siteFooter"><div class="footGrid">
 <div><div class="brand">បណ្ណាគារ លំហអារម្មណ៍</div><div class="sub">បណ្ណាគារសៀវភៅអេឡិចត្រូនិច · អនឡាញ</div>
 <p>បណ្ណាគារសៀវភៅអេឡិចត្រូនិច៖ បង់ប្រាក់តាម KHQR ផ្ញើ slip យើងពិនិត្យ រួចទាញយកសៀវភៅ ក្រោយពីយើងផ្ទៀងផ្ទាត់។</p>
 <div class="payChips"><span>KHQR</span><span>USD</span><span>KHR</span></div></div>
-<div><h4>ប្រភេទសៀវភៅ</h4>${CATS.map(c=>`<button class="footLink" onclick="goCat('${c}')">${c}</button>`).join('')}
+<div><h4>ប្រភេទសៀវភៅ</h4>${dynCats().map(c=>`<button class="footLink" onclick="goCat(decodeURIComponent('${encodeURIComponent(c)}'))">${esc(c)}</button>`).join('')}
 <button class="footLink" onclick="goCat('all')">រកមើលសៀវភៅ ↗</button></div>
 <div><h4>ជំនួយ</h4><button class="footLink" onclick="go('#/orders')">ពិនិត្យការកម្ម៉ង់</button>
 <button class="footLink" onclick="go('#/vip')">សមាជិក VIP</button>
@@ -439,7 +456,7 @@ ${spineShelfHTML()}
 <div class="wrap" id="shelf"><div class="shelfHead"><div><div class="eyebrow">Our shelf</div><h2>E-books on sale now (${list.length})</h2>
 <div class="muted">ចុចលើខូវើ ដើម្បីមើលព័ត៌មាន និងសាកអាន</div></div>
 <input id="q" placeholder="🔎 ស្វែងរកសៀវភៅ…" value="${esc(q)}" oninput="home();let i=$('#q');i.focus();i.setSelectionRange(i.value.length,i.value.length)"></div>
-<div class="catChips"><button class="catChip${CATF==='all'?' on':''}" onclick="setCat('all')">ទាំងអស់ <span class="n">${CAT.books.length}</span></button>${CATS.map(c=>`<button class="catChip${CATF===c?' on':''}" onclick="setCat('${c}')">${c} <span class="n">${CAT.books.filter(b=>bookCat(b)===c).length}</span></button>`).join('')}</div>
+<div class="catChips"><button class="catChip${CATF==='all'?' on':''}" onclick="setCat('all')">ទាំងអស់ <span class="n">${CAT.books.length}</span></button>${dynCats().map(c=>`<button class="catChip${CATF===c?' on':''}" onclick="setCat(decodeURIComponent('${encodeURIComponent(c)}'))">${esc(c)} <span class="n">${catCount(c)}</span></button>`).join('')}</div>
 <div class="grid">${list.map(card).join('')||'<p class="muted">រកមិនឃើញសៀវភៅទេ</p>'}</div></div>
 ${footerHTML()}`}
 
@@ -546,12 +563,27 @@ ${d.orders.map(o=>`<div class="orderRow"><div><span class="code">${o.code}</span
 <button class="btn danger sm" onclick="setStatus('${o.code}','rejected')">Reject</button>
 <button class="btn danger sm" onclick="deleteOrder('${o.code}')">🗑️ លុបកម្ម៉ង់</button></div></div>
 <div class="slipImg" id="slip-${o.code}"></div></div>`).join('')||'<p class="muted">មិនទាន់មានកម្ម៉ង់ទេ</p>'}
+<h2 class="secTitle">➕ បង្កើតសៀវភៅថ្មី · New book</h2>
+<div class="panel createCard"><b style="color:#f0d27a">បំពេញព័ត៌មានសៀវភៅថ្មី</b>
+<span class="muted"> — បង្កើតរួច upload PDF/Cover នៅជួររបស់វាខាងក្រោម ទើបបើកលក់ (មុន upload ជា import-needed)</span>
+<div class="createGrid">
+<div><label>ចំណងជើង *</label><input id="nb-title" placeholder="ចំណងជើងសៀវភៅ"></div>
+<div><label>អ្នកនិពន្ធ</label><input id="nb-author" value="Deep Space - លំហអារម្មណ៍"></div>
+<div><label>ប្រភេទ</label><select id="nb-cat">${catOptions(CATS[0],d.books)}</select></div>
+<div><label>ចំនួនទំព័រ</label><input id="nb-pages" type="number" min="0" placeholder="ឧ. 50"></div>
+<div><label>ចំនួនជំពូក</label><input id="nb-chapters" type="number" min="0" placeholder="ឧ. 4"></div>
+<div><label>តម្លៃ $ (ទុកទទេ = តាមទំព័រ)</label><input id="nb-price" type="number" step="0.01" min="0" placeholder="1.99 / 2.49 / 2.99"></div>
+</div>
+<div class="createWide"><label>ការពិពណ៌នា</label><textarea id="nb-desc" placeholder="សរសេរអំពីសៀវភៅនេះ…"></textarea></div>
+<button class="btn" onclick="createBook()">➕ បង្កើតសៀវភៅ</button></div>
 <h2 class="secTitle">សៀវភៅ · Books (${d.books.length})</h2>
 ${d.books.map(b=>`<div class="bookRow">${b.cover?`<img src="${b.cover.startsWith('http')?b.cover:'https://raw.githubusercontent.com/zonottp-svg/deepspace-store/main/deepspace-images-part1/public'+b.cover}">`:'<div></div>'}<div>
 <div class="bt">${b.num}. ${esc(b.title)} ${b.importNeeded?'<span class="pill rejected">import-needed</span>':''}${b.hasAudio?'<span class="pill approved">🎧 មានសម្លេង</span>':''}</div>
 <div class="bookFields">
 <div><label>តម្លៃ $</label><input id="pr-${b.id}" type="number" step="0.01" value="${b.price}"></div>
 <div><label>ចំនួនទំព័រ</label><input id="pg-${b.id}" type="number" value="${b.pages||''}"></div>
+<div><label>ជំពូក</label><input id="ch-${b.id}" type="number" value="${b.chapters||''}"></div>
+<div><label>ប្រភេទ</label><select id="cat-${b.id}">${catOptions(bookCat(b),d.books)}</select></div>
 <label class="chk"><input type="checkbox" style="width:20px;height:20px;accent-color:#c9972f" id="pre-${b.id}" ${b.preorder?'checked':''}> Pre-Order កំពុងកែសម្រួល</label>
 <button class="btn sm" onclick="saveBook('${b.id}')">💾 Save</button></div>
 <div class="uploads">
@@ -579,7 +611,13 @@ const r=await fetch('/api/admin/settings',{method:'POST',headers:AH(),body:JSON.
 const d=await r.json().catch(()=>({}));if(!r.ok)return alert(d.error||'លុបមិនបាន');alert('លុប Token រួច');adminPage()}
 async function viewSlip(code){const r=await fetch('/api/admin/slip/'+code,{headers:{'x-admin-token':sessionStorage.adminToken}});const b=await r.blob();
 document.getElementById('slip-'+code).innerHTML=`<img src="${URL.createObjectURL(b)}">`}
-async function saveBook(id){await fetch('/api/admin/books/'+id,{method:'POST',headers:AH(),body:JSON.stringify({price:+$('#pr-'+id).value,pages:+$('#pg-'+id).value||null,preorder:$('#pre-'+id).checked})});alert('Saved ✅');load()}
+async function saveBook(id){const r=await fetch('/api/admin/books/'+id,{method:'POST',headers:AH(),body:JSON.stringify({price:+$('#pr-'+id).value,pages:+$('#pg-'+id).value||null,chapters:+$('#ch-'+id).value||null,category:$('#cat-'+id).value,preorder:$('#pre-'+id).checked})});
+const d=await r.json().catch(()=>({}));if(!r.ok)return alert(d.error||'រក្សាទុកមិនបាន');alert('Saved ✅');load()}
+async function createBook(){const title=$('#nb-title').value.trim();if(!title)return alert('សូមបំពេញចំណងជើងសៀវភៅ');
+const numOrNull=v=>v===''?null:+v;
+const r=await fetch('/api/admin/books-create',{method:'POST',headers:AH(),body:JSON.stringify({title,author:$('#nb-author').value.trim(),category:$('#nb-cat').value,pages:numOrNull($('#nb-pages').value),chapters:numOrNull($('#nb-chapters').value),price:numOrNull($('#nb-price').value),description:$('#nb-desc').value.trim()})});
+const d=await r.json().catch(()=>({}));if(!r.ok)return alert(d.error||'បង្កើតមិនបាន');
+alert('បង្កើតសៀវភៅថ្មីរួច ✅ '+d.book.id+' · '+d.book.title+'\nUpload PDF/Cover នៅជួររបស់វាខាងក្រោម ទើបបើកលក់');load()}
 const fileDataUrl=f=>new Promise((r,j)=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.onerror=j;fr.readAsDataURL(f)});
 // Auto-create the 1-minute preview in the browser so Deep never touches Supabase Storage:
 // decode the uploaded audio, render only the first 60s (mono 22050Hz), encode WAV.
