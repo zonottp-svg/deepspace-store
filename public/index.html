@@ -183,7 +183,8 @@ async function adminLogin(){const r=await fetch('/api/admin/login',{method:'POST
 const d=await r.json();if(!r.ok)return alert(d.error);sessionStorage.adminToken=d.token;adminPage()}
 const AH=()=>({'Content-Type':'application/json','x-admin-token':sessionStorage.adminToken});
 async function setStatus(code,status){await fetch('/api/admin/order-status',{method:'POST',headers:AH(),body:JSON.stringify({code,status})});adminPage()}
-async function deleteOrder(code){if(!confirm('លុបកម្ម៉ង់ '+code+' មែនទេ?\nលុបហើយយកវិញមិនបានទេ'))return;
+function askConfirm(msg){return new Promise(r=>{const d=document.createElement('div');d.style='position:fixed;inset:0;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;z-index:99';d.innerHTML='<div style="background:#171310;border:1px solid #c9a227;border-radius:16px;padding:24px;max-width:360px;text-align:center"><p>'+msg+'</p><button id="cf-yes" style="margin:8px">លុប</button><button id="cf-no" style="margin:8px">បោះបង់</button></div>';document.body.appendChild(d);d.querySelector('#cf-yes').onclick=()=>{d.remove();r(true)};d.querySelector('#cf-no').onclick=()=>{d.remove();r(false)}})}
+async function deleteOrder(code){if(!await askConfirm('លុបកម្ម៉ង់ '+code+' មែនទេ? លុបហើយយកវិញមិនបានទេ'))return;
 const r=await fetch('/api/admin/order-delete',{method:'POST',headers:AH(),body:JSON.stringify({code})});
 const d=await r.json().catch(()=>({}));if(!r.ok)return alert(d.error||'លុបមិនបាន');adminPage()}
 async function toggleSold(v){await fetch('/api/admin/settings',{method:'POST',headers:AH(),body:JSON.stringify({showCopiesSold:v})});load()}
