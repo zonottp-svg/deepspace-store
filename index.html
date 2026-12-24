@@ -199,7 +199,7 @@ ${d.books.map(b=>`<div class="bookRow">${b.cover?`<img src="${b.cover.startsWith
 <button class="btn sm" onclick="saveBook('${b.id}')">💾 Save</button></div>
 <div class="uploads">
 <label>📄 PDF<input type="file" accept=".pdf" onchange="uploadBook('${b.id}','pdf',this)"></label>
-<label>🎧 Audio MP3<input type="file" accept=".mp3" onchange="uploadBook('${b.id}','audio',this)"></label>
+<label>🎧 Audio MP3<input type="file" accept=".mp3,.m4a,.wav,audio/*" onchange="uploadBook('${b.id}','audio',this)"></label>
 <label>🖼️ Cover<input type="file" accept="image/*" onchange="uploadBook('${b.id}','cover',this)"></label>
 </div></div></div>`).join('')}</div>`})}
 async function adminLogin(){const r=await fetch('/api/admin/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({passcode:$('#pass').value})});
@@ -214,8 +214,35 @@ async function toggleSold(v){await fetch('/api/admin/settings',{method:'POST',he
 async function viewSlip(code){const r=await fetch('/api/admin/slip/'+code,{headers:{'x-admin-token':sessionStorage.adminToken}});const b=await r.blob();
 document.getElementById('slip-'+code).innerHTML=`<img src="${URL.createObjectURL(b)}">`}
 async function saveBook(id){await fetch('/api/admin/books/'+id,{method:'POST',headers:AH(),body:JSON.stringify({price:+$('#pr-'+id).value,pages:+$('#pg-'+id).value||null,preorder:$('#pre-'+id).checked})});alert('Saved ✅');load()}
-async function uploadBook(id,kind,input){const f=input.files[0];if(!f)return;const data=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(f)});
-const res=await fetch('/api/admin/books/'+id,{method:'POST',headers:AH(),body:JSON.stringify({upload:{kind,data}})});alert(res.ok?'Upload រួច ✅':'បរាជ័យ');load()}
+const fileDataUrl=f=>new Promise((r,j)=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.onerror=j;fr.readAsDataURL(f)});
+// Auto-create the 1-minute preview in the browser so Deep never touches Supabase Storage:
+// decode the uploaded audio, render only the first 60s (mono 22050Hz), encode WAV.
+async function makePreviewDataUrl(f){
+ const AC=window.AudioContext||window.webkitAudioContext;if(!AC)throw new Error('no WebAudio');
+ const ctx=new AC();let decoded;
+ try{decoded=await ctx.decodeAudioData(await f.arrayBuffer())}finally{ctx.close()}
+ const dur=Math.min(60,decoded.duration),rate=22050;
+ const off=new OfflineAudioContext(1,Math.ceil(rate*dur),rate);
+ const src=off.createBufferSource();src.buffer=decoded;src.connect(off.destination);src.start(0);
+ const rendered=await off.startRendering(),ch=rendered.getChannelData(0);
+ const buf=new ArrayBuffer(44+ch.length*2),v=new DataView(buf);
+ const wstr=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};
+ wstr(0,'RIFF');v.setUint32(4,36+ch.length*2,true);wstr(8,'WAVEfmt ');v.setUint32(16,16,true);
+ v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,rate,true);v.setUint32(28,rate*2,true);
+ v.setUint16(32,2,true);v.setUint16(34,16,true);wstr(36,'data');v.setUint32(40,ch.length*2,true);
+ for(let i=0;i<ch.length;i++){const x=Math.max(-1,Math.min(1,ch[i]));v.setInt16(44+i*2,x<0?x*0x8000:x*0x7FFF,true)}
+ return fileDataUrl(new Blob([buf],{type:'audio/wav'}));
+}
+async function postUpload(id,kind,data){const r=await fetch('/api/admin/books/'+id,{method:'POST',headers:AH(),body:JSON.stringify({upload:{kind,data}})});if(!r.ok)throw new Error(kind+' upload failed');return r}
+async function uploadBook(id,kind,input){const f=input.files[0];if(!f)return;input.disabled=true;
+ try{
+  await postUpload(id,kind,await fileDataUrl(f));
+  if(kind==='audio'){
+   try{await postUpload(id,'preview',await makePreviewDataUrl(f));alert('Upload សម្លេង + សាកល្បង ១ នាទីរួច ✅')}
+   catch(e){alert('Upload សម្លេងរួច ✅ តែបង្កើតសាកល្បង ១ នាទីមិនបាន — ប្រើ fallback សិន')}
+  }else alert('Upload រួច ✅');
+ }catch(e){alert('បរាជ័យ ❌')}
+ input.disabled=false;load()}
 function route(){const h=location.hash||'#/';window.scrollTo(0,0);
 if(h.startsWith('#/book/'))detail(h.slice(7));else if(h==='#/cart')cartPage();else if(h==='#/orders')ordersPage();
 else if(h==='#/vip')vipPage();else if(h==='#/admin')adminPage();else home()}
