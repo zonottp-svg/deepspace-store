@@ -217,7 +217,7 @@ async function saveBook(id){await fetch('/api/admin/books/'+id,{method:'POST',he
 const fileDataUrl=f=>new Promise((r,j)=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.onerror=j;fr.readAsDataURL(f)});
 // Auto-create the 1-minute preview in the browser so Deep never touches Supabase Storage:
 // decode the uploaded audio, render only the first 60s (mono 22050Hz), encode WAV.
-async function makePreviewDataUrl(f){
+async function makePreviewBlob(f){
  const AC=window.AudioContext||window.webkitAudioContext;if(!AC)throw new Error('no WebAudio');
  const ctx=new AC();let decoded;
  try{decoded=await ctx.decodeAudioData(await f.arrayBuffer())}finally{ctx.close()}
@@ -231,17 +231,32 @@ async function makePreviewDataUrl(f){
  v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,rate,true);v.setUint32(28,rate*2,true);
  v.setUint16(32,2,true);v.setUint16(34,16,true);wstr(36,'data');v.setUint32(40,ch.length*2,true);
  for(let i=0;i<ch.length;i++){const x=Math.max(-1,Math.min(1,ch[i]));v.setInt16(44+i*2,x<0?x*0x8000:x*0x7FFF,true)}
- return fileDataUrl(new Blob([buf],{type:'audio/wav'}));
+ return new Blob([buf],{type:'audio/wav'});
 }
 async function postUpload(id,kind,data){const r=await fetch('/api/admin/books/'+id,{method:'POST',headers:AH(),body:JSON.stringify({upload:{kind,data}})});if(!r.ok)throw new Error(kind+' upload failed');return r}
+const extOf=(f,kind)=>{const m=(f.name||'').match(/\.([a-z0-9]+)$/i);let e=m?m[1].toLowerCase():(kind==='preview'?'wav':kind==='pdf'?'pdf':kind==='cover'?'jpg':'mp3');if(e==='jpeg')e='jpg';return e};
+// Large files go browser -> Supabase directly via signed URL (Vercel body limit bypassed).
+// Local dev (no Supabase) falls back to the old small base64 POST.
+async function directUpload(id,kind,file){
+ const ext=extOf(file,kind);
+ const sr=await fetch('/api/admin/sign-upload',{method:'POST',headers:AH(),body:JSON.stringify({kind,id,ext})});
+ const signed=await sr.json().catch(()=>({}));
+ if(!sr.ok)throw new Error(signed.error||'sign-upload failed');
+ if(signed.mode==='local'){await postUpload(id,kind,await fileDataUrl(file));return}
+ const put=await fetch(signed.uploadUrl,{method:'PUT',headers:{'x-upsert':'true','Content-Type':file.type||'application/octet-stream'},body:file});
+ if(!put.ok)throw new Error(kind+' direct upload failed ('+put.status+')');
+ const rr=await fetch('/api/admin/register-upload',{method:'POST',headers:AH(),body:JSON.stringify({kind,id,ext:signed.ext,path:signed.path})});
+ const reg=await rr.json().catch(()=>({}));
+ if(!rr.ok)throw new Error(reg.error||'register-upload failed');
+}
 async function uploadBook(id,kind,input){const f=input.files[0];if(!f)return;input.disabled=true;
  try{
-  await postUpload(id,kind,await fileDataUrl(f));
+  await directUpload(id,kind,f);
   if(kind==='audio'){
-   try{await postUpload(id,'preview',await makePreviewDataUrl(f));alert('Upload សម្លេង + សាកល្បង ១ នាទីរួច ✅')}
+   try{await directUpload(id,'preview',new File([await makePreviewBlob(f)],id+'-preview.wav',{type:'audio/wav'}));alert('Upload សម្លេង + សាកល្បង ១ នាទីរួច ✅')}
    catch(e){alert('Upload សម្លេងរួច ✅ តែបង្កើតសាកល្បង ១ នាទីមិនបាន — ប្រើ fallback សិន')}
   }else alert('Upload រួច ✅');
- }catch(e){alert('បរាជ័យ ❌')}
+ }catch(e){alert('បរាជ័យ ❌ '+(e.message||''))}
  input.disabled=false;load()}
 function route(){const h=location.hash||'#/';window.scrollTo(0,0);
 if(h.startsWith('#/book/'))detail(h.slice(7));else if(h==='#/cart')cartPage();else if(h==='#/orders')ordersPage();
