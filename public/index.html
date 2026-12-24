@@ -159,8 +159,8 @@ footer{padding-bottom:110px}
 @media(max-width:640px){.metaGrid{grid-template-columns:1fr 1fr}.aboutBook h2{font-size:20px}}
 
 /* --- Interactive book-spine shelf (2026-12-24) --- */
-.spineShelf{max-width:1280px;margin:26px auto 8px;padding:0 clamp(10px,3vw,28px)}
-.spineCabinet{position:relative;border-radius:26px;padding:34px clamp(10px,2.4vw,30px) 0;overflow:hidden;
+.spineShelf{width:100%;max-width:1280px;margin:26px auto 8px;padding:0 clamp(10px,3vw,28px)}
+.spineCabinet{width:100%;position:relative;border-radius:26px;padding:34px clamp(10px,2.4vw,30px) 0;overflow:hidden;
  background:
   radial-gradient(1100px 340px at 50% -90px,rgba(255,214,140,.28),transparent 62%),
   repeating-linear-gradient(90deg,rgba(255,220,170,.035) 0 2px,transparent 2px 90px),
@@ -170,12 +170,11 @@ footer{padding-bottom:110px}
 .spineHead{position:relative;text-align:center;margin-bottom:2px}
 .spineHead .eyebrow{color:#e8c766}
 .spineHead h2{font-family:Moul,serif;font-weight:400;font-size:clamp(20px,3vw,30px);margin:4px 0 0;color:#fff3d6;text-shadow:0 4px 22px #000}
-.spineScroll{position:relative;height:278px;overflow:hidden;
- scrollbar-width:thin;scrollbar-color:#c9972f66 transparent;padding:16px 0 0;scroll-padding:0 40px}
+.spineScroll{position:relative;height:280px;overflow:hidden;padding:18px 0 0}
 .spineScroll::-webkit-scrollbar{height:6px}.spineScroll::-webkit-scrollbar-thumb{background:#c9972f66;border-radius:99px}
-.spineRow{display:grid;grid-template-columns:repeat(47,minmax(0,1fr));align-items:end;gap:0;width:100%;height:262px;padding:0}
-.spine{position:relative;width:100%;align-self:flex-end;min-width:0;width:auto;height:var(--h);max-height:262px;margin:0;padding:0;border:0;cursor:pointer;
- border-radius:2px 2px 0 0;overflow:hidden;background:#3a2412;scroll-snap-align:center;
+.spineRow{display:flex;align-items:flex-end;flex-wrap:nowrap;gap:0;width:100%;height:262px;padding:0}
+.spine{position:relative;flex:1 1 0;min-width:0;height:var(--h);max-height:262px;margin:0;padding:0;border:0;cursor:pointer;
+ border-radius:2px 2px 0 0;overflow:hidden;background:#3a2412;
  transform:translate3d(0,0,0);transform-origin:bottom center;will-change:transform;backface-visibility:hidden;
  box-shadow:inset 2px 0 3px rgba(0,0,0,.45),inset -1px 0 0 rgba(232,199,102,.55),inset -3px 0 4px rgba(0,0,0,.35);
  transition:transform .35s cubic-bezier(.22,.61,.21,1)}
@@ -222,7 +221,7 @@ footer{padding-bottom:110px}
  .spineShelf{padding:0 8px;margin-top:18px}
  .spineCabinet{border-radius:20px;padding-top:24px}
  .spine{flex:0 0 34px;height:calc(var(--h) * .92);max-height:242px}
- .spineRow{display:flex;width:max-content;min-width:100%;height:242px;justify-content:flex-start;padding:0}
+ .spineRow{display:flex;flex-wrap:nowrap;width:max-content;min-width:100%;height:242px;justify-content:flex-start;padding:0}
  .spineScroll{height:258px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
  .spineScroll{scroll-padding:0 40vw}
  .spineCaption{font-size:13.5px}
