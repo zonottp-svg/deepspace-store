@@ -326,6 +326,7 @@ textarea:focus{border-color:#e8c766;box-shadow:0 0 0 3px #d4af3726}
 .readerStage{flex:1;overflow:auto;display:flex;align-items:flex-start;justify-content:center;padding:18px 10px 28px;perspective:1600px;-webkit-overflow-scrolling:touch}
 .readerPage{background:#fffdf4;border-radius:6px;box-shadow:0 24px 60px #000d,0 0 0 1px #c9a22744;transform-origin:left center;max-width:100%}
 .readerPage canvas{display:block;max-width:100%;height:auto;border-radius:6px}
+.readerPage img{display:block;height:auto;border-radius:6px;user-select:none;-webkit-user-drag:none}
 .readerPage.flipNext{animation:flipNext .45s ease}
 .readerPage.flipPrev{animation:flipPrev .45s ease;transform-origin:right center}
 @keyframes flipNext{0%{transform:rotateY(72deg);opacity:.25}100%{transform:rotateY(0);opacity:1}}
@@ -347,7 +348,7 @@ textarea:focus{border-color:#e8c766;box-shadow:0 0 0 3px #d4af3726}
 <div class="readerBar"><div class="rtitle" id="readerTitle">📖 អានសៀវភៅ</div>
 <button onclick="readerZoom(-1)" aria-label="បង្រួម">−</button><span id="readerZoomLbl">100%</span><button onclick="readerZoom(1)" aria-label="ពង្រីក">+</button>
 <button onclick="readerFull()" aria-label="ពេញអេក្រង់">⛶</button><button onclick="closeReader()" aria-label="បិទ">✕ បិទ</button></div>
-<div class="readerStage" id="readerStage"><div class="readerMsg" id="readerMsg">កំពុងបើកសៀវភៅ…</div><div class="readerPage" id="readerPage" style="display:none"><canvas id="readerCanvas"></canvas></div></div>
+<div class="readerStage" id="readerStage"><div class="readerMsg" id="readerMsg">កំពុងបើកសៀវភៅ…</div><div class="readerPage" id="readerPage" style="display:none"><canvas id="readerCanvas"></canvas><img id="readerImg" alt="ទំព័រសាកអាន" style="display:none"></div></div>
 <div class="readerFoot"><button id="readerPrev" onclick="readerGo(-1)">◀ មុន</button>
 <span>ទំព័រ <input id="readerPageNo" type="number" min="1" value="1" onchange="readerJump(this.value)"> / <b id="readerTotal">–</b></span>
 <button id="readerNext" onclick="readerGo(1)">បន្ទាប់ ▶</button></div></div>
@@ -594,7 +595,7 @@ ${b.hasAudio&&b.audioReady?`<div class="panel audioPanel">🎧 ស្ដាប�
 ${b.preorder?`<a class="btn" href="https://t.me/HR6866662" target="_blank">ចុះឈ្មោះ Pre-Order តាម Telegram</a><p class="muted">មិនទាន់បង់ប្រាក់ទេ</p>`
 :b.importNeeded?'<button class="btn" disabled>PDF ត្រូវនាំចូលសិន</button>'
 :`<button class="btn" onclick="addCart('${b.id}')">ដាក់ក្នុងកន្ត្រក</button> <button class="btn ghost" onclick="addCart('${b.id}');go('#/cart')">ទិញឥឡូវ</button>`}
-<button class="btn ghost" onclick="copyBookLink('${b.id}',event)">🔗 កូពីលីងសៀវភៅ</button>
+${(b.previews||[]).length?`<button class="btn" onclick="openDemoReader('${b.id}')">📖 សាកអានបង្វិលទំព័រ</button> `:''}<button class="btn ghost" onclick="copyBookLink('${b.id}',event)">🔗 កូពីលីងសៀវភៅ</button>
 ${aboutHTML(b)}
 <h3>សាកអាន</h3><div class="prev">${(b.previews||[]).map(p=>`<img src="${p}" onclick="openLightbox('${p}')">`).join('')||'<span class="muted">មិនទាន់មានរូបសាកអាន</span>'}</div>
 </div></div></div>`}
@@ -850,25 +851,41 @@ async function installApp(){
 }
 if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}))}
 /* Ebook flip reader (PDF.js, lazy-loaded) */
-let _reader={doc:null,page:1,total:0,zoom:1,rendering:false,url:''};
+let _reader={doc:null,page:1,total:0,zoom:1,rendering:false,url:'',mode:'pdf',images:[]};
 function loadPdfJs(){return new Promise((res,rej)=>{if(window.pdfjsLib)return res();
 const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
 s.onload=()=>{pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';res()};
 s.onerror=()=>rej(new Error('load'));document.head.appendChild(s)})}
 async function openReader(i){const l=(window._dlLinks||[])[i];if(!l)return;
-_reader={doc:null,page:1,total:0,zoom:1,rendering:false,url:l.url};
+_reader={doc:null,page:1,total:0,zoom:1,rendering:false,url:l.url,mode:'pdf',images:[]};
+$('#readerImg').style.display='none';$('#readerCanvas').style.display='block';
 $('#readerTitle').textContent='📖 '+l.title;$('#readerModal').classList.add('open');document.body.style.overflow='hidden';
 $('#readerPage').style.display='none';const msg=$('#readerMsg');msg.style.display='block';msg.textContent='កំពុងបើកសៀវភៅ…';readerSync();
 try{await loadPdfJs();const r=await fetch(l.url);if(!r.ok)throw new Error(r.status);
 const data=await r.arrayBuffer();_reader.doc=await pdfjsLib.getDocument({data}).promise;_reader.total=_reader.doc.numPages;
 msg.style.display='none';$('#readerPage').style.display='block';await readerRender(0)}
 catch(e){msg.textContent='បើកសៀវភៅមិនបានទេ សូមសាក Download ជំនួស ឬពិនិត្យអ៊ីនធឺណិត។'}}
+function openDemoReader(id){const b=CAT.books.find(x=>x.id===id);const imgs=((b&&b.previews)||[]).slice(0,5);
+if(!imgs.length)return alert('សៀវភៅនេះមិនទាន់មានរូបសាកអានទេ');
+_reader={doc:null,page:1,total:imgs.length,zoom:1,rendering:false,url:'',mode:'image',images:imgs};
+imgs.forEach(src=>{const im=new Image();im.src=src});
+$('#readerTitle').textContent='📖 សាកអាន៖ '+b.title;$('#readerModal').classList.add('open');document.body.style.overflow='hidden';
+$('#readerMsg').style.display='none';$('#readerCanvas').style.display='none';$('#readerImg').style.display='block';
+$('#readerPage').style.display='block';readerRender(0)}
 function closeReader(){$('#readerModal').classList.remove('open');document.body.style.overflow='';
-if(_reader.doc){_reader.doc.destroy();_reader.doc=null}if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}
+if(_reader.doc){_reader.doc.destroy();_reader.doc=null}_reader.images=[];_reader.mode='pdf';$('#readerImg').removeAttribute('src');if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}
 function readerSync(){$('#readerPageNo').value=_reader.page;$('#readerTotal').textContent=_reader.total||'–';
-$('#readerPrev').disabled=!_reader.doc||_reader.page<=1;$('#readerNext').disabled=!_reader.doc||_reader.page>=_reader.total;
+$('#readerPrev').disabled=!_reader.total||_reader.page<=1;$('#readerNext').disabled=!_reader.total||_reader.page>=_reader.total;
 $('#readerZoomLbl').textContent=Math.round(_reader.zoom*100)+'%'}
-async function readerRender(dir){if(!_reader.doc||_reader.rendering)return;_reader.rendering=true;
+async function readerRender(dir){if(_reader.mode==='image'){const src=_reader.images[_reader.page-1];if(!src)return;
+const stage=$('#readerStage'),img=$('#readerImg'),pg=$('#readerPage');
+img.onerror=()=>{const m=$('#readerMsg');m.style.display='block';m.textContent='បើករូបសាកអានមិនបានទេ សូមពិនិត្យអ៊ីនធឺណិត។'};
+img.src=src;img.alt='ទំព័រសាកអាន '+_reader.page+' / '+_reader.total;
+img.style.width=Math.round(Math.min(stage.clientWidth-24,760)*_reader.zoom)+'px';
+pg.classList.remove('flipNext','flipPrev');void pg.offsetWidth;
+if(dir>0)pg.classList.add('flipNext');else if(dir<0)pg.classList.add('flipPrev');
+stage.scrollTop=0;readerSync();return}
+if(!_reader.doc||_reader.rendering)return;_reader.rendering=true;
 try{const page=await _reader.doc.getPage(_reader.page);const stage=$('#readerStage');
 const base=page.getViewport({scale:1});const fit=Math.min((stage.clientWidth-24)/base.width,1.6);
 const vp=page.getViewport({scale:fit*_reader.zoom});const cv=$('#readerCanvas');const dpr=Math.min(devicePixelRatio||1,2);
