@@ -1,7 +1,7 @@
 <!doctype html><html lang="km"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;600;700;800&family=Moul&display=swap" rel="stylesheet">
 <title>បណ្ណាគារ លំហអារម្មណ៍ — បណ្ណាគារសៀវភៅអេឡិចត្រូនិច</title>
-<style>*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:#070605;color:#f7f0dd;font-family:'Kantumruy Pro','Noto Sans Khmer',system-ui,sans-serif;line-height:1.65}
+<style>*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:#070605;color:#f7f0dd;font-family:'Kantumruy Pro','Noto Sans Khmer',system-ui,sans-serif;font-size:16.5px;line-height:1.75;-webkit-font-smoothing:antialiased}
 a{color:#e8c766;text-decoration:none}h1,h2,h3{line-height:1.35}
 header{position:sticky;top:0;z-index:40;background:rgba(5,4,3,.92);backdrop-filter:blur(14px);border-bottom:1px solid #d4af374d;display:flex;gap:10px;align-items:center;padding:12px clamp(14px,4vw,42px);flex-wrap:wrap;box-shadow:0 10px 35px #0009}
 .logo{font-family:Moul,serif;color:#f0d27a;font-size:clamp(17px,2.4vw,24px);cursor:pointer;letter-spacing:.2px}.sp{flex:1}
@@ -26,18 +26,47 @@ input,select{width:100%;padding:13px 16px;border-radius:14px;border:1px solid #d
 .card:hover{transform:translateY(-6px);border-color:#d4af3799;box-shadow:0 24px 45px #000b}
 .coverWrap{position:relative;overflow:hidden;background:#211a10}.card img.coverImg{width:100%;aspect-ratio:2/3;object-fit:cover;display:block;transition:.35s}.card:hover img.coverImg{transform:scale(1.045)}
 .card .badges{position:absolute;top:10px;left:10px;display:flex;flex-direction:column;gap:6px;align-items:flex-start}
-.card .b{padding:15px}.card .t{font-weight:800;font-size:16px;line-height:1.5;min-height:48px}.price{color:#f0d27a;font-weight:800;font-size:20px}.price .muted{font-size:13px}
+.card .b{padding:15px}.card .t{font-weight:700;font-size:16.5px;line-height:1.65;min-height:54px;color:#fff6de}.price{color:#f0d27a;font-weight:800;font-size:20px}.price .muted{font-size:13px}
 .badge{display:inline-block;background:linear-gradient(135deg,#f3d67c,#c9972f);color:#171106;border-radius:999px;padding:3px 11px;font-size:12px;font-weight:800;box-shadow:0 6px 16px #0008}
-.badge.pre{background:#8c3030;color:#fff}.muted{color:#c9bb98;font-size:14px}
+.badge.pre{background:#8c3030;color:#fff}.muted{color:#c9bb98;font-size:14.5px;line-height:1.7}
 .detail{display:grid;grid-template-columns:minmax(260px,360px) 1fr;gap:clamp(22px,5vw,54px);align-items:start}
 .detail .coverBox{position:sticky;top:96px}.detail img.cover{width:100%;border-radius:16px;border:1px solid #d4af3755;box-shadow:0 30px 60px #000c}
-.detail h1{font-size:clamp(26px,4vw,42px);margin:12px 0;color:#fff6de}.prev{display:flex;gap:12px;overflow:auto;padding:6px 2px 14px}.prev img{height:250px;border-radius:12px;cursor:pointer;border:1px solid #d4af3744;box-shadow:0 14px 30px #0009}
+.detail h1{font-family:'Kantumruy Pro',sans-serif;font-weight:800;font-size:clamp(25px,3.6vw,38px);line-height:1.5;margin:14px 0;color:#fff6de}.prev{display:flex;gap:12px;overflow:auto;padding:6px 2px 14px}.prev img{height:250px;border-radius:12px;cursor:pointer;border:1px solid #d4af3744;box-shadow:0 14px 30px #0009}
 .panel{background:linear-gradient(160deg,#1b160f,#100e0a);border:1px solid #d4af3744;border-radius:20px;padding:22px;margin:16px 0;box-shadow:0 18px 40px #0007}
 .khqr{max-width:340px;width:100%;border-radius:16px;background:#fff;display:block;margin:14px auto;box-shadow:0 18px 40px #000a}
 footer{border-top:1px solid #d4af3733;padding:34px 18px 96px;text-align:center;color:#c9bb98;background:#050403}footer .logo{font-size:20px}
 #stickyOrders{display:none}
 table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid #333;padding:8px;text-align:left;vertical-align:top}
 audio{width:100%;margin-top:10px}
+.pageTitle{font-family:Moul,serif;font-weight:400;font-size:clamp(24px,4vw,36px);color:#fff3d6;margin:6px 0 18px}
+.adminHead{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:6px}.adminHead .pageTitle{margin:0}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin:18px 0 8px}
+.stat{background:linear-gradient(160deg,#1e1810,#100e0a);border:1px solid #d4af3744;border-radius:18px;padding:18px 20px;box-shadow:0 14px 32px #0007}
+.stat .n{font-size:30px;font-weight:800;color:#f0d27a;line-height:1.2}.stat .l{color:#c9bb98;font-size:14px;margin-top:2px}
+.secTitle{font-family:Moul,serif;font-weight:400;font-size:21px;color:#fff3d6;margin:34px 0 14px}
+.orderRow{display:grid;grid-template-columns:1fr auto;gap:8px 18px;background:linear-gradient(160deg,#1b160f,#100e0a);border:1px solid #d4af3738;border-radius:18px;padding:18px 20px;margin:12px 0;box-shadow:0 14px 32px #0007}
+.orderRow .code{font-weight:800;font-size:18px;color:#f0d27a;letter-spacing:.4px}
+.orderRow .who{color:#e9dfc6}.orderRow .items{color:#c9bb98;font-size:15px;line-height:1.7}
+.orderRow .total{font-size:21px;font-weight:800;color:#fff3d6;text-align:right}
+.pill{display:inline-block;border-radius:999px;padding:2px 13px;font-size:13px;font-weight:800;vertical-align:2px;margin-left:8px}
+.pill.pending{background:#6b521d;color:#ffe9a8}.pill.approved{background:#1e5c38;color:#b9f4cf}.pill.rejected{background:#6e2626;color:#ffc9c9}
+.orderBtns{display:flex;gap:9px;flex-wrap:wrap;align-items:center;justify-content:flex-end}
+.btn.sm{padding:8px 16px;font-size:14px}.btn.danger{background:#ffffff0d;color:#ff9d9d;border:1px solid #8c3030;box-shadow:none}
+.slipImg{grid-column:1/-1}.slipImg img{max-width:380px;width:100%;border-radius:14px;border:1px solid #d4af3755;margin-top:8px}
+.bookRow{display:grid;grid-template-columns:54px 1fr;gap:16px;background:linear-gradient(160deg,#1b160f,#100e0a);border:1px solid #d4af3730;border-radius:18px;padding:16px 18px;margin:10px 0}
+.bookRow img{width:54px;aspect-ratio:2/3;object-fit:cover;border-radius:7px;border:1px solid #d4af3744}
+.bookRow .bt{font-weight:700;font-size:16.5px;line-height:1.6;color:#fff6de}
+.bookFields{display:flex;gap:14px;flex-wrap:wrap;align-items:end;margin-top:10px}
+.bookFields label{font-size:13.5px;color:#c9bb98;display:block}.bookFields input[type=number]{width:104px;margin:3px 0 0;padding:9px 12px}
+.bookFields .chk{display:flex;align-items:center;gap:7px;font-size:14.5px;color:#e9dfc6;padding-bottom:11px}
+.uploads{display:flex;gap:16px;flex-wrap:wrap;margin-top:12px;padding-top:12px;border-top:1px dashed #d4af3730}
+.uploads label{font-size:13.5px;color:#c9bb98}.uploads input[type=file]{width:auto;max-width:210px;padding:7px 10px;font-size:13px;margin:3px 0 0}
+.settingsCard{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.switch{display:flex;align-items:center;gap:10px;cursor:pointer;font-size:16px}
+.switch input{width:22px;height:22px;accent-color:#c9972f;margin:0}
+.loginCard{max-width:440px;margin:40px auto;text-align:center;padding:34px 28px}
+@media(max-width:640px){.orderRow{grid-template-columns:1fr}.orderRow .total{text-align:left}.orderBtns{justify-content:flex-start}}
+
 @media(max-width:760px){.grid{grid-template-columns:repeat(2,1fr);gap:14px}.card .t{font-size:14px}.detail{grid-template-columns:1fr}.detail .coverBox{position:static;max-width:330px;margin:auto;width:100%}
 header .muted{display:none}#stickyOrders{display:block;position:fixed;left:12px;right:12px;bottom:12px;z-index:50;padding:15px;font-size:16px}
 .heroCovers img:nth-child(3){display:none}.btn{padding:10px 14px}}</style></head><body>
@@ -110,30 +139,52 @@ ${d.links.map(l=>`<p><a class="btn" href="${l.url}">⬇ Download ${esc(l.title)}
 function vipPage(){$('#app').innerHTML=`<div class="wrap"><h1>VIP</h1><div class="panel"><p>មិនបង់ថ្លៃ មិនចុះឈ្មោះ — គិតតាមលេខទូរស័ព្ទកម្ម៉ង់ដែលអនុម័តរួច៖</p>
 <p>🥈 Silver $30–&lt;$50 = បញ្ចុះ 5%<br>🥇 Gold $50+ = បញ្ចុះ 10%</p><p class="muted">ពិនិត្យស្ថានភាពនៅទំព័រ «ពិនិត្យការកម្ម៉ង់»</p></div></div>`}
 function adminPage(){const t=sessionStorage.adminToken;
-if(!t){$('#app').innerHTML=`<div class="wrap"><h1>Admin</h1><div class="panel"><input type="password" id="pass" placeholder="Admin passcode">
-<button class="btn" onclick="adminLogin()">ចូល · Unlock</button></div></div>`;return}
+if(!t){$('#app').innerHTML=`<div class="wrap"><div class="panel loginCard"><div class="logo" style="font-size:22px">📚 បណ្ណាគារ លំហអារម្មណ៍</div>
+<h1 class="pageTitle" style="margin:14px 0 4px">Admin</h1><p class="muted">ដាក់ passcode ដើម្បីចូលគ្រប់គ្រងហាង</p>
+<input type="password" id="pass" placeholder="Admin passcode" onkeydown="if(event.key==='Enter')adminLogin()">
+<button class="btn" style="width:100%;margin-top:8px" onclick="adminLogin()">ចូល · Unlock</button></div></div>`;return}
 fetch('/api/admin/orders',{headers:{'x-admin-token':t}}).then(r=>r.json()).then(d=>{
 if(d.error){sessionStorage.removeItem('adminToken');return adminPage()}
-$('#app').innerHTML=`<div class="wrap"><h1>Store Admin</h1>
-<label><input type="checkbox" style="width:auto" ${d.settings.showCopiesSold?'checked':''} onchange="toggleSold(this.checked)"> បង្ហាញចំនួនលក់បាន (Show copies sold)</label>
-<h2>Orders (${d.orders.length})</h2>${d.orders.map(o=>`<div class="panel"><b>${o.code}</b> ${esc(o.name)} ${esc(o.phone)} · $${o.total.toFixed(2)} · <b>${o.status}</b><br>
-${o.items.map(i=>esc(i.title)).join('<br>')}<br><button class="btn ghost" onclick="viewSlip('${o.code}')">មើល slip</button>
-<button class="btn" onclick="setStatus('${o.code}','approved')">Approve</button> <button class="btn ghost" onclick="setStatus('${o.code}','rejected')">Reject</button><div id="slip-${o.code}"></div></div>`).join('')}
-<h2>Books (${d.books.length})</h2>${d.books.map(b=>`<div class="panel"><b>${b.num}. ${esc(b.title)}</b> ${b.importNeeded?'(import-needed)':''}<br>
-តម្លៃ $<input style="width:90px;display:inline" id="pr-${b.id}" type="number" step="0.01" value="${b.price}">
-ទំព័រ <input style="width:80px;display:inline" id="pg-${b.id}" type="number" value="${b.pages||''}">
-<label><input type="checkbox" style="width:auto" id="pre-${b.id}" ${b.preorder?'checked':''}> Pre-Order កំពុងកែសម្រួល</label>
-<button class="btn" onclick="saveBook('${b.id}')">Save</button><br>
-PDF <input type="file" style="width:auto" accept=".pdf" onchange="uploadBook('${b.id}','pdf',this)">
-Audio <input type="file" style="width:auto" accept=".mp3" onchange="uploadBook('${b.id}','audio',this)">
-Cover <input type="file" style="width:auto" accept="image/*" onchange="uploadBook('${b.id}','cover',this)"></div>`).join('')}</div>`})}
+const pend=d.orders.filter(o=>o.status==='pending').length,appr=d.orders.filter(o=>o.status==='approved');
+const rev=appr.reduce((s,o)=>s+o.total,0);
+$('#app').innerHTML=`<div class="wrap"><div class="adminHead"><h1 class="pageTitle">Store Admin</h1><span class="muted">គ្រប់គ្រងកម្ម៉ង់ និងសៀវភៅ</span></div>
+<div class="stats">
+<div class="stat"><div class="n">${d.orders.length}</div><div class="l">កម្ម៉ង់ទាំងអស់</div></div>
+<div class="stat"><div class="n">${pend}</div><div class="l">⏳ រង់ចាំពិនិត្យ slip</div></div>
+<div class="stat"><div class="n">${appr.length}</div><div class="l">✅ អនុម័តរួច</div></div>
+<div class="stat"><div class="n">$${rev.toFixed(2)}</div><div class="l">ចំណូលអនុម័តរួច</div></div>
+<div class="stat"><div class="n">${d.books.length}</div><div class="l">សៀវភៅក្នុងហាង</div></div></div>
+<div class="panel settingsCard"><b style="color:#f0d27a">⚙️ ការកំណត់</b>
+<label class="switch"><input type="checkbox" ${d.settings.showCopiesSold?'checked':''} onchange="toggleSold(this.checked)"> បង្ហាញចំនួនលក់បាន (Show copies sold)</label></div>
+<h2 class="secTitle">កម្ម៉ង់ · Orders (${d.orders.length})</h2>
+${d.orders.map(o=>`<div class="orderRow"><div><span class="code">${o.code}</span><span class="pill ${o.status}">${o.status==='pending'?'រង់ចាំពិនិត្យ':o.status==='approved'?'អនុម័តរួច':'បដិសេធ'}</span>
+<div class="who">👤 ${esc(o.name)} · 📱 ${esc(o.phone)}</div>
+<div class="items">${o.items.map(i=>'📖 '+esc(i.title)).join('<br>')}</div></div>
+<div><div class="total">$${o.total.toFixed(2)}</div>
+<div class="orderBtns" style="margin-top:10px"><button class="btn ghost sm" onclick="viewSlip('${o.code}')">🧾 មើល slip</button>
+<button class="btn sm" onclick="setStatus('${o.code}','approved')">✅ Approve</button>
+<button class="btn danger sm" onclick="setStatus('${o.code}','rejected')">Reject</button></div></div>
+<div class="slipImg" id="slip-${o.code}"></div></div>`).join('')||'<p class="muted">មិនទាន់មានកម្ម៉ង់ទេ</p>'}
+<h2 class="secTitle">សៀវភៅ · Books (${d.books.length})</h2>
+${d.books.map(b=>`<div class="bookRow">${b.cover?`<img src="${b.cover.startsWith('http')?b.cover:'https://raw.githubusercontent.com/zonottp-svg/deepspace-store/main/deepspace-images-part1/public'+b.cover}">`:'<div></div>'}<div>
+<div class="bt">${b.num}. ${esc(b.title)} ${b.importNeeded?'<span class="pill rejected">import-needed</span>':''}${b.hasAudio?'<span class="pill approved">🎧 មានសម្លេង</span>':''}</div>
+<div class="bookFields">
+<div><label>តម្លៃ $</label><input id="pr-${b.id}" type="number" step="0.01" value="${b.price}"></div>
+<div><label>ចំនួនទំព័រ</label><input id="pg-${b.id}" type="number" value="${b.pages||''}"></div>
+<label class="chk"><input type="checkbox" style="width:20px;height:20px;accent-color:#c9972f" id="pre-${b.id}" ${b.preorder?'checked':''}> Pre-Order កំពុងកែសម្រួល</label>
+<button class="btn sm" onclick="saveBook('${b.id}')">💾 Save</button></div>
+<div class="uploads">
+<label>📄 PDF<input type="file" accept=".pdf" onchange="uploadBook('${b.id}','pdf',this)"></label>
+<label>🎧 Audio MP3<input type="file" accept=".mp3" onchange="uploadBook('${b.id}','audio',this)"></label>
+<label>🖼️ Cover<input type="file" accept="image/*" onchange="uploadBook('${b.id}','cover',this)"></label>
+</div></div></div>`).join('')}</div>`})}
 async function adminLogin(){const r=await fetch('/api/admin/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({passcode:$('#pass').value})});
 const d=await r.json();if(!r.ok)return alert(d.error);sessionStorage.adminToken=d.token;adminPage()}
 const AH=()=>({'Content-Type':'application/json','x-admin-token':sessionStorage.adminToken});
 async function setStatus(code,status){await fetch('/api/admin/order-status',{method:'POST',headers:AH(),body:JSON.stringify({code,status})});adminPage()}
 async function toggleSold(v){await fetch('/api/admin/settings',{method:'POST',headers:AH(),body:JSON.stringify({showCopiesSold:v})});load()}
 async function viewSlip(code){const r=await fetch('/api/admin/slip/'+code,{headers:{'x-admin-token':sessionStorage.adminToken}});const b=await r.blob();
-document.getElementById('slip-'+code).innerHTML=`<img style="max-width:360px;width:100%" src="${URL.createObjectURL(b)}">`}
+document.getElementById('slip-'+code).innerHTML=`<img src="${URL.createObjectURL(b)}">`}
 async function saveBook(id){await fetch('/api/admin/books/'+id,{method:'POST',headers:AH(),body:JSON.stringify({price:+$('#pr-'+id).value,pages:+$('#pg-'+id).value||null,preorder:$('#pre-'+id).checked})});alert('Saved ✅');load()}
 async function uploadBook(id,kind,input){const f=input.files[0];if(!f)return;const data=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(f)});
 const res=await fetch('/api/admin/books/'+id,{method:'POST',headers:AH(),body:JSON.stringify({upload:{kind,data}})});alert(res.ok?'Upload រួច ✅':'បរាជ័យ');load()}
