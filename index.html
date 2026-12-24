@@ -419,7 +419,7 @@ function startSkinFx(type){if(_skinFxStop){_skinFxStop();_skinFxStop=null}
 applySkin();
 async function load(){CAT=await(await fetch('/api/catalog')).json();renderPromo();saveCart();route()}
 
-function bookLink(id){return location.origin+location.pathname+'#/book/'+id}
+function bookLink(id){return location.origin+'/book/'+id}
 function showToast(msg){let t=document.getElementById('toast');if(!t){t=document.createElement('div');t.id='toast';document.body.appendChild(t)}t.textContent=msg;t.classList.add('show');clearTimeout(window._toastT);window._toastT=setTimeout(()=>t.classList.remove('show'),2200)}
 async function copyBookLink(id,ev){if(ev){ev.stopPropagation();ev.preventDefault()}const url=bookLink(id);
  try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(url)}

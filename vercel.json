@@ -1,6 +1,10 @@
 {
   "rewrites": [
     {
+      "source": "/book/:path*",
+      "destination": "/api/index.js?path=book/:path*"
+    },
+    {
       "source": "/api/:path*",
       "destination": "/api/index.js?path=:path*"
     }
