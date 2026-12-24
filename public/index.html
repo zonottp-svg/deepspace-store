@@ -902,7 +902,7 @@ async function installApp(){
 }
 if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}))}
 /* Ebook flip reader — realistic open book (PDF.js lazy-loaded; demo = cover + previews) */
-let _reader={doc:null,page:1,total:0,zoom:1,rendering:false,flipping:false,url:'',mode:'pdf',images:[],title:'',author:'',session:0};
+let _reader={doc:null,page:1,total:0,zoom:1,rendering:false,flipping:false,url:'',mode:'pdf',images:[],title:'',author:'',session:0,renderSeq:0,renderChain:Promise.resolve(),tasks:{},pendingRender:false};
 function loadPdfJs(){return new Promise((res,rej)=>{if(window.pdfjsLib)return res();
 const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
 s.onload=()=>{pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';res()};
@@ -915,50 +915,93 @@ function sizeBook(){const w=leafSize(),h=Math.round(w*1.414),b=$('#bookEl');
 b.style.width=(w*2)+'px';b.style.height=h+'px';return{w,h}}
 function normPage(n){n=Math.max(1,Math.min(_reader.total||1,n));
 if(n>1&&n%2===1)n=n-1;return n}
-function visiblePages(){if(_reader.page===1)return[null,1];
-return[_reader.page,_reader.page+1<=_reader.total?_reader.page+1:null]}
+/* Spread sequence is always cover-on-right, then 2-3, 4-5, ... (never same page twice) */
+function spreadPages(page,total){if(page<=1)return[null,total>=1?1:null];
+return[page,page+1<=total?page+1:null]}
+function visiblePages(){return spreadPages(_reader.page,_reader.total)}
+/* Flip plan: underlying spread keeps the non-flipping side and pre-renders the far
+   destination page UNDER the flipping leaf; front = page leaving, back = page landing.
+   Forward 1->[2,3]: under [null,3], front 1, back 2. Backward [4,5]->[2,3]: under [2,5], front 4, back 3. */
+function flipPlan(cur,nxt,dir){return dir>0?
+{under:[cur[0],nxt[1]],front:cur[1],back:nxt[0]}:
+{under:[nxt[0],cur[1]],front:cur[0],back:nxt[1]}}
+function dedupeImgs(a){const seen=new Set(),out=[];
+for(const x of a){if(typeof x==='string'&&x&&!seen.has(x)){seen.add(x);out.push(x)}}return out}
+function cancelLeafTask(side){const t=_reader.tasks&&_reader.tasks[side];
+if(t){try{t.cancel()}catch(e){}delete _reader.tasks[side]}}
 /* Blank leaf = generic cream inside-cover (this book's title/author only).
    Always hide AND clear canvas/img so a previous book can never show through. */
 function blankLeaf(side){const leaf=$(side==='L'?'#leafL':'#leafR'),cv=$(side==='L'?'#readerCanvasL':'#readerCanvasR'),img=$(side==='L'?'#readerImgL':'#readerImgR');
-leaf.classList.add('blank');cv.style.display='none';img.style.display='none';
+cancelLeafTask(side);
+leaf.classList.add('blank');leaf.dataset.page='';cv.style.display='none';img.style.display='none';
 img.removeAttribute('src');img.alt='';cv.width=1;cv.height=1;
 leaf.querySelector('.icTitle').textContent=_reader.title||'បណ្ណាគារ លំហអារម្មណ៍';
 leaf.querySelector('.icAuthor').textContent=_reader.author||''}
 function resetReaderLeaves(){blankLeaf('L');blankLeaf('R');
 const fl=$('#flipLeaf');fl.classList.remove('on');fl.style.transform='';
 document.querySelectorAll('#flipFront img,#flipBack img').forEach(im=>{im.removeAttribute('src');im.style.display='none'})}
-async function drawLeaf(side,n,w){const leaf=$(side==='L'?'#leafL':'#leafR'),cv=$(side==='L'?'#readerCanvasL':'#readerCanvasR'),img=$(side==='L'?'#readerImgL':'#readerImgR');
+/* Render one leaf. PDF pages render to an OFFSCREEN canvas first and are blitted to the
+   visible canvas only if this render is still the latest (seq+session) — a slow/stale
+   render can never overwrite a newer page or duplicate the facing page. */
+async function drawLeaf(side,n,w,seq){const leaf=$(side==='L'?'#leafL':'#leafR'),cv=$(side==='L'?'#readerCanvasL':'#readerCanvasR'),img=$(side==='L'?'#readerImgL':'#readerImgR');
 const session=_reader.session;
+const stale=()=>seq!==_reader.renderSeq||session!==_reader.session;
 if(!n){blankLeaf(side);return}
 if(_reader.mode==='image'){const src=_reader.images[n-1];
 if(!src){blankLeaf(side);return} /* missing preview -> cream, never a stale image */
-leaf.classList.remove('blank');cv.style.display='none';cv.width=1;cv.height=1;
+if(stale())return;
+cancelLeafTask(side);
+leaf.classList.remove('blank');leaf.dataset.page=n;cv.style.display='none';cv.width=1;cv.height=1;
 img.style.display='block';img.src=src;img.alt='ទំព័រ '+n;return}
 if(!_reader.doc){blankLeaf(side);return}
-leaf.classList.remove('blank');
-img.style.display='none';img.removeAttribute('src');cv.style.display='block';
-const page=await _reader.doc.getPage(n);if(session!==_reader.session)return;
+const page=await _reader.doc.getPage(n);if(stale())return;
 const base=page.getViewport({scale:1});
 const vp=page.getViewport({scale:(w/base.width)});const dpr=Math.min(devicePixelRatio||1,2);
-cv.width=vp.width*dpr;cv.height=vp.height*dpr;
-await page.render({canvasContext:cv.getContext('2d'),viewport:vp,transform:dpr!==1?[dpr,0,0,dpr,0,0]:null}).promise;
-if(session!==_reader.session)blankLeaf(side)}
-async function renderSpread(){if(_reader.mode==='pdf'&&!_reader.doc)return;
-const{w}=sizeBook();const[L,R]=visiblePages();
-await drawLeaf('L',L,w);await drawLeaf('R',R,w);readerSync()}
+const off=document.createElement('canvas');
+off.width=Math.round(vp.width*dpr);off.height=Math.round(vp.height*dpr);
+cancelLeafTask(side); /* never reuse a canvas with a live render task */
+const task=page.render({canvasContext:off.getContext('2d'),viewport:vp,transform:dpr!==1?[dpr,0,0,dpr,0,0]:null});
+_reader.tasks[side]=task;
+try{await task.promise}catch(e){if(stale())return;throw e}
+finally{if(_reader.tasks[side]===task)delete _reader.tasks[side]}
+if(stale())return; /* superseded while rendering: do not touch the visible leaf */
+cv.width=off.width;cv.height=off.height;
+cv.getContext('2d').drawImage(off,0,0);
+leaf.classList.remove('blank');leaf.dataset.page=n;
+img.style.display='none';img.removeAttribute('src');cv.style.display='block'}
+/* Serialized, latest-wins spread rendering. External requests during a flip are
+   deferred (pendingRender) so zoom/resize/pinch cannot repaint the destination
+   spread early and break the flip; flipTo passes internal=true for its own renders. */
+function renderSpread(pages,internal){
+if(_reader.mode==='pdf'&&!_reader.doc)return Promise.resolve();
+if(_reader.flipping&&!internal){_reader.pendingRender=true;return Promise.resolve()}
+const seq=++_reader.renderSeq,session=_reader.session;
+const job=async()=>{if(seq!==_reader.renderSeq||session!==_reader.session)return;
+const{w}=sizeBook();let[L,R]=pages||visiblePages();
+if(L&&R&&L===R)R=null; /* invariant: facing pages are never the same page */
+await drawLeaf('L',L,w,seq);
+if(seq!==_reader.renderSeq||session!==_reader.session)return;
+await drawLeaf('R',R,w,seq);
+if(seq===_reader.renderSeq&&session===_reader.session)readerSync()};
+_reader.renderChain=(_reader.renderChain||Promise.resolve()).then(job,job);
+return _reader.renderChain}
 async function pageShot(n,w){if(!n)return'';
 if(_reader.mode==='image')return _reader.images[n-1]||'';
 const page=await _reader.doc.getPage(n);const base=page.getViewport({scale:1});
 const vp=page.getViewport({scale:w/base.width});const c=document.createElement('canvas');
-c.width=vp.width;c.height=vp.height;
+c.width=Math.round(vp.width);c.height=Math.round(vp.height);
 await page.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;
 return c.toDataURL('image/jpeg',.85)}
 async function flipTo(dest,dir){if(_reader.flipping||dest===_reader.page)return;
+_reader.flipping=true; /* lock BEFORE any await: rapid clicks cannot start rival flips */
+const session=_reader.session;
+try{
 const{w}=sizeBook();
 const cur=visiblePages();_reader.page=dest;const nxt=visiblePages();
-const frontN=dir>0?cur[1]:cur[0],backN=dir>0?nxt[0]:nxt[1];
-const[frontSrc,backSrc]=await Promise.all([pageShot(frontN,w),pageShot(backN,w)]);
-await renderSpread();
+const plan=flipPlan(cur,nxt,dir);
+const frontSrc=await pageShot(plan.front,w);
+const backSrc=(plan.back&&plan.back!==plan.front)?await pageShot(plan.back,w):'';
+if(session!==_reader.session)return;
 const fl=$('#flipLeaf'),sh=$('#flipShadow');
 const fImg=$('#flipFront img'),bImg=$('#flipBack img');
 /* No fallback to another page: a missing face stays plain cream */
@@ -966,39 +1009,57 @@ if(frontSrc){fImg.src=frontSrc;fImg.style.display='block'}else{fImg.removeAttrib
 if(backSrc){bImg.src=backSrc;bImg.style.display='block'}else{bImg.removeAttribute('src');bImg.style.display='none'}
 fl.style.width='50%';fl.style.left=dir>0?'50%':'0';fl.style.transformOrigin=dir>0?'left center':'right center';
 sh.style.left=dir>0?'0':'50%';sh.style.width='50%';
-fl.classList.add('on');_reader.flipping=true;
+fl.classList.add('on'); /* leaf covers the leaving page before anything under it changes */
+await Promise.race([Promise.all([fImg,bImg].map(im=>im.src&&im.decode?im.decode().catch(()=>{}):null)),
+new Promise(r=>setTimeout(r,350))]);
+await renderSpread(plan.under,true); /* far page updates hidden under the leaf */
+if(session!==_reader.session)return;
 const end=dir>0?-180:180;
 const anim=fl.animate([{transform:'rotateY(0deg)'},{transform:'rotateY('+(end*.55)+'deg) scale(1.012)',offset:.55},{transform:'rotateY('+end+'deg)'}],
 {duration:850,easing:'cubic-bezier(.25,.6,.3,1)'});
 sh.animate([{opacity:0},{opacity:.85,offset:.5},{opacity:0}],{duration:850,easing:'ease-in-out'});
 try{await anim.finished}catch(e){}
-fl.classList.remove('on');fl.style.transform='';
+if(session!==_reader.session)return;
+await renderSpread(nxt,true); /* landing page updates hidden under the landed leaf */
+}catch(e){_reader.pendingRender=true}
+finally{if(session===_reader.session){
+const fl=$('#flipLeaf');fl.classList.remove('on');fl.style.transform='';
 document.querySelectorAll('#flipFront img,#flipBack img').forEach(im=>{im.removeAttribute('src');im.style.display='none'});
-_reader.flipping=false;readerSync()}
+_reader.flipping=false;readerSync();
+if(_reader.pendingRender){_reader.pendingRender=false;renderSpread()}}}}
 async function openReader(i){const l=(window._dlLinks||[])[i];if(!l)return;
 const bk=(CAT.books||[]).find(x=>x.id===l.bookId);
+cancelLeafTask('L');cancelLeafTask('R');
+const session=_reader.session+1;
 _reader={doc:null,page:1,total:0,zoom:1,rendering:false,flipping:false,url:l.url,mode:'pdf',images:[],
-title:(bk&&bk.title)||l.title||'',author:(bk&&bk.author)||'Deep Space - លំហអារម្មណ៍',session:_reader.session+1};
+title:(bk&&bk.title)||l.title||'',author:(bk&&bk.author)||'Deep Space - លំហអារម្មណ៍',session,
+renderSeq:_reader.renderSeq,renderChain:_reader.renderChain,tasks:{},pendingRender:false};
 resetReaderLeaves(); /* page 1 (cover) goes right, left stays generic cream */
 $('#readerTitle').textContent='📖 '+l.title;$('#readerModal').classList.add('open');document.body.style.overflow='hidden';
 $('#bookWrap').style.display='none';const msg=$('#readerMsg');msg.style.display='block';msg.textContent='កំពុងបើកសៀវភៅ…';readerSync();
 try{await loadPdfJs();const r=await fetch(l.url);if(!r.ok)throw new Error(r.status);
-const data=await r.arrayBuffer();_reader.doc=await pdfjsLib.getDocument({data}).promise;_reader.total=_reader.doc.numPages;
+const data=await r.arrayBuffer();if(session!==_reader.session)return;
+const doc=await pdfjsLib.getDocument({data}).promise;
+if(session!==_reader.session){doc.destroy();return} /* a newer book opened meanwhile */
+_reader.doc=doc;_reader.total=doc.numPages;
 msg.style.display='none';$('#bookWrap').style.display='block';await renderSpread()}
-catch(e){msg.textContent='បើកសៀវភៅមិនបានទេ សូមសាក Download ជំនួស ឬពិនិត្យអ៊ីនធឺណិត។'}}
+catch(e){if(session===_reader.session)msg.textContent='បើកសៀវភៅមិនបានទេ សូមសាក Download ជំនួស ឬពិនិត្យអ៊ីនធឺណិត។'}}
 function openDemoReader(id){const b=CAT.books.find(x=>x.id===id);if(!b)return;
 /* Only this book's own cover + previews — never another book's images */
-const imgs=[b.cover,...((b.previews)||[]).slice(0,5)].filter(x=>typeof x==='string'&&x);
+const imgs=dedupeImgs([b.cover,...((b.previews)||[]).slice(0,5)]); /* cover repeated in previews shows once */
 if(imgs.length<2)return alert('សៀវភៅនេះមិនទាន់មានរូបសាកអានទេ');
+cancelLeafTask('L');cancelLeafTask('R');
 _reader={doc:null,page:1,total:imgs.length,zoom:1,rendering:false,flipping:false,url:'',mode:'image',images:imgs,
-title:b.title||'',author:b.author||'Deep Space - លំហអារម្មណ៍',session:_reader.session+1};
+title:b.title||'',author:b.author||'Deep Space - លំហអារម្មណ៍',session:_reader.session+1,
+renderSeq:_reader.renderSeq,renderChain:_reader.renderChain,tasks:{},pendingRender:false};
 resetReaderLeaves();
 imgs.forEach(src=>{const im=new Image();im.src=src});
 $('#readerTitle').textContent='📖 សាកអាន៖ '+b.title;$('#readerModal').classList.add('open');document.body.style.overflow='hidden';
 $('#readerMsg').style.display='none';$('#bookWrap').style.display='block';renderSpread()}
-function closeReader(){$('#readerModal').classList.remove('open');document.body.style.overflow='';
+function closeReader(){cancelLeafTask('L');cancelLeafTask('R');
+$('#readerModal').classList.remove('open');document.body.style.overflow='';
 if(_reader.doc){_reader.doc.destroy();_reader.doc=null}
-_reader.images=[];_reader.mode='pdf';_reader.title='';_reader.author='';_reader.session++;_reader.flipping=false;
+_reader.images=[];_reader.mode='pdf';_reader.title='';_reader.author='';_reader.session++;_reader.flipping=false;_reader.pendingRender=false;
 resetReaderLeaves(); /* nothing from this book survives into the next open */
 if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}
 function readerSync(){const[L,R]=visiblePages();
