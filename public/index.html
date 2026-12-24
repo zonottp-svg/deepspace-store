@@ -20,7 +20,7 @@ header{position:sticky;top:0;z-index:40;background:rgba(5,4,3,.92);backdrop-filt
 .btnBlack:hover{background:#0a7a5c}
 .heroLink{color:#14110c;font-weight:800;text-decoration:underline;text-underline-offset:5px;cursor:pointer;background:none;border:0;font:inherit}
 @media(max-width:760px){.heroGrid{grid-template-columns:1fr}.hero h1{font-size:34px}}
-.trust{max-width:1180px;margin:-8px auto 0;padding:0 18px;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;position:relative;z-index:2}
+.trust{max-width:1180px;margin:18px auto 0;padding:0 18px;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;position:relative;z-index:2}
 .trust div{background:linear-gradient(160deg,#1b160d,#100e0a);border:1px solid #d4af3740;border-radius:18px;padding:18px;box-shadow:0 16px 35px #0007}.trust b{color:#f0d27a;display:block;font-size:17px}
 .wrap{max-width:1180px;margin:auto;padding:clamp(18px,4vw,42px) 18px 70px}.catChips{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 20px}.catChip{font:inherit;font-weight:700;font-size:15px;padding:10px 20px;border-radius:999px;border:1px solid #d4af3766;background:#ffffff08;color:#f3e9cf;cursor:pointer;white-space:nowrap;transition:.15s}.catChip:hover{border-color:#d4af37}.catChip.on{background:#f7f2e7;color:#171310;border-color:#f7f2e7}.catChip .n{opacity:.65;font-weight:600;margin-left:4px}
 @media(max-width:640px){.catChips{flex-wrap:nowrap;overflow-x:auto;padding-bottom:8px;-webkit-overflow-scrolling:touch}.catChip{font-size:14px;padding:9px 16px}}
@@ -170,11 +170,11 @@ footer{padding-bottom:110px}
 .spineHead{position:relative;text-align:center;margin-bottom:2px}
 .spineHead .eyebrow{color:#e8c766}
 .spineHead h2{font-family:Moul,serif;font-weight:400;font-size:clamp(20px,3vw,30px);margin:4px 0 0;color:#fff3d6;text-shadow:0 4px 22px #000}
-.spineScroll{position:relative;height:278px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;
+.spineScroll{position:relative;height:278px;overflow:hidden;
  scrollbar-width:thin;scrollbar-color:#c9972f66 transparent;padding:16px 0 0;scroll-padding:0 40px}
 .spineScroll::-webkit-scrollbar{height:6px}.spineScroll::-webkit-scrollbar-thumb{background:#c9972f66;border-radius:99px}
-.spineRow{display:flex;align-items:flex-end;gap:0;width:100%;min-width:100%;height:262px;justify-content:flex-start;padding:0}
-.spine{position:relative;flex:1 1 0;align-self:flex-end;min-width:0;width:auto;height:var(--h);max-height:262px;margin:0;padding:0;border:0;cursor:pointer;
+.spineRow{display:grid;grid-template-columns:repeat(47,minmax(0,1fr));align-items:end;gap:0;width:100%;height:262px;padding:0}
+.spine{position:relative;width:100%;align-self:flex-end;min-width:0;width:auto;height:var(--h);max-height:262px;margin:0;padding:0;border:0;cursor:pointer;
  border-radius:2px 2px 0 0;overflow:hidden;background:#3a2412;scroll-snap-align:center;
  transform:rotate(var(--lean,0deg));transform-origin:bottom center;
  box-shadow:inset 2px 0 3px rgba(0,0,0,.45),inset -1px 0 0 rgba(232,199,102,.55),inset -3px 0 4px rgba(0,0,0,.35);
@@ -223,8 +223,8 @@ footer{padding-bottom:110px}
  .spineShelf{padding:0 8px;margin-top:18px}
  .spineCabinet{border-radius:20px;padding-top:24px}
  .spine{flex:0 0 34px;height:calc(var(--h) * .92);max-height:242px}
- .spineRow{width:max-content;min-width:100%;height:242px;justify-content:flex-start;padding:0}
- .spineScroll{height:258px}
+ .spineRow{display:flex;width:max-content;min-width:100%;height:242px;justify-content:flex-start;padding:0}
+ .spineScroll{height:258px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
  .spineScroll{scroll-padding:0 40vw}
  .spineCaption{font-size:13.5px}
 }
@@ -384,7 +384,7 @@ function footerHTML(){return `<footer class="siteFooter"><div class="footGrid">
 const SPINE_PALETTE=['linear-gradient(180deg,#5b1f2a,#2c0f16)','linear-gradient(180deg,#0f4c4c,#072a2a)','linear-gradient(180deg,#6b4a12,#33230a)','linear-gradient(180deg,#24365e,#101a30)','linear-gradient(180deg,#3c5a24,#1c2c10)','linear-gradient(180deg,#7a3a14,#3a1c08)'];
 function spineHTML(b,i){const n=b.num||(+(String(b.id).match(/\d+/)||[i+1])[0]);
  const h=240+((n*37)%22),w=26,lean=0;
- const inner=b.cover?`<img loading="eager" src="${b.cover}" alt="">`:`<span class="noCover" style="background:${SPINE_PALETTE[n%SPINE_PALETTE.length]}">📖</span>`;
+ const inner=b.cover?`<img loading="eager" decoding="async" onerror="this.remove()" src="${b.cover}" alt="">`:`<span class="noCover" style="background:${SPINE_PALETTE[n%SPINE_PALETTE.length]}">📖</span>`;
  return `<button type="button" class="spine" style="--h:${h}px;--w:${w}px;--lean:${lean}deg;background:${SPINE_PALETTE[n%SPINE_PALETTE.length]}" aria-label="${esc(b.title)}"
   onmouseenter="if(matchMedia('(hover:hover)').matches)spineHover(this,'${b.id}')" onmouseleave="spineLeave()" onfocus="if(matchMedia('(hover:hover)').matches)spineHover(this,'${b.id}')" onblur="spineLeave()"
   onclick="spineClick(event,this,'${b.id}')">${inner}<span class="shade"></span>${b.hasAudio?'<span class="dot">🎧</span>':''}<span class="num">${n}</span></button>`}
