@@ -38,7 +38,7 @@ input,select{width:100%;padding:13px 16px;border-radius:14px;border:1px solid #d
 .badge.pre{background:#8c3030;color:#fff}.muted{color:#c9bb98;font-size:14.5px;line-height:1.7}
 .detail{display:grid;grid-template-columns:minmax(260px,360px) 1fr;gap:clamp(22px,5vw,54px);align-items:start}
 .detail .coverBox{position:sticky;top:96px}.detail img.cover{width:100%;border-radius:16px;border:1px solid #d4af3755;box-shadow:0 30px 60px #000c}
-.detail h1{font-family:'Kantumruy Pro',sans-serif;font-weight:800;font-size:clamp(25px,3.6vw,38px);line-height:1.5;margin:14px 0;color:#fff6de}.prev{display:flex;gap:12px;overflow-x:auto;padding:6px 2px 14px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}.prev img{height:250px;border-radius:12px;cursor:pointer;border:1px solid #d4af3744;box-shadow:0 14px 30px #0009;scroll-snap-align:start;flex:0 0 auto}#lightbox{display:none;position:fixed;inset:0;background:rgba(0,0,0,.94);z-index:100;align-items:center;justify-content:center;padding:16px}#lightbox.open{display:flex}#lightbox img{max-width:100%;max-height:92vh;border-radius:12px}#lightbox button{position:absolute;top:14px;right:14px;width:48px;height:48px;border-radius:50%;border:1px solid #d4af37;background:#171310;color:#f0d27a;font-size:22px;cursor:pointer}.audioPanel{overflow:hidden}.audioPanel audio{display:block;width:100%;max-width:100%}
+.detail h1{font-family:'Kantumruy Pro',sans-serif;font-weight:800;font-size:clamp(25px,3.6vw,38px);line-height:1.5;margin:14px 0;color:#fff6de}.prev{display:flex;gap:12px;overflow-x:auto;padding:6px 2px 14px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}.prev img{height:250px;border-radius:12px;cursor:pointer;border:1px solid #d4af3744;box-shadow:0 14px 30px #0009;scroll-snap-align:start;flex:0 0 auto}#lightbox{display:none;position:fixed;inset:0;background:rgba(0,0,0,.94);z-index:100;align-items:center;justify-content:center;padding:16px}#lightbox.open{display:flex}#lightbox img{max-width:100%;max-height:92vh;border-radius:12px}#lightbox button{position:absolute;top:14px;right:14px;width:48px;height:48px;border-radius:50%;border:1px solid #d4af37;background:#171310;color:#f0d27a;font-size:22px;cursor:pointer}.audioPanel{overflow:visible}.audioPanel audio{display:block;width:100%;max-width:100%}
 .panel{background:linear-gradient(160deg,#1b160f,#100e0a);border:1px solid #d4af3744;border-radius:20px;padding:22px;margin:16px 0;box-shadow:0 18px 40px #0007}
 .khqr{max-width:340px;width:100%;border-radius:16px;background:#fff;display:block;margin:14px auto;box-shadow:0 18px 40px #000a}
 .siteFooter{background:#111;color:#d8d2c4;padding:56px clamp(18px,5vw,64px) 110px;margin-top:0}
@@ -111,7 +111,40 @@ header .btn:nth-of-type(2){order:3;flex:1 1 auto}
 #stickyOrders{display:block;position:fixed;left:12px;right:12px;bottom:12px;z-index:50;padding:16px;font-size:16px;box-shadow:0 12px 30px #000c}
 footer{padding-bottom:110px}
 .stats{grid-template-columns:1fr 1fr}.bookRow{grid-template-columns:44px 1fr;padding:13px}.bookRow img{width:44px}
-}</style></head><body>
+}
+/* --- Modern shelf + mobile detail fix (2026-12-24) --- */
+#shelf{background:linear-gradient(180deg,#171208,#0c0a07 320px,#0a0906);border:1px solid #d4af3730;border-radius:28px;margin:26px auto 60px;box-shadow:inset 0 1px 0 #f0d27a22,0 30px 70px #000a;padding-top:30px}
+#shelf .grid{gap:30px 22px}
+#shelf .card{background:transparent;border:0;border-radius:0;overflow:visible;box-shadow:none}
+#shelf .card:hover{transform:none;border-color:transparent;box-shadow:none}
+#shelf .coverWrap{overflow:visible;background:none;padding:0 10px}
+#shelf .card img.coverImg{border-radius:6px 10px 10px 6px;box-shadow:-6px 0 0 #00000055,0 18px 28px #000c,0 4px 10px #000a;transition:transform .3s ease,box-shadow .3s ease;transform-origin:bottom center}
+#shelf .card:hover img.coverImg{transform:translateY(-10px) scale(1.02);box-shadow:-6px 0 0 #00000055,0 30px 42px #000d,0 10px 18px #000a}
+#shelf .coverWrap::after{content:"";display:block;height:14px;margin:10px -12px 0;border-radius:3px;background:linear-gradient(180deg,#8a5a2e,#5d3a1a 45%,#3c2410);box-shadow:0 12px 18px #000c,inset 0 2px 2px #e8b87788,inset 0 -3px 4px #00000088}
+#shelf .card .b{padding:16px 6px 4px;text-align:left}
+#shelf .card .badges{top:8px;left:18px;z-index:2}
+.audioPanel{overflow:visible;padding:18px}
+.audioPanel audio{display:block;width:100%;max-width:100%;height:54px;margin:12px 0 2px}
+.detail>*{min-width:0}
+.detail .coverBox{justify-self:center}
+.detail img.cover{display:block;margin:0 auto}
+@media(max-width:760px){
+ .wrap{padding-left:16px;padding-right:16px}
+ .detail{padding:0 2px;gap:16px}
+ .detail .coverBox{max-width:280px;width:100%;margin:0 auto;justify-self:center}
+ .detail img.cover{width:100%;margin:0 auto}
+ .audioPanel{padding:16px 14px;overflow:visible}
+ .audioPanel audio{height:54px;min-height:54px}
+ .prev{gap:14px;scroll-padding-left:16px}
+ .prev img{height:340px;width:auto;max-width:82vw;aspect-ratio:auto;object-fit:contain;background:#14110c;scroll-snap-align:center}
+ #shelf{border-radius:22px;margin:18px 10px 50px;padding:22px 14px 34px}
+ #shelf .grid{gap:26px 14px}
+ #shelf .coverWrap{padding:0 6px}
+ #shelf .coverWrap::after{height:11px;margin:8px -8px 0}
+ #shelf .card .b{padding:13px 2px 2px}
+ #shelf .card .badges{left:12px}
+}
+</style></head><body>
 <header><div class="logo" onclick="go('#/')">📚 បណ្ណាគារ លំហអារម្មណ៍</div><span class="muted">Khmer E-Book Store</span><div class="sp"></div>
 <button class="btn ghost" onclick="go('#/vip')">VIP</button>
 <button class="btn" onclick="go('#/orders')">ពិនិត្យការកម្ម៉ង់ / ទាញយកសៀវភៅ</button>
