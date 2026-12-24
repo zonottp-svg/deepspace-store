@@ -1,4 +1,5 @@
 <!doctype html><html lang="km"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#070605"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Deep Space"><link rel="apple-touch-icon" href="/api/icon-180.jpg"><link rel="icon" href="/api/icon-192.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;600;700;800&family=Moul&display=swap" rel="stylesheet">
 <title>បណ្ណាគារ លំហអារម្មណ៍ — បណ្ណាគារសៀវភៅអេឡិចត្រូនិច</title>
 <style>*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:#070605;color:#f7f0dd;font-family:'Kantumruy Pro','Noto Sans Khmer',system-ui,sans-serif;font-size:16.5px;line-height:1.75;-webkit-font-smoothing:antialiased}
@@ -272,6 +273,7 @@ textarea:focus{border-color:#e8c766;box-shadow:0 0 0 3px #d4af3726}
 @media(max-width:640px){.createGrid{grid-template-columns:1fr}.bookFields select{max-width:100%}}
 </style></head><body><div id="skinBanner" role="banner"></div><canvas id="skinFx" aria-hidden="true"></canvas>
 <header><div class="logo" onclick="go('#/')">📚 បណ្ណាគារ លំហអារម្មណ៍</div><span class="muted">Khmer E-Book Store</span><div class="sp"></div>
+<button class="btn ghost" id="installBtn" onclick="installApp()">📲 ដាក់លើអេក្រង់</button>
 <button class="btn ghost" onclick="go('#/vip')">VIP</button>
 <button class="btn" onclick="go('#/orders')">ពិនិត្យការកម្ម៉ង់ / ទាញយកសៀវភៅ</button>
 <button class="btn ghost" onclick="go('#/cart')">🛒 <span id="cartN">0</span></button></header>
@@ -666,4 +668,18 @@ function route(){const h=location.hash||'#/';window.scrollTo(0,0);
 if(h.startsWith('#/book/'))detail(h.slice(7));else if(h==='#/cart')cartPage();else if(h==='#/orders')ordersPage();
 else if(h==='#/vip')vipPage();else if(h==='#/admin')adminPage();else home()}
 addEventListener('hashchange',route);load();
+
+/* --- PWA install --- */
+let deferredInstall=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;const b=document.getElementById('installBtn');if(b)b.style.display=''});
+window.addEventListener('appinstalled',()=>{deferredInstall=null;const b=document.getElementById('installBtn');if(b)b.style.display='none'});
+if(window.matchMedia('(display-mode: standalone)').matches||navigator.standalone){const b=document.getElementById('installBtn');if(b)b.style.display='none'}
+async function installApp(){
+  if(deferredInstall){deferredInstall.prompt();const r=await deferredInstall.userChoice;if(r.outcome==='accepted')deferredInstall=null;return}
+  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+  const d=document.createElement('div');d.style='position:fixed;inset:0;background:rgba(0,0,0,.78);display:flex;align-items:center;justify-content:center;z-index:120;padding:18px';
+  d.innerHTML='<div style="background:#171310;border:1px solid #c9a227;border-radius:18px;padding:26px;max-width:420px;color:#f7f0dd;text-align:center"><div style="font-size:44px">📲</div><h3 style="margin:8px 0">ដាក់ហាងលើអេក្រង់ទូរស័ព្ទ</h3><p style="line-height:1.9">'+(ios?'នៅលើ iPhone/iPad៖<br>១. ចុចប៊ូតុង <b>Share</b> ⬆️ នៅខាងក្រោម Safari<br>២. ជ្រើស <b>«Add to Home Screen»</b><br>៣. ចុច <b>Add</b> — រូបហាងនឹងនៅលើអេក្រង់':'នៅលើ Android/Chrome៖<br>១. ចុចម៉ឺនុយ <b>⋮</b> នៅជ្រុងលើ<br>២. ជ្រើស <b>«Install app»</b> ឬ <b>«Add to Home screen»</b><br>៣. ចុច <b>Install</b> — រូបហាងនឹងនៅលើអេក្រង់')+'</p><button class="btn" onclick="this.closest(\'div\').parentNode.remove()">យល់ហើយ</button></div>';
+  d.onclick=e=>{if(e.target===d)d.remove()};document.body.appendChild(d);
+}
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}))}
 </script></body></html>
