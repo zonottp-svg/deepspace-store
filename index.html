@@ -17,7 +17,9 @@ header{position:sticky;top:0;z-index:40;background:rgba(5,4,3,.92);backdrop-filt
 .heroCovers img:nth-child(2){transform:translateY(-14px) scale(1.06)}.heroCovers img:nth-child(3){transform:rotate(4deg)}
 .trust{max-width:1180px;margin:-8px auto 0;padding:0 18px;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;position:relative;z-index:2}
 .trust div{background:linear-gradient(160deg,#1b160d,#100e0a);border:1px solid #d4af3740;border-radius:18px;padding:18px;box-shadow:0 16px 35px #0007}.trust b{color:#f0d27a;display:block;font-size:17px}
-.wrap{max-width:1180px;margin:auto;padding:clamp(18px,4vw,42px) 18px 70px}.shelfHead{display:flex;align-items:end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:18px 0}
+.wrap{max-width:1180px;margin:auto;padding:clamp(18px,4vw,42px) 18px 70px}.catChips{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 20px}.catChip{font:inherit;font-weight:700;font-size:15px;padding:10px 20px;border-radius:999px;border:1px solid #d4af3766;background:#ffffff08;color:#f3e9cf;cursor:pointer;white-space:nowrap;transition:.15s}.catChip:hover{border-color:#d4af37}.catChip.on{background:#f7f2e7;color:#171310;border-color:#f7f2e7}.catChip .n{opacity:.65;font-weight:600;margin-left:4px}
+@media(max-width:640px){.catChips{flex-wrap:nowrap;overflow-x:auto;padding-bottom:8px;-webkit-overflow-scrolling:touch}.catChip{font-size:14px;padding:9px 16px}}
+.shelfHead{display:flex;align-items:end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:18px 0}
 .shelfHead h2{font-family:Moul,serif;font-weight:400;font-size:clamp(24px,4vw,38px);margin:4px 0;color:#fff3d6}.eyebrow{color:#e8c766;font-weight:800;letter-spacing:2px;text-transform:uppercase;font-size:12px}
 input,select{width:100%;padding:13px 16px;border-radius:14px;border:1px solid #d4af3755;background:#14110c;color:#fff;margin:7px 0;font:16px 'Kantumruy Pro',sans-serif;outline:none}input:focus{border-color:#e8c766;box-shadow:0 0 0 3px #d4af3726}
 #q{max-width:520px;border-radius:999px;padding-left:22px}
@@ -101,7 +103,7 @@ footer{padding-bottom:110px}
 <main id="app"></main><div id="lightbox" onclick="this.classList.remove('open')"><button aria-label="Close">✕</button><img alt=""></div>
 <a id="stickyOrders" class="btn" href="#/orders">ពិនិត្យការកម្ម៉ង់ / ទាញយកសៀវភៅ</a>
 <script>
-let CAT={books:[],settings:{}},cart=JSON.parse(localStorage.cart||'[]');
+let CAT={books:[],settings:{}},CATF='all',cart=JSON.parse(localStorage.cart||'[]');
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const khr=p=>'៛'+Math.round(p*(CAT.settings.khrRate||4100)/100)*100 .toLocaleString();
 function go(h){location.hash=h}function openLightbox(src){const l=$('#lightbox');l.querySelector('img').src=src;l.classList.add('open')}function saveCart(){localStorage.cart=JSON.stringify(cart);$('#cartN').textContent=cart.length}
@@ -110,7 +112,11 @@ function card(b){return `<div class="card" onclick="go('#/book/${b.id}')"><div c
 ${b.hasAudio?'<span class="badge">🎧 មានសម្លេង</span>':''}${b.preorder?'<span class="badge pre">Pre-Order កំពុងកែសម្រួល</span>':''}${b.importNeeded?'<span class="badge pre">Import needed</span>':''}</div></div><div class="b">
 <div class="t">${esc(b.title)}</div><div class="muted">${b.pages?b.pages+' ទំព័រ · ':''}PDF ខ្មែរ${b.copiesSold!==undefined?' · លក់បាន '+b.copiesSold:''}</div>
 <div class="price">$${b.price.toFixed(2)} <span class="muted">(${khr(b.price)})</span></div></div></div>`}
-function home(){const q=($('#q')?.value||'').toLowerCase();const list=CAT.books.filter(b=>b.title.toLowerCase().includes(q));
+const CATS=['អភិវឌ្ឍខ្លួន','អាជីវកម្ម & ហិរញ្ញវត្ថុ','ជំនាញ & ការគ្រប់គ្រងគំនិត'];
+const CAT_SELF=new Set([1,3,6,10,11,12,13,14,18,19,21,22,24,28,29,35,39,43]);
+function bookCat(b){if(b.category)return b.category;const n=+(String(b.id).match(/\d+/)||[0])[0];return n===8?CATS[2]:CAT_SELF.has(n)?CATS[0]:CATS[1]}
+function setCat(c){CATF=c;home()}
+function home(){const q=($('#q')?.value||'').toLowerCase();const list=CAT.books.filter(b=>b.title.toLowerCase().includes(q)&&(CATF==='all'||bookCat(b)===CATF));
 const feat=CAT.books.filter(b=>b.cover&&!b.preorder).slice(0,3);
 $('#app').innerHTML=`<section class="hero"><div class="kicker">បណ្ណាគារសៀវភៅអេឡិចត្រូនិច · Khmer E-Book Store</div>
 <h1>Khmer e-books, <em>verified, then yours.</em></h1>
@@ -124,6 +130,7 @@ $('#app').innerHTML=`<section class="hero"><div class="kicker">បណ្ណា�
 <div class="wrap"><div class="shelfHead"><div><div class="eyebrow">Our shelf</div><h2>E-books on sale now (${list.length})</h2>
 <div class="muted">ចុចលើខូវើ ដើម្បីមើលព័ត៌មាន និងសាកអាន</div></div>
 <input id="q" placeholder="🔎 ស្វែងរកសៀវភៅ…" value="${esc(q)}" oninput="home();let i=$('#q');i.focus();i.setSelectionRange(i.value.length,i.value.length)"></div>
+<div class="catChips"><button class="catChip${CATF==='all'?' on':''}" onclick="setCat('all')">ទាំងអស់ <span class="n">${CAT.books.length}</span></button>${CATS.map(c=>`<button class="catChip${CATF===c?' on':''}" onclick="setCat('${c}')">${c} <span class="n">${CAT.books.filter(b=>bookCat(b)===c).length}</span></button>`).join('')}</div>
 <div class="grid">${list.map(card).join('')||'<p class="muted">រកមិនឃើញសៀវភៅទេ</p>'}</div></div>
 <footer><div class="logo">បណ្ណាគារ លំហអារម្មណ៍</div><p>Deep Space - លំហអារម្មណ៍ · Telegram <a href="https://t.me/HR6866662">@HR6866662</a> · 071 686 6662</p></footer>`}
 function detail(id){const b=CAT.books.find(x=>x.id===id);if(!b)return home();

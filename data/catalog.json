@@ -27,7 +27,8 @@
    "pdfFile": "book-01.pdf",
    "importNeeded": false,
    "copiesSold": 0,
-   "description": "សៀវភៅទី1 · 55 ទំព័រ · 4 ជំពូក · PDF ខ្មែរ"
+   "description": "សៀវភៅទី1 · 55 ទំព័រ · 4 ជំពូក · PDF ខ្មែរ",
+   "category": "អភិវឌ្ឍខ្លួន"
   },
   {
    "id": "book-02",
@@ -50,7 +51,8 @@
    "pdfFile": "book-02.pdf",
    "importNeeded": false,
    "copiesSold": 0,
-   "description": "សៀវភៅទី2 · 28 ទំព័រ · PDF ខ្មែរ"
+   "description": "សៀវភៅទី2 · 28 ទំព័រ · PDF ខ្មែរ",
+   "category": "អាជីវកម្ម & ហិរញ្ញវត្ថុ"
   },
   {
    "id": "book-03",
@@ -72,8 +74,9 @@
    "audioFile": null,
    "pdfFile": "book-03.pdf",
    "importNeeded": false,
-   "copiesSold": 1,
-   "description": "សៀវភៅទី3 · 51 ទំព័រ · 4 ជំពូក · PDF ខ្មែរ"
+   "copiesSold": 3,
+   "description": "សៀវភៅទី3 · 51 ទំព័រ · 4 ជំពូក · PDF ខ្មែរ",
+   "category": "អភិវឌ្ឍខ្លួន"
   },
   {
    "id": "book-04",
@@ -96,7 +99,8 @@
    "pdfFile": "book-04.pdf",
    "importNeeded": false,
    "copiesSold": 0,
-   "description": "សៀវភៅទី4 · 74 ទំព័រ · 5 ជំពូក · PDF ខ្មែរ"
+   "description": "សៀវភៅទី4 · 74 ទំព័រ · 5 ជំពូក · PDF ខ្មែរ",
+   "category": "អាជីវកម្ម & ហិរញ្ញវត្ថុ"
   },
   {
    "id": "book-05",
@@ -119,7 +123,8 @@
    "pdfFile": "book-05.pdf",
    "importNeeded": false,
    "copiesSold": 0,
-   "description": "សៀវភៅទី5 · 52 ទំព័រ · 4 ជំពូក · PDF ខ្មែរ"
+   "description": "សៀវភៅទី5 · 52 ទំព័រ · 4 ជំពូក · PDF ខ្មែរ",
+   "category": "អាជីវកម្ម & ហិរញ្ញវត្ថុ"
   },
   {
    "id": "book-06",
@@ -142,7 +147,8 @@
    "pdfFile": "book-06.pdf",
    "importNeeded": false,
    "copiesSold": 0,
-   "description": "សៀវភៅទី6 · 67 ទំព័រ · 3 ជំពូក · PDF ខ្មែរ"
+   "description": "សៀវភៅទី6 · 67 ទំព័រ · 3 ជំពូក · PDF ខ្មែរ",
+   "category": "អភិវឌ្ឍខ្លួន"
   },
   {
    "id": "book-07",
@@ -165,7 +171,8 @@
    "pdfFile": "book-07.pdf",
    "importNeeded": false,
    "copiesSold": 0,
-   "description": "សៀវភៅទី7 · 58 ទំព័រ · 4 ជំពូក · PDF ខ្មែរ"
+   "description": "សៀវភៅទី7 · 58 ទំព័រ · 4 ជំពូក · PDF ខ្មែរ",
+   "category": "អាជីវកម្ម & ហិរញ្ញវត្ថុ"
   },
   {
    "id": "book-08",
@@ -188,7 +195,8 @@
    "pdfFile": "book-08.pdf",
    "importNeeded": false,
    "copiesSold": 0,
-   "description": "សៀវភៅទី8 · 59 ទំព័រ · 4 ជំពូក · PDF ខ្មែរ"
+   "description": "សៀវភៅទី8 · 59 ទំព័រ · 4 ជំពូក · PDF ខ្មែរ",
+   "category": "ជំនាញ & ការគ្រប់គ្រងគំនិត"
   },
   {
    "id": "book-09",
@@ -211,7 +219,8 @@
    "pdfFile": "book-09.pdf",
    "importNeeded": false,
    "copiesSold": 0,
-   "description": "សៀវភៅទី9 · 49 ទំព័រ · 3 ជំពូក · PDF ខ្មែរ"
+   "description": "សៀវភៅទី9 · 49 ទំព័រ · 3 ជំពូក · PDF ខ្មែរ",
+   "category": "អាជីវកម្ម & ហិរញ្ញវត្ថុ"
   },
   {
    "id": "book-10",
@@ -234,7 +243,8 @@
    "pdfFile": "book-10.pdf",
    "importNeeded": false,
    "copiesSold": 0,
-   "description": "សៀវភៅទី10 · 65 ទំព័រ · 5 ជំពូក · PDF ខ្មែរ"
+   "description": "សៀវភៅទី10 · 65 ទំព័រ · 5 ជំពូក · PDF ខ្មែរ",
+   "category": "អភិវឌ្ឍខ្លួន"
   },
   {
    "id": "book-11",
@@ -257,7 +267,8 @@
    "pdfFile": "book-11.pdf",
    "importNeeded": false,
    "copiesSold": 0,
-   "description": "សៀវភៅទី11 · 45 ទំព័រ · 6 ជំពូក · PDF ខ្មែរ"
+   "description": "សៀវភៅទី11 · 45 ទំព័រ · 6 ជំពូក · PDF ខ្មែរ",
+   "category": "អភិវឌ្ឍខ្លួន"
   },
   {
    "id": "book-12",
@@ -280,7 +291,8 @@
    "pdfFile": "book-12.pdf",
    "importNeeded": false,
    "copiesSold": 0,
-   "description": "សៀវភៅទី12 · 44 ទំព័រ · 7 ជំពូក · PDF ខ្មែរ"
+   "description": "សៀវភៅទី12 · 44 ទំព័រ · 7 ជំពូក · PDF ខ្មែរ",
+   "category": "អភិវឌ្ឍខ្លួន"
   },
   {
    "id": "book-13",
@@ -303,7 +315,8 @@
    "pdfFile": "book-13.pdf",
    "importNeeded": false,
    "copiesSold": 0,
-   "description": "សៀវភៅទី13 · 50 ទំព័រ · 7 ជំពូក · PDF ខ្មែរ"
+   "description": "សៀវភៅទី13 · 50 ទំព័រ · 7 ជំពូក · PDF ខ្មែរ",
+   "category": "អភិវឌ្ឍខ្លួន"
   },
   {
    "id": "book-14",
@@ -326,7 +339,8 @@
    "pdfFile": "book-14.pdf",
    "importNeeded": false,
    "copiesSold": 0,
-   "description": "សៀវភៅទី14 · 27 ទំព័រ · PDF ខ្មែរ"
+   "description": "សៀវភៅទី14 · 27 ទំព័រ · PDF ខ្មែរ",
+   "category": "អភិវឌ្ឍខ្លួន"
   },
   {
    "id": "book-15",
@@ -349,7 +363,8 @@
    "pdfFile": "book-15.pdf",
    "importNeeded": false,
    "copiesSold": 0,
-   "description": "សៀវភៅទី15 · 57 ទំព័រ · 4 ជំពូក · PDF ខ្មែរ"
+   "description": "សៀវភៅទី15 · 57 ទំព័រ · 4 ជំពូក · PDF ខ្មែរ",
+   "category": "អាជីវកម្ម & ហិរញ្ញវត្ថុ"
   },
   {
    "id": "book-16",
@@ -372,7 +387,8 @@
    "pdfFile": "book-16.pdf",
    "importNeeded": false,
    "copiesSold": 0,
-   "description": "សៀវភៅទី16 · 27 ទំព័រ · PDF ខ្មែរ"
+   "description": "សៀវភៅទី16 · 27 ទំព័រ · PDF ខ្មែរ",
+   "category": "អាជីវកម្ម & ហិរញ្ញវត្ថុ"
   },
   {
    "id": "book-17",
@@ -395,7 +411,8 @@
    "pdfFile": "book-17.pdf",
    "importNeeded": false,
    "copiesSold": 0,
-   "description": "សៀវភៅទី17 · 26 ទំព័រ · PDF ខ្មែរ"
+   "description": "សៀវភៅទី17 · 26 ទំព័រ · PDF ខ្មែរ",
+   "category": "អាជីវកម្ម & ហិរញ្ញវត្ថុ"
   },
   {
    "id": "book-18",
@@ -418,7 +435,8 @@
    "pdfFile": "book-18.pdf",
    "importNeeded": false,
    "copiesSold": 0,
-   "description": "សៀវភៅទី18 · 27 ទំព័រ · PDF ខ្មែរ"
+   "description": "សៀវភៅទី18 · 27 ទំព័រ · PDF ខ្មែរ",
+   "category": "អភិវឌ្ឍខ្លួន"
   },
   {
    "id": "book-19",
@@ -441,7 +459,8 @@
    "pdfFile": "book-19.pdf",
    "importNeeded": false,
    "copiesSold": 0,
-   "description": "សៀវភៅទី19 · 53 ទំព័រ · 2 ជំពូក · PDF ខ្មែរ"
+   "description": "សៀវភៅទី19 · 53 ទំព័រ · 2 ជំពូក · PDF ខ្មែរ",
+   "category": "អភិវឌ្ឍខ្លួន"
   },
   {
    "id": "book-20",
@@ -464,7 +483,8 @@
    "pdfFile": "book-20.pdf",
    "importNeeded": false,
    "copiesSold": 0,
-   "description": "សៀវភៅទី20 · 27 ទំព័រ · PDF ខ្មែរ"
+   "description": "សៀវភៅទី20 · 27 ទំព័រ · PDF ខ្មែរ",
+   "category": "អាជីវកម្ម & ហិរញ្ញវត្ថុ"
   },
   {
    "id": "book-21",
@@ -487,7 +507,8 @@
    "pdfFile": "book-21.pdf",
    "importNeeded": false,
    "copiesSold": 0,
-   "description": "សៀវភៅទី21 · 48 ទំព័រ · 3 ជំពូក · PDF ខ្មែរ"
+   "description": "សៀវភៅទី21 · 48 ទំព័រ · 3 ជំពូក · PDF ខ្មែរ",
+   "category": "អភិវឌ្ឍខ្លួន"
   },
   {
    "id": "book-22",
@@ -510,7 +531,8 @@
    "pdfFile": "book-22.pdf",
    "importNeeded": false,
    "copiesSold": 0,
-   "description": "សៀវភៅទី22 · 44 ទំព័រ · 4 ជំពូក · PDF ខ្មែរ"
+   "description": "សៀវភៅទី22 · 44 ទំព័រ · 4 ជំពូក · PDF ខ្មែរ",
+   "category": "អភិវឌ្ឍខ្លួន"
   },
   {
    "id": "book-23",
@@ -533,7 +555,8 @@
    "pdfFile": "book-23.pdf",
    "importNeeded": false,
    "copiesSold": 0,
-   "description": "សៀវភៅទី23 · 44 ទំព័រ · 5 ជំពូក · PDF ខ្មែរ"
+   "description": "សៀវភៅទី23 · 44 ទំព័រ · 5 ជំពូក · PDF ខ្មែរ",
+   "category": "អាជីវកម្ម & ហិរញ្ញវត្ថុ"
   },
   {
    "id": "book-24",
@@ -557,7 +580,8 @@
    "pdfFile": "book-24.pdf",
    "importNeeded": false,
    "copiesSold": 0,
-   "description": "សៀវភៅទី24 · 55 ទំព័រ · 2 ជំពូក · PDF ខ្មែរ"
+   "description": "សៀវភៅទី24 · 55 ទំព័រ · 2 ជំពូក · PDF ខ្មែរ",
+   "category": "អភិវឌ្ឍខ្លួន"
   },
   {
    "id": "book-25",
@@ -580,7 +604,8 @@
    "pdfFile": "book-25.pdf",
    "importNeeded": false,
    "copiesSold": 0,
-   "description": "សៀវភៅទី25 · 27 ទំព័រ · PDF ខ្មែរ"
+   "description": "សៀវភៅទី25 · 27 ទំព័រ · PDF ខ្មែរ",
+   "category": "អាជីវកម្ម & ហិរញ្ញវត្ថុ"
   },
   {
    "id": "book-26",
@@ -603,7 +628,8 @@
    "pdfFile": "book-26.pdf",
    "importNeeded": false,
    "copiesSold": 0,
-   "description": "សៀវភៅទី26 · 27 ទំព័រ · PDF ខ្មែរ"
+   "description": "សៀវភៅទី26 · 27 ទំព័រ · PDF ខ្មែរ",
+   "category": "អាជីវកម្ម & ហិរញ្ញវត្ថុ"
   },
   {
    "id": "book-27",
@@ -627,7 +653,8 @@
    "pdfFile": "book-27.pdf",
    "importNeeded": false,
    "copiesSold": 0,
-   "description": "សៀវភៅទី27 · 53 ទំព័រ · 4 ជំពូក · PDF ខ្មែរ"
+   "description": "សៀវភៅទី27 · 53 ទំព័រ · 4 ជំពូក · PDF ខ្មែរ",
+   "category": "អាជីវកម្ម & ហិរញ្ញវត្ថុ"
   },
   {
    "id": "book-28",
@@ -651,7 +678,8 @@
    "pdfFile": "book-28.pdf",
    "importNeeded": false,
    "copiesSold": 0,
-   "description": "សៀវភៅទី28 · 49 ទំព័រ · 3 ជំពូក · PDF ខ្មែរ"
+   "description": "សៀវភៅទី28 · 49 ទំព័រ · 3 ជំពូក · PDF ខ្មែរ",
+   "category": "អភិវឌ្ឍខ្លួន"
   },
   {
    "id": "book-29",
@@ -675,7 +703,8 @@
    "pdfFile": "book-29.pdf",
    "importNeeded": false,
    "copiesSold": 0,
-   "description": "សៀវភៅទី29 · 52 ទំព័រ · 5 ជំពូក · PDF ខ្មែរ"
+   "description": "សៀវភៅទី29 · 52 ទំព័រ · 5 ជំពូក · PDF ខ្មែរ",
+   "category": "អភិវឌ្ឍខ្លួន"
   },
   {
    "id": "book-30",
@@ -699,7 +728,8 @@
    "pdfFile": "book-30.pdf",
    "importNeeded": false,
    "copiesSold": 0,
-   "description": "សៀវភៅទី30 · 57 ទំព័រ · 4 ជំពូក · PDF ខ្មែរ"
+   "description": "សៀវភៅទី30 · 57 ទំព័រ · 4 ជំពូក · PDF ខ្មែរ",
+   "category": "អាជីវកម្ម & ហិរញ្ញវត្ថុ"
   },
   {
    "id": "book-31",
@@ -722,7 +752,8 @@
    "pdfFile": "book-31.pdf",
    "importNeeded": false,
    "copiesSold": 0,
-   "description": "សៀវភៅទី31 · 55 ទំព័រ · 5 ជំពូក · PDF ខ្មែរ"
+   "description": "សៀវភៅទី31 · 55 ទំព័រ · 5 ជំពូក · PDF ខ្មែរ",
+   "category": "អាជីវកម្ម & ហិរញ្ញវត្ថុ"
   },
   {
    "id": "book-32",
@@ -745,7 +776,8 @@
    "pdfFile": "book-32.pdf",
    "importNeeded": false,
    "copiesSold": 0,
-   "description": "សៀវភៅទី32 · 65 ទំព័រ · 7 ជំពូក · PDF ខ្មែរ"
+   "description": "សៀវភៅទី32 · 65 ទំព័រ · 7 ជំពូក · PDF ខ្មែរ",
+   "category": "អាជីវកម្ម & ហិរញ្ញវត្ថុ"
   },
   {
    "id": "book-33",
@@ -768,7 +800,8 @@
    "pdfFile": "book-33.pdf",
    "importNeeded": false,
    "copiesSold": 0,
-   "description": "សៀវភៅទី33 · 50 ទំព័រ · 4 ជំពូក · PDF ខ្មែរ"
+   "description": "សៀវភៅទី33 · 50 ទំព័រ · 4 ជំពូក · PDF ខ្មែរ",
+   "category": "អាជីវកម្ម & ហិរញ្ញវត្ថុ"
   },
   {
    "id": "book-34",
@@ -792,7 +825,8 @@
    "pdfFile": "book-34.pdf",
    "importNeeded": false,
    "copiesSold": 0,
-   "description": "សៀវភៅទី34 · 57 ទំព័រ · 3 ជំពូក · PDF ខ្មែរ"
+   "description": "សៀវភៅទី34 · 57 ទំព័រ · 3 ជំពូក · PDF ខ្មែរ",
+   "category": "អាជីវកម្ម & ហិរញ្ញវត្ថុ"
   },
   {
    "id": "book-35",
@@ -816,7 +850,8 @@
    "pdfFile": "book-35.pdf",
    "importNeeded": false,
    "copiesSold": 0,
-   "description": "សៀវភៅទី35 · 44 ទំព័រ · 4 ជំពូក · PDF ខ្មែរ"
+   "description": "សៀវភៅទី35 · 44 ទំព័រ · 4 ជំពូក · PDF ខ្មែរ",
+   "category": "អភិវឌ្ឍខ្លួន"
   },
   {
    "id": "book-36",
@@ -840,7 +875,8 @@
    "pdfFile": "book-36.pdf",
    "importNeeded": false,
    "copiesSold": 0,
-   "description": "សៀវភៅទី36 · 47 ទំព័រ · 3 ជំពូក · PDF ខ្មែរ"
+   "description": "សៀវភៅទី36 · 47 ទំព័រ · 3 ជំពូក · PDF ខ្មែរ",
+   "category": "អាជីវកម្ម & ហិរញ្ញវត្ថុ"
   },
   {
    "id": "book-37",
@@ -864,7 +900,8 @@
    "pdfFile": "book-37.pdf",
    "importNeeded": false,
    "copiesSold": 0,
-   "description": "សៀវភៅទី37 · 56 ទំព័រ · 5 ជំពូក · PDF ខ្មែរ"
+   "description": "សៀវភៅទី37 · 56 ទំព័រ · 5 ជំពូក · PDF ខ្មែរ",
+   "category": "អាជីវកម្ម & ហិរញ្ញវត្ថុ"
   },
   {
    "id": "book-38",
@@ -888,7 +925,8 @@
    "pdfFile": "book-38.pdf",
    "importNeeded": false,
    "copiesSold": 0,
-   "description": "សៀវភៅទី38 · 50 ទំព័រ · 4 ជំពូក · PDF ខ្មែរ"
+   "description": "សៀវភៅទី38 · 50 ទំព័រ · 4 ជំពូក · PDF ខ្មែរ",
+   "category": "អាជីវកម្ម & ហិរញ្ញវត្ថុ"
   },
   {
    "id": "book-39",
@@ -912,7 +950,8 @@
    "pdfFile": "book-39.pdf",
    "importNeeded": false,
    "copiesSold": 0,
-   "description": "សៀវភៅទី39 · 47 ទំព័រ · 3 ជំពូក · PDF ខ្មែរ"
+   "description": "សៀវភៅទី39 · 47 ទំព័រ · 3 ជំពូក · PDF ខ្មែរ",
+   "category": "អភិវឌ្ឍខ្លួន"
   },
   {
    "id": "book-40",
@@ -936,7 +975,8 @@
    "pdfFile": "book-40.pdf",
    "importNeeded": false,
    "copiesSold": 0,
-   "description": "សៀវភៅទី40 · 58 ទំព័រ · 3 ជំពូក · PDF ខ្មែរ"
+   "description": "សៀវភៅទី40 · 58 ទំព័រ · 3 ជំពូក · PDF ខ្មែរ",
+   "category": "អាជីវកម្ម & ហិរញ្ញវត្ថុ"
   },
   {
    "id": "book-41",
@@ -960,7 +1000,8 @@
    "pdfFile": "book-41.pdf",
    "importNeeded": false,
    "copiesSold": 0,
-   "description": "សៀវភៅទី41 · 52 ទំព័រ · 4 ជំពូក · PDF ខ្មែរ"
+   "description": "សៀវភៅទី41 · 52 ទំព័រ · 4 ជំពូក · PDF ខ្មែរ",
+   "category": "អាជីវកម្ម & ហិរញ្ញវត្ថុ"
   },
   {
    "id": "book-42",
@@ -984,7 +1025,8 @@
    "pdfFile": "book-42.pdf",
    "importNeeded": false,
    "copiesSold": 0,
-   "description": "សៀវភៅទី42 · 57 ទំព័រ · 4 ជំពូក · PDF ខ្មែរ"
+   "description": "សៀវភៅទី42 · 57 ទំព័រ · 4 ជំពូក · PDF ខ្មែរ",
+   "category": "អាជីវកម្ម & ហិរញ្ញវត្ថុ"
   },
   {
    "id": "book-43",
@@ -1008,7 +1050,8 @@
    "pdfFile": "book-43.pdf",
    "importNeeded": false,
    "copiesSold": 0,
-   "description": "សៀវភៅទី43 · 57 ទំព័រ · 4 ជំពូក · PDF ខ្មែរ"
+   "description": "សៀវភៅទី43 · 57 ទំព័រ · 4 ជំពូក · PDF ខ្មែរ",
+   "category": "អភិវឌ្ឍខ្លួន"
   },
   {
    "id": "book-44",
@@ -1032,7 +1075,8 @@
    "pdfFile": "book-44.pdf",
    "importNeeded": false,
    "copiesSold": 0,
-   "description": "សៀវភៅទី44 · 50 ទំព័រ · 4 ជំពូក · PDF ខ្មែរ"
+   "description": "សៀវភៅទី44 · 50 ទំព័រ · 4 ជំពូក · PDF ខ្មែរ",
+   "category": "អាជីវកម្ម & ហិរញ្ញវត្ថុ"
   },
   {
    "id": "book-45",
@@ -1050,7 +1094,8 @@
    "pdfFile": null,
    "importNeeded": true,
    "copiesSold": 0,
-   "description": "PDF ត្រូវនាំចូល (import-needed) មុនលក់"
+   "description": "PDF ត្រូវនាំចូល (import-needed) មុនលក់",
+   "category": "អាជីវកម្ម & ហិរញ្ញវត្ថុ"
   },
   {
    "id": "book-46",
@@ -1068,7 +1113,8 @@
    "pdfFile": null,
    "importNeeded": true,
    "copiesSold": 0,
-   "description": "PDF ត្រូវនាំចូល (import-needed) មុនលក់"
+   "description": "PDF ត្រូវនាំចូល (import-needed) មុនលក់",
+   "category": "អាជីវកម្ម & ហិរញ្ញវត្ថុ"
   },
   {
    "id": "book-47",
@@ -1086,7 +1132,8 @@
    "pdfFile": null,
    "importNeeded": true,
    "copiesSold": 0,
-   "description": "PDF ត្រូវនាំចូល (import-needed) មុនលក់"
+   "description": "PDF ត្រូវនាំចូល (import-needed) មុនលក់",
+   "category": "អាជីវកម្ម & ហិរញ្ញវត្ថុ"
   }
  ]
 }
