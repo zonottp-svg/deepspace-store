@@ -279,6 +279,7 @@ textarea:focus{border-color:#e8c766;box-shadow:0 0 0 3px #d4af3726}
 .createWide{margin-top:4px}.createWide textarea{margin:3px 0 8px}
 .bookFields select{width:auto;max-width:230px;margin:3px 0 0;padding:9px 12px}
 .bookFields .catCustom{width:230px;max-width:100%;margin:6px 0 0;padding:9px 12px}
+.bookFields .bookDesc{flex:1 1 100%}.bookFields .bookDesc textarea{margin:3px 0 0;padding:9px 12px;min-height:64px}
 .createGrid .catCustom{margin:0 0 6px}
 @media(max-width:640px){.createGrid{grid-template-columns:1fr}.bookFields select,.bookFields .catCustom{max-width:100%;width:100%}}
 
@@ -660,7 +661,7 @@ $('#app').innerHTML=`<div class="wrap"><button class="btn ghost" onclick="go('#/
 <div class="coverBox">${b.cover?`<img class="cover" src="${b.cover}">`:''}</div><div>
 ${promoOn()?'<span class="badge promo">🎄 Christmas -25%</span> ':''}${b.hasAudio?'<span class="badge">🎧 មានសម្លេង</span>':''}${b.preorder?'<span class="badge pre">Pre-Order កំពុងកែសម្រួល</span>':''}
 <h1>${esc(b.title)}</h1><p class="muted">${esc(b.author)} · ${b.pages?b.pages+' ទំព័រ · ':''}${b.chapters?b.chapters+' ជំពូក · ':''}PDF ខ្មែរ</p>
-${b.description&&!/ទំព័រ.*PDF/.test(b.description)?`<p>${esc(b.description)}</p>`:''}<h2 class="price">${priceHTML(b.price)}</h2>${promoOn()?'<p class="promoNote">🎄 តម្លៃប្រូម៉ូសិនណូអែល — VIP បញ្ចុះបន្ថែមទៀតពេលកម្ម៉ង់</p>':''}
+${b.description&&!/ទំព័រ.*PDF|import-needed/.test(b.description)?`<p>${esc(b.description)}</p>`:''}<h2 class="price">${priceHTML(b.price)}</h2>${promoOn()?'<p class="promoNote">🎄 តម្លៃប្រូម៉ូសិនណូអែល — VIP បញ្ចុះបន្ថែមទៀតពេលកម្ម៉ង់</p>':''}
 ${b.hasAudio&&b.audioReady?`<div class="panel audioPanel">🎧 ស្ដាប់សាកល្បង ៣ នាទី ពីកន្លែងសំខាន់ក្នុងសៀវភៅ<br><audio controls src="/api/audio-preview/${b.id}"></audio></div>`:b.hasAudio?'<p class="muted">🎧 មានសម្លេង (audio import needed)</p>':''}
 ${b.preorder?`<a class="btn" href="https://t.me/HR6866662" target="_blank">ចុះឈ្មោះ Pre-Order តាម Telegram</a><p class="muted">មិនទាន់បង់ប្រាក់ទេ</p>`
 :b.importNeeded?'<button class="btn" disabled>PDF ត្រូវនាំចូលសិន</button>'
@@ -824,6 +825,7 @@ ${d.books.map(b=>`<div class="bookRow"${b.hidden?' style="opacity:.62"':''}>${b.
 <div><label>ចំនួនទំព័រ</label><input id="pg-${b.id}" type="number" value="${b.pages||''}"></div>
 <div><label>ជំពូក</label><input id="ch-${b.id}" type="number" value="${b.chapters||''}"></div>
 <div><label>ប្រភេទ</label>${catField('cat-'+b.id,bookCat(b),d.books,false)}</div>
+<div class="bookDesc"><label>ការពិពណ៌នា</label><textarea id="desc-${b.id}" placeholder="សរសេរអំពីសៀវភៅនេះ…">${esc(b.description||'')}</textarea></div>
 <label class="chk"><input type="checkbox" style="width:20px;height:20px;accent-color:#c9972f" id="pre-${b.id}" ${b.preorder?'checked':''}> Pre-Order កំពុងកែសម្រួល</label>
 <button class="btn sm" onclick="saveBook('${b.id}')">💾 Save</button><button class="btn sm ghost" onclick="copyBookLink('${b.id}',event)">🔗 កូពីលីង</button><button class="btn sm ghost" onclick="toggleBookHidden('${b.id}',${b.hidden?'false':'true'})">${b.hidden?'👁️ បង្ហាញវិញ':'🙈 លាក់សៀវភៅ'}</button><button class="btn sm danger" onclick="deleteBook('${b.id}')">🗑️ លុបសៀវភៅ</button></div>
 <div class="uploads">
@@ -864,7 +866,7 @@ async function viewSlip(code){const r=await fetch('/api/admin/slip/'+code,{heade
 document.getElementById('slip-'+code).innerHTML=`<img src="${URL.createObjectURL(b)}">`}
 async function saveBook(id){const category=catValue('cat-'+id);
 if(!category||category.length>60)return alert('សូមសរសេរឈ្មោះប្រភេទថ្មី (មិនលើស ៦០ តួ) ឬជ្រើសប្រភេទដែលមានស្រាប់');
-const r=await fetch('/api/admin/books/'+id,{method:'POST',headers:AH(),body:JSON.stringify({price:+$('#pr-'+id).value,pages:+$('#pg-'+id).value||null,chapters:+$('#ch-'+id).value||null,category,preorder:$('#pre-'+id).checked})});
+const r=await fetch('/api/admin/books/'+id,{method:'POST',headers:AH(),body:JSON.stringify({price:+$('#pr-'+id).value,pages:+$('#pg-'+id).value||null,chapters:+$('#ch-'+id).value||null,category,preorder:$('#pre-'+id).checked,description:$('#desc-'+id).value.trim()})});
 const d=await r.json().catch(()=>({}));if(!r.ok)return alert(d.error||'រក្សាទុកមិនបាន');alert('Saved ✅');load()}
 async function createBook(){const title=$('#nb-title').value.trim();if(!title)return alert('សូមបំពេញចំណងជើងសៀវភៅ');
 const category=catValue('nb-cat');
