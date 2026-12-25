@@ -23,17 +23,17 @@ header{position:sticky;top:0;z-index:40;background:rgba(5,4,3,.92);backdrop-filt
 @media(max-width:760px){.heroGrid{grid-template-columns:1fr}.hero h1{font-size:34px}}
 
 /* --- How to buy guide (2026-12-25) --- */
-.howBuy{max-width:1180px;margin:22px auto 0;padding:0 18px;position:relative;z-index:2}
-.howBuyCard{background:linear-gradient(145deg,#fff8e7,#f3dfae);color:#211809;border:2px solid #c9972f;border-radius:24px;padding:22px;box-shadow:0 22px 50px #0009}
+.howBuy{max-width:1180px;margin:14px auto 0;padding:0 18px;position:relative;z-index:2}
+.howBuyCard{background:linear-gradient(145deg,#fff8e7,#f3dfae);color:#211809;border:2px solid #c9972f;border-radius:20px;padding:16px 18px;box-shadow:0 22px 50px #0009}
 .howBuyHead{display:flex;justify-content:space-between;gap:16px;align-items:center;flex-wrap:wrap}
 .howBuyHead h2{font-family:Moul,serif;font-weight:400;font-size:clamp(21px,3vw,30px);line-height:1.65;margin:0;color:#3a2705}
 .howBuyHead p{margin:2px 0 0;color:#5b4824;font-weight:700}
-.howSteps{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:16px}
-.howStep{background:#fffdf7;border:1px solid #d8b95f;border-radius:18px;padding:16px;min-height:150px}
+.howSteps{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px}
+.howStep{background:#fffdf7;border:1px solid #d8b95f;border-radius:16px;padding:12px;min-height:0}
 .howStep .n{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:#0a7a5c;color:#fff;font-size:20px;font-weight:800;margin-bottom:8px}
 .howStep b{display:block;font-size:17px;line-height:1.55;color:#211809}
 .howStep span{color:#5b4824;font-size:14.5px;line-height:1.65}
-.howNote{margin-top:14px;background:#211809;color:#fff3d6;border-radius:14px;padding:12px 16px;font-weight:700;text-align:center}
+.howNote{margin-top:10px;background:#211809;color:#fff3d6;border-radius:14px;padding:12px 16px;font-weight:700;text-align:center}
 .buyMini{margin:14px 0;background:#fff8e7;color:#211809;border:2px solid #c9972f;border-radius:18px;padding:16px}
 .buyMini b{font-size:17px}.buyMini ol{margin:8px 0 0;padding-left:24px;line-height:1.85}.buyMini a{color:#075f49;font-weight:800;text-decoration:underline}
 .checkSteps{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0}
@@ -673,14 +673,7 @@ function howToBuyPage(){$('#app').innerHTML=`<div class="wrap">
 
 function home(){const q=($('#q')?.value||'').toLowerCase();const list=CAT.books.filter(b=>b.title.toLowerCase().includes(q)&&(CATF==='all'||bookCat(b)===CATF));
 const feat=CAT.books.filter(b=>b.cover&&!b.preorder).slice(0,3);
-$('#app').innerHTML=`<section class="hero"><div class="heroGrid"><div>
-<div class="kicker">បណ្ណាគារសៀវភៅអេឡិចត្រូនិច · KHMER E-BOOK STORE</div>
-<h1>សៀវភៅអេឡិចត្រូនិចខ្មែរ <em>ផ្ទៀងផ្ទាត់រួច ទើបទាញយកបាន។</em></h1></div>
-<div class="heroSide"><p>ទិញសៀវភៅអេឡិចត្រូនិចខ្មែរ និងអង់គ្លេសជា PDF។ បង់ប្រាក់តាមបាគង KHQR រួចផ្ញើរូប slip — យើងនឹងផ្ទៀងផ្ទាត់ក្នុងរយៈពេលពីរបីម៉ោង (ម៉ោង ៧ព្រឹក–១០យប់)។ ទាញយកបានភ្លាមៗ ពេលបានអនុម័ត។</p>
-<div class="heroCount">${CAT.books.length} ក្បាល · ទាញយកក្រោយផ្ទៀងផ្ទាត់</div>
-<div class="heroBtns"><button class="btnBlack" onclick="scrollShelf()">រកមើលសៀវភៅ →</button>
-<button class="heroLink" onclick="goCat('អភិវឌ្ឍខ្លួន')">មើលអភិវឌ្ឍខ្លួន</button></div></div></div></section>
-${howBuyHTML()}
+$('#app').innerHTML=`${howBuyHTML()}
 ${spineShelfHTML()}
 <div class="trust"><div><b>📖 PDF, checked by hand</b><span class="muted">គ្រប់ក្បាលពិនិត្យមុនលក់ អានលើទូរស័ព្ទបាន</span></div>
 <div><b>🧾 Bakong KHQR</b><span class="muted">ស្កេនតាម ABA, ACLEDA, Wing ឬ Bakong app</span></div>
