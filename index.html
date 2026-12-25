@@ -499,6 +499,12 @@ function startSkinFx(type){if(_skinFxStop){_skinFxStop();_skinFxStop=null}
  _skinFxStop=()=>{cancelAnimationFrame(raf);removeEventListener('resize',resize);ctx.clearRect(0,0,W,H)}}
 applySkin();
 async function load(){CAT=await(await fetch('/api/catalog')).json();cart=cart.filter(id=>CAT.books.some(b=>b.id===id));renderPromo();saveCart();route()}
+/* Visitor analytics: ping once per browser session (not on Admin pages).
+   Server counts unique daily visitors from a hashed IP+UA+date — no raw IP. */
+let _visitPinged=false;
+function pingVisit(){if(_visitPinged||(location.hash||'').startsWith('#/admin'))return;_visitPinged=true;
+ try{if(sessionStorage.dsVisitPinged)return;sessionStorage.dsVisitPinged='1'}catch(e){}
+ fetch('/api/visit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({page:location.hash||'#/'}),keepalive:true}).catch(()=>{})}
 
 function bookLink(id){return location.origin+'/book/'+id}
 function showToast(msg){let t=document.getElementById('toast');if(!t){t=document.createElement('div');t.id='toast';document.body.appendChild(t)}t.textContent=msg;t.classList.add('show');clearTimeout(window._toastT);window._toastT=setTimeout(()=>t.classList.remove('show'),2200)}
@@ -524,7 +530,7 @@ function catOptions(selected,books){const opts=[...CATS];dynCats(books).forEach(
 function setCat(c){CATF=c;home()}
 function goCat(c){CATF=c;if(location.hash&&location.hash!=='#/'){location.hash='#/'}else home();setTimeout(()=>document.getElementById('shelf')?.scrollIntoView({behavior:'smooth'}),60)}
 function scrollShelf(){document.getElementById('shelf')?.scrollIntoView({behavior:'smooth'})}
-function showPolicy(k){const P={refund:['គោលការណ៍សងប្រាក់','សៀវភៅឌីជីថលទាញយករួចមិនអាចសងប្រាក់វិញបានទេ។ បើឯកសារខូច ឬបើកមិនបាន សូមទាក់ទង Telegram @HR6866662 យើងនឹងផ្ញើឯកសារថ្មីឱ្យ។'],privacy:['គោលការណ៍ឯកជនភាព','យើងរក្សាទុកតែឈ្មោះ លេខទូរស័ព្ទ និង slip សម្រាប់ពិនិត្យការកម្ម៉ង់ និង VIP ប៉ុណ្ណោះ មិនចែករំលែកទៅភាគីទីបីទេ។'],terms:['លក្ខខណ្ឌប្រើប្រាស់','សៀវភៅសម្រាប់អានផ្ទាល់ខ្លួនប៉ុណ្ណោះ សូមកុំចែករំលែក ឬលក់បន្ត។ ការទាញយកបើកក្រោយផ្ទៀងផ្ទាត់ slip (៧ព្រឹក–១០យប់)។']}[k];
+function showPolicy(k){const P={refund:['គោលការណ៍សងប្រាក់','សៀវភៅឌីជីថលទាញយករួចមិនអាចសងប្រាក់វិញបានទេ។ បើឯកសារខូច ឬបើកមិនបាន សូមទាក់ទង Telegram @HR6866662 យើងនឹងផ្ញើឯកសារថ្មីឱ្យ។'],privacy:['គោលការណ៍ឯកជនភាព','យើងរក្សាទុកឈ្មោះ លេខទូរស័ព្ទ និង slip សម្រាប់ពិនិត្យការកម្ម៉ង់ និង VIP។ ចំនួនអ្នកចូលមើលវេបសាយរាប់ជាលេខសរុបអនាមិកប៉ុណ្ណោះ មិនរក្សាទុក IP ពិតទេ។ យើងមិនចែករំលែកទិន្នន័យទៅភាគីទីបីទេ។'],terms:['លក្ខខណ្ឌប្រើប្រាស់','សៀវភៅសម្រាប់អានផ្ទាល់ខ្លួនប៉ុណ្ណោះ សូមកុំចែករំលែក ឬលក់បន្ត។ ការទាញយកបើកក្រោយផ្ទៀងផ្ទាត់ slip (៧ព្រឹក–១០យប់)។']}[k];
  const d=document.createElement('div');d.style='position:fixed;inset:0;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;z-index:99;padding:16px';
  d.innerHTML='<div style="background:#171310;border:1px solid #c9a227;border-radius:16px;padding:26px;max-width:460px;color:#f7f0dd"><h3 style="margin-top:0">'+P[0]+'</h3><p>'+P[1]+'</p><button class="btn" onclick="this.closest(\'div\').parentNode.remove()">បិទ</button></div>';
  d.onclick=e=>{if(e.target===d)d.remove()};document.body.appendChild(d)}
@@ -752,13 +758,16 @@ fetch('/api/admin/orders',{headers:{'x-admin-token':t}}).then(r=>r.json()).then(
 if(d.error){sessionStorage.removeItem('adminToken');return adminPage()}
 const pend=d.orders.filter(o=>o.status==='pending').length,appr=d.orders.filter(o=>o.status==='approved');
 const rev=appr.reduce((s,o)=>s+o.total,0);window._adminBooks=d.books;const hiddenN=d.books.filter(b=>b.hidden).length;
+const an=(d.settings&&d.settings.analytics)||{todayVisitors:0,todayPageViews:0,totalVisitors:0,totalPageViews:0};
 $('#app').innerHTML=`<div class="wrap"><div class="adminHead"><h1 class="pageTitle">Store Admin</h1><span class="muted">គ្រប់គ្រងកម្ម៉ង់ និងសៀវភៅ</span></div>
 <div class="stats">
 <div class="stat"><div class="n">${d.orders.length}</div><div class="l">កម្ម៉ង់ទាំងអស់</div></div>
 <div class="stat"><div class="n">${pend}</div><div class="l">⏳ រង់ចាំពិនិត្យ slip</div></div>
 <div class="stat"><div class="n">${appr.length}</div><div class="l">✅ អនុម័តរួច</div></div>
 <div class="stat"><div class="n">$${rev.toFixed(2)}</div><div class="l">ចំណូលអនុម័តរួច</div></div>
-<div class="stat"><div class="n">${d.books.length}</div><div class="l">សៀវភៅក្នុងហាង${hiddenN?' · 🙈 បានលាក់ '+hiddenN:''}</div></div></div>
+<div class="stat"><div class="n">${d.books.length}</div><div class="l">សៀវភៅក្នុងហាង${hiddenN?' · 🙈 បានលាក់ '+hiddenN:''}</div></div>
+<div class="stat"><div class="n">${an.todayVisitors}</div><div class="l">👥 អ្នកចូលមើលថ្ងៃនេះ · សរុប ${an.totalVisitors} (រាប់តាមថ្ងៃ)</div></div>
+<div class="stat"><div class="n">${an.todayPageViews}</div><div class="l">👀 មើលទំព័រថ្ងៃនេះ · សរុប ${an.totalPageViews}</div></div></div>
 <div class="panel settingsCard"><b style="color:#f0d27a">⚙️ ការកំណត់</b>
 <label class="switch"><input type="checkbox" ${d.settings.showCopiesSold?'checked':''} onchange="toggleSold(this.checked)"> បង្ហាញចំនួនលក់បាន (Show copies sold)</label>
 <label class="switch"><input type="checkbox" ${d.settings.promo25?'checked':''} onchange="togglePromo(this.checked)"> 🎄 ប្រូម៉ូសិនណូអែល 25% (បើកដោយដៃសម្រាប់សាកល្បង — ថ្ងៃ ២៥ ធ្នូ បើកស្វ័យប្រវត្តិ${d.settings.promoActive?' · ឥឡូវកំពុងដំណើរការ ✅':''})</label>
@@ -909,7 +918,7 @@ async function uploadPreviews(id,input){const all=[...input.files],files=all.sli
   alert('Upload រូបសាកអាន '+files.length+' រូបរួច ✅ (ជំនួសឈុតចាស់)')}
  catch(e){alert('បរាជ័យ ❌ '+(e.message||''))}
  input.disabled=false;load()}
-function route(){const h=location.hash||'#/';window.scrollTo(0,0);
+function route(){const h=location.hash||'#/';pingVisit();window.scrollTo(0,0);
 if(h.startsWith('#/book/'))detail(h.slice(7));else if(h==='#/cart')cartPage();else if(h==='#/orders')ordersPage();
 else if(h==='#/vip')vipPage();else if(h==='#/admin')adminPage();else home()}
 addEventListener('hashchange',route);load();
