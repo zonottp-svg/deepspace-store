@@ -21,6 +21,35 @@ header{position:sticky;top:0;z-index:40;background:rgba(5,4,3,.92);backdrop-filt
 .btnBlack:hover{background:#0a7a5c}
 .heroLink{color:#14110c;font-weight:800;text-decoration:underline;text-underline-offset:5px;cursor:pointer;background:none;border:0;font:inherit}
 @media(max-width:760px){.heroGrid{grid-template-columns:1fr}.hero h1{font-size:34px}}
+
+/* --- How to buy guide (2026-12-25) --- */
+.howBuy{max-width:1180px;margin:22px auto 0;padding:0 18px;position:relative;z-index:2}
+.howBuyCard{background:linear-gradient(145deg,#fff8e7,#f3dfae);color:#211809;border:2px solid #c9972f;border-radius:24px;padding:22px;box-shadow:0 22px 50px #0009}
+.howBuyHead{display:flex;justify-content:space-between;gap:16px;align-items:center;flex-wrap:wrap}
+.howBuyHead h2{font-family:Moul,serif;font-weight:400;font-size:clamp(21px,3vw,30px);line-height:1.65;margin:0;color:#3a2705}
+.howBuyHead p{margin:2px 0 0;color:#5b4824;font-weight:700}
+.howSteps{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:16px}
+.howStep{background:#fffdf7;border:1px solid #d8b95f;border-radius:18px;padding:16px;min-height:150px}
+.howStep .n{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:#0a7a5c;color:#fff;font-size:20px;font-weight:800;margin-bottom:8px}
+.howStep b{display:block;font-size:17px;line-height:1.55;color:#211809}
+.howStep span{color:#5b4824;font-size:14.5px;line-height:1.65}
+.howNote{margin-top:14px;background:#211809;color:#fff3d6;border-radius:14px;padding:12px 16px;font-weight:700;text-align:center}
+.buyMini{margin:14px 0;background:#fff8e7;color:#211809;border:2px solid #c9972f;border-radius:18px;padding:16px}
+.buyMini b{font-size:17px}.buyMini ol{margin:8px 0 0;padding-left:24px;line-height:1.85}.buyMini a{color:#075f49;font-weight:800;text-decoration:underline}
+.checkSteps{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0}
+.checkStep{background:#ffffff0d;border:1px solid #d4af3766;border-radius:16px;padding:13px;color:#f7f0dd}
+.checkStep .n{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#f3d67c;color:#171106;font-weight:800;margin-right:6px}
+.checkStep b{color:#f0d27a}.checkStep p{margin:5px 0 0;color:#c9bb98;font-size:14px;line-height:1.65}
+.fieldLabel{display:block;font-weight:800;color:#f0d27a;margin-top:14px}
+.slipBox{display:block;border:2px dashed #d4af37;background:#fff8e7;color:#211809;border-radius:18px;padding:18px;text-align:center;font-weight:800;cursor:pointer;margin:14px 0}
+.slipBox small{display:block;color:#6a552c;font-weight:600;margin-top:3px}
+.slipBox input{margin:10px auto 0;max-width:420px;background:#fff;color:#211809}
+.guideGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.guideCard{background:linear-gradient(160deg,#1b160f,#100e0a);border:1px solid #d4af3744;border-radius:20px;padding:20px}
+.guideCard .n{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:#0a7a5c;color:#fff;font-size:21px;font-weight:800}
+.guideCard h3{color:#f0d27a;margin:12px 0 6px}.guideCard p{color:#e9dfc6;margin:0;line-height:1.8}
+@media(max-width:760px){.howBuy{padding:0 12px}.howBuyCard{padding:17px}.howSteps,.checkSteps{grid-template-columns:1fr 1fr}.howStep{min-height:0;padding:13px}.howBuyHead .btn{width:100%}}
+@media(max-width:430px){.howSteps,.checkSteps{grid-template-columns:1fr}}
 .trust{max-width:1180px;margin:18px auto 0;padding:0 18px;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;position:relative;z-index:2}
 .trust div{background:linear-gradient(160deg,#1b160d,#100e0a);border:1px solid #d4af3740;border-radius:18px;padding:18px;box-shadow:0 16px 35px #0007}.trust b{color:#f0d27a;display:block;font-size:17px}
 .wrap{max-width:1180px;margin:auto;padding:clamp(18px,4vw,42px) 18px 70px}.catChips{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 20px}.catChip{font:inherit;font-weight:700;font-size:15px;padding:10px 20px;border-radius:999px;border:1px solid #d4af3766;background:#ffffff08;color:#f3e9cf;cursor:pointer;white-space:nowrap;transition:.15s}.catChip:hover{border-color:#d4af37}.catChip.on{background:#f7f2e7;color:#171310;border-color:#f7f2e7}.catChip .n{opacity:.65;font-weight:600;margin-left:4px}
@@ -388,6 +417,7 @@ background:linear-gradient(90deg,transparent,rgba(70,45,8,.28) 38%,rgba(40,24,2,
 </style></head><body><div id="skinBanner" role="banner"></div><div id="promoBanner" role="banner"></div><canvas id="skinFx" aria-hidden="true"></canvas>
 <header><div class="logo" onclick="go('#/')">📚 បណ្ណាគារ លំហអារម្មណ៍</div><span class="muted">Khmer E-Book Store</span><div class="sp"></div>
 <button class="btn ghost" id="installBtn" onclick="installApp()">📲 ដាក់លើអេក្រង់</button>
+<button class="btn" onclick="go('#/how-to-buy')">🛒 របៀបទិញ</button>
 <button class="btn ghost" onclick="go('#/vip')">VIP</button>
 <button class="btn" onclick="go('#/orders')">ពិនិត្យការកម្ម៉ង់ / ទាញយកសៀវភៅ</button>
 <button class="btn ghost" onclick="go('#/cart')">🛒 <span id="cartN">0</span></button></header>
@@ -553,7 +583,7 @@ function footerHTML(){return `<footer class="siteFooter"><div class="footGrid">
 <div class="payChips"><span>KHQR</span><span>USD</span><span>KHR</span></div></div>
 <div><h4>ប្រភេទសៀវភៅ</h4>${dynCats().map(c=>`<button class="footLink" onclick="goCat(decodeURIComponent('${encodeURIComponent(c)}'))">${esc(c)}</button>`).join('')}
 <button class="footLink" onclick="goCat('all')">រកមើលសៀវភៅ ↗</button></div>
-<div><h4>ជំនួយ</h4><button class="footLink" onclick="go('#/orders')">ពិនិត្យការកម្ម៉ង់</button>
+<div><h4>ជំនួយ</h4><button class="footLink" onclick="go('#/how-to-buy')">🛒 របៀបទិញសៀវភៅ</button><button class="footLink" onclick="go('#/orders')">ពិនិត្យការកម្ម៉ង់</button>
 <button class="footLink" onclick="go('#/vip')">សមាជិក VIP</button>
 <p>ការផ្ទៀងផ្ទាត់៖ ម៉ោង ៧ព្រឹក–១០យប់ ធម្មតាក្នុងរយៈពេលពីរបីម៉ោង</p></div>
 <div><h4>ទំនាក់ទំនង</h4><p>ហាងអនឡាញ</p>
@@ -607,6 +637,40 @@ function spineClick(ev,el,id){const touch=matchMedia('(hover: none)').matches;
   el.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'});return}
  go('#/book/'+id)}
 
+function howBuyHTML(){return `<section class="howBuy" aria-label="របៀបទិញសៀវភៅ"><div class="howBuyCard">
+<div class="howBuyHead"><div><h2>🛒 របៀបទិញសៀវភៅ ងាយៗ ៤ ជំហាន</h2><p>មិនបាច់បង្កើតគណនីទេ · ទិញបានលើទូរស័ព្ទគ្រប់ប្រភេទ</p></div>
+<button class="btn" onclick="go('#/how-to-buy')">មើលរបៀបលម្អិត →</button></div>
+<div class="howSteps">
+<div class="howStep"><div class="n">1</div><b>ជ្រើសសៀវភៅ</b><span>ចុចលើខូវើសៀវភៅដែលចង់បាន រួចចុច <b>«ទិញឥឡូវ»</b></span></div>
+<div class="howStep"><div class="n">2</div><b>ស្កេន KHQR បង់ប្រាក់</b><span>បើក ABA, ACLEDA, Wing ឬ Bakong ស្កេន KHQR ហើយបង់តាមតម្លៃសរុប</span></div>
+<div class="howStep"><div class="n">3</div><b>ភ្ជាប់ Slip ក្នុងវេបសាយ</b><span>ដាក់ឈ្មោះ លេខទូរស័ព្ទ ភ្ជាប់រូប Slip រួចចុច <b>«ផ្ញើការកម្ម៉ង់»</b></span></div>
+<div class="howStep"><div class="n">4</div><b>រក្សាលេខកូដ ទាញយក</b><span>រក្សាលេខកូដ DS… ទុក ពេលអនុម័តរួចចូលពិនិត្យការកម្ម៉ង់ដើម្បីអាន/ទាញយក</span></div>
+</div><div class="howNote">⏰ ផ្ទៀងផ្ទាត់ Slip ម៉ោង ៧ព្រឹក–១០យប់ · បើទិញមិនបាន ទាក់ទង Telegram @HR6866662</div>
+</div></section>`}
+function buyMiniHTML(){return `<div class="buyMini"><b>🛒 ទិញងាយៗ៖</b><ol>
+<li>ចុច <b>«ទិញឥឡូវ»</b> ខាងលើ</li><li>ស្កេន KHQR បង់តាមតម្លៃសរុប</li>
+<li>ភ្ជាប់រូប Slip + លេខទូរស័ព្ទក្នុងវេបសាយ រួចផ្ញើកម្ម៉ង់</li>
+<li>រក្សាលេខកូដ DS… សម្រាប់ទាញយកក្រោយអនុម័ត</li></ol>
+<a href="#/how-to-buy">មើលរបៀបទិញលម្អិត →</a></div>`}
+function howToBuyPage(){$('#app').innerHTML=`<div class="wrap">
+<button class="btn ghost" onclick="go('#/')">← ត្រឡប់ទៅហាង</button>
+<h1 class="pageTitle" style="margin-top:18px">🛒 របៀបទិញសៀវភៅ</h1>
+<p style="font-size:18px;line-height:1.9">ទិញសៀវភៅ Deep Space មិនបាច់បង្កើតគណនី និងមិនបាច់ដំឡើងកម្មវិធីទេ។ ធ្វើតាម ៤ ជំហាននេះបានតែម្តង៖</p>
+<div class="guideGrid">
+<div class="guideCard"><div class="n">1</div><h3>ជ្រើសសៀវភៅ</h3><p>ចុចលើខូវើសៀវភៅដែលអ្នកចង់បាន។ អ្នកអាចសាកអាន ៥ រូប ឬស្ដាប់សម្លេងសាកល្បង ៣ នាទីសិន។ ពេលសម្រេចចិត្តរួច ចុចប៊ូតុង <b>«ទិញឥឡូវ»</b>។</p></div>
+<div class="guideCard"><div class="n">2</div><h3>ស្កេន KHQR បង់ប្រាក់</h3><p>នៅទំព័រកន្ត្រក នឹងមានរូប KHQR។ បើកកម្មវិធីធនាគាររបស់អ្នក ដូចជា ABA, ACLEDA, Wing ឬ Bakong ស្កេនរូបនោះ ហើយបង់តាម <b>តម្លៃសរុប</b> ដែលបង្ហាញ។ សូមថតរូប Slip ទុក។</p></div>
+<div class="guideCard"><div class="n">3</div><h3>ផ្ញើ Slip ក្នុងវេបសាយ</h3><p>ត្រឡប់មកវេបសាយវិញ ដាក់ឈ្មោះ និងលេខទូរស័ព្ទរបស់អ្នក ចុចប្រអប់ <b>«ភ្ជាប់រូប Slip»</b> ជ្រើសរូប Slip រួចចុច <b>«ផ្ញើការកម្ម៉ង់»</b>។ មិនបាច់ផ្ញើ Slip តាម Telegram ទេ។</p></div>
+<div class="guideCard"><div class="n">4</div><h3>រក្សាលេខកូដ ហើយទាញយក</h3><p>ពេលផ្ញើរួច វេបសាយនឹងឱ្យលេខកូដកម្ម៉ង់ <b>DS…</b>។ សូមថតរូប ឬកត់ទុក។ យើងផ្ទៀងផ្ទាត់ Slip ម៉ោង ៧ព្រឹក–១០យប់។ ពេលអនុម័តរួច ចុច <b>«ពិនិត្យការកម្ម៉ង់ / ទាញយកសៀវភៅ»</b> ដាក់លេខកូដ + លេខទូរស័ព្ទ ដើម្បីអាន និងទាញយក PDF/MP3។</p></div>
+</div>
+<div class="panel"><h2 style="color:#f0d27a;margin-top:0">សំណួរដែលគេសួរញឹកញាប់</h2>
+<p><b>បង់ប្រាក់រួច តែមិនទាន់បានសៀវភៅភ្លាម?</b><br><span class="muted">ត្រូវរង់ចាំយើងផ្ទៀងផ្ទាត់ Slip សិន ម៉ោង ៧ព្រឹក–១០យប់ ធម្មតាក្នុងរយៈពេលពីរបីម៉ោង។</span></p>
+<p><b>ភ្លេចលេខកូដកម្ម៉ង់?</b><br><span class="muted">ទាក់ទង Telegram @HR6866662 ហើយប្រាប់លេខទូរស័ព្ទដែលអ្នកបានកម្ម៉ង់។</span></p>
+<p><b>ទិញមិនបាន ឬចុចមិនដើរ?</b><br><span class="muted">ថតរូបអេក្រង់ផ្ញើមក Telegram @HR6866662 យើងនឹងជួយភ្លាម។</span></p>
+<button class="btn" onclick="go('#/')">ជ្រើសសៀវភៅឥឡូវ →</button>
+<a class="btn ghost" href="https://t.me/HR6866662" target="_blank">✈ សុំជំនួយតាម Telegram</a></div>
+</div>${footerHTML()}`}
+
+
 function home(){const q=($('#q')?.value||'').toLowerCase();const list=CAT.books.filter(b=>b.title.toLowerCase().includes(q)&&(CATF==='all'||bookCat(b)===CATF));
 const feat=CAT.books.filter(b=>b.cover&&!b.preorder).slice(0,3);
 $('#app').innerHTML=`<section class="hero"><div class="heroGrid"><div>
@@ -616,6 +680,7 @@ $('#app').innerHTML=`<section class="hero"><div class="heroGrid"><div>
 <div class="heroCount">${CAT.books.length} ក្បាល · ទាញយកក្រោយផ្ទៀងផ្ទាត់</div>
 <div class="heroBtns"><button class="btnBlack" onclick="scrollShelf()">រកមើលសៀវភៅ →</button>
 <button class="heroLink" onclick="goCat('អភិវឌ្ឍខ្លួន')">មើលអភិវឌ្ឍខ្លួន</button></div></div></div></section>
+${howBuyHTML()}
 ${spineShelfHTML()}
 <div class="trust"><div><b>📖 PDF, checked by hand</b><span class="muted">គ្រប់ក្បាលពិនិត្យមុនលក់ អានលើទូរស័ព្ទបាន</span></div>
 <div><b>🧾 Bakong KHQR</b><span class="muted">ស្កេនតាម ABA, ACLEDA, Wing ឬ Bakong app</span></div>
@@ -666,7 +731,7 @@ ${b.hasAudio&&b.audioReady?`<div class="panel audioPanel">🎧 ស្ដាប�
 ${b.preorder?`<a class="btn" href="https://t.me/HR6866662" target="_blank">ចុះឈ្មោះ Pre-Order តាម Telegram</a><p class="muted">មិនទាន់បង់ប្រាក់ទេ</p>`
 :b.importNeeded?'<button class="btn" disabled>PDF ត្រូវនាំចូលសិន</button>'
 :`<button class="btn" onclick="addCart('${b.id}')">ដាក់ក្នុងកន្ត្រក</button> <button class="btn ghost" onclick="addCart('${b.id}');go('#/cart')">ទិញឥឡូវ</button>`}
-${(b.previews||[]).length?`<button class="btn" onclick="openDemoReader('${b.id}')">📖 សាកអានបង្វិលទំព័រ</button> `:''}<button class="btn ghost" onclick="copyBookLink('${b.id}',event)">🔗 កូពីលីងសៀវភៅ</button>
+${!b.preorder&&!b.importNeeded?buyMiniHTML():''}${(b.previews||[]).length?`<button class="btn" onclick="openDemoReader('${b.id}')">📖 សាកអានបង្វិលទំព័រ</button> `:''}<button class="btn ghost" onclick="copyBookLink('${b.id}',event)">🔗 កូពីលីងសៀវភៅ</button>
 ${aboutHTML(b)}
 <h3>សាកអាន</h3><div class="prev">${(b.previews||[]).map(p=>`<img src="${p}" onclick="openLightbox('${p}')">`).join('')||'<span class="muted">មិនទាន់មានរូបសាកអាន</span>'}</div>
 </div></div></div>`}
@@ -675,16 +740,14 @@ function cartPage(){const items=cart.map(id=>CAT.books.find(b=>b.id===id)).filte
 const subtotal=money(items.reduce((s,b)=>s+b.price,0));
 const promoDiscount=promoOn()?money(subtotal*PROMO_RATE):0;
 const total=money(subtotal-promoDiscount);
-$('#app').innerHTML=`<div class="wrap"><h1>កន្ត្រក / Checkout</h1>${items.map(b=>`<div class="panel">${esc(b.title)} — <b class="price">${priceHTML(b.price)}</b> <button class="btn ghost" onclick="cart=cart.filter(x=>x!=='${b.id}');saveCart();cartPage()">ដកចេញ</button></div>`).join('')||'<p>កន្ត្រកទទេ</p>'}
+$('#app').innerHTML=`<div class="wrap"><h1>🛒 កន្ត្រក / បង់ប្រាក់</h1><div class="checkSteps"><div class="checkStep"><span class="n">1</span><b>ពិនិត្យសៀវភៅ</b><p>មើលឈ្មោះ និងតម្លៃសរុបខាងក្រោម</p></div><div class="checkStep"><span class="n">2</span><b>ស្កេន KHQR</b><p>បង់តាមតម្លៃសរុប ហើយថត Slip ទុក</p></div><div class="checkStep"><span class="n">3</span><b>ដាក់ព័ត៌មាន + Slip</b><p>ឈ្មោះ លេខទូរស័ព្ទ និងរូប Slip</p></div><div class="checkStep"><span class="n">4</span><b>ផ្ញើកម្ម៉ង់</b><p>រក្សាលេខកូដ DS… សម្រាប់ទាញយក</p></div></div>${items.map(b=>`<div class="panel">${esc(b.title)} — <b class="price">${priceHTML(b.price)}</b> <button class="btn ghost" onclick="cart=cart.filter(x=>x!=='${b.id}');saveCart();cartPage()">ដកចេញ</button></div>`).join('')||'<p>កន្ត្រកទទេ</p>'}
 <div class="panel"><div class="cartLines">
 <div class="row"><span>តម្លៃដើមសរុប</span><b>$${subtotal.toFixed(2)} (${khr(subtotal)})</b></div>
 ${promoDiscount?`<div class="row save"><span>🎄 Christmas 25%</span><b>-$${promoDiscount.toFixed(2)}</b></div>`:''}
 <div class="row"><span>សរុបត្រូវបង់${promoDiscount?' (ក្រោយប្រូម៉ូសិន)':''}</span><b class="price">$${total.toFixed(2)} (${khr(total)})</b></div>
 </div><p class="muted">👑 VIP Silver/Gold បញ្ចុះតម្លៃបន្ថែមទៀតស្វ័យប្រវត្តិតាមលេខទូរស័ព្ទ${promoDiscount?' លើតម្លៃក្រោយប្រូម៉ូសិន':''} — តម្លៃចុងក្រោយបង្ហាញពេលផ្ញើកម្ម៉ង់រួច។ សូមបង់តាម KHQR តាមតម្លៃក្រោយបញ្ចុះ រួចភ្ជាប់ slip៖</p>
-<img class="khqr" src="/api/khqr"><input id="name" placeholder="ឈ្មោះ"><input id="phone" placeholder="លេខទូរស័ព្ទ (សម្រាប់ download/VIP)">
-<label>រូប slip <input type="file" id="slip" accept="image/*"></label>
-<button class="btn" onclick="checkout()">ផ្ញើការកម្ម៉ង់</button><div id="msg"></div></div></div>`}
-async function checkout(){const f=$('#slip').files[0];if(!f)return alert('សូមភ្ជាប់ slip');
+<h2 style="color:#f0d27a">ជំហានទី ២៖ ស្កេន KHQR នេះដើម្បីបង់ប្រាក់</h2><img class="khqr" src="/api/khqr"><p class="muted" style="text-align:center">បើក ABA, ACLEDA, Wing ឬ Bakong → ស្កេន KHQR → បង់តាមតម្លៃសរុបខាងលើ → ថតរូប Slip ទុក</p><h2 style="color:#f0d27a">ជំហានទី ៣៖ ដាក់ព័ត៌មាន និងភ្ជាប់ Slip</h2><label class="fieldLabel">ឈ្មោះរបស់អ្នក</label><input id="name" placeholder="ឧ. សុខា"><label class="fieldLabel">លេខទូរស័ព្ទ (សម្រាប់ទាញយកសៀវភៅ និង VIP)</label><input id="phone" inputmode="tel" placeholder="ឧ. 012 345 678"><label class="slipBox">📎 ចុចទីនេះដើម្បីភ្ជាប់រូប Slip<small>ជ្រើសរូប Slip ដែលអ្នកថតទុកពីកម្មវិធីធនាគារ</small><input type="file" id="slip" accept="image/*"></label><h2 style="color:#f0d27a">ជំហានទី ៤៖ ផ្ញើការកម្ម៉ង់</h2><button class="btn" onclick="checkout()">✅ ផ្ញើការកម្ម៉ង់</button><p class="muted">ពេលផ្ញើរួច សូមរក្សាលេខកូដ DS… ទុក។ យើងផ្ទៀងផ្ទាត់ Slip ម៉ោង ៧ព្រឹក–១០យប់។</p><div id="msg"></div></div></div>`}
+async function checkout(){if(!cart.length)return alert('កន្ត្រកទទេ សូមជ្រើសសៀវភៅសិន');if(!$('#name').value.trim())return alert('សូមដាក់ឈ្មោះរបស់អ្នកសិន');if(!$('#phone').value.trim())return alert('សូមដាក់លេខទូរស័ព្ទសិន សម្រាប់ទាញយកសៀវភៅ');const f=$('#slip').files[0];if(!f)return alert('សូមចុចប្រអប់ «ភ្ជាប់រូប Slip» ហើយជ្រើសរូប Slip សិន');
 const slip=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(f)});
 const res=await fetch('/api/orders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:$('#name').value,phone:$('#phone').value,items:cart,slip})});
 const d=await res.json();if(!res.ok)return alert(d.error);
@@ -693,8 +756,7 @@ cart=[];saveCart();$('#app').innerHTML=`<div class="wrap"><div class="panel"><h1
 ${d.subtotal!==undefined?`<div class="cartLines"><div class="row"><span>តម្លៃដើម</span><b>$${d.subtotal.toFixed(2)}</b></div>${d.promoDiscount?`<div class="row save"><span>🎄 Christmas 25%</span><b>-$${d.promoDiscount.toFixed(2)}</b></div>`:''}${d.discount?`<div class="row save"><span>👑 VIP ${esc(d.vipTier||'')} បញ្ចុះបន្ថែម</span><b>-$${d.discount.toFixed(2)}</b></div>`:''}<div class="row"><span>សរុបត្រូវបង់</span><b class="price">$${d.total.toFixed(2)} (${khr(d.total)})</b></div></div>`:''}
 <p>⚠️ រក្សាលេខកូដនេះទុក! យើងពិនិត្យ slip ៧ព្រឹក–១០យប់ រួចចូល «ពិនិត្យការកម្ម៉ង់» ដោយលេខកូដ + ទូរស័ព្ទ ដើម្បី download។</p>
 <button class="btn" onclick="go('#/orders')">ពិនិត្យការកម្ម៉ង់ / ទាញយកសៀវភៅ</button></div></div>`}
-function ordersPage(){$('#app').innerHTML=`<div class="wrap"><h1>ពិនិត្យការកម្ម៉ង់របស់ខ្ញុំ</h1><div class="panel">
-<input id="code" placeholder="លេខកូដកម្ម៉ង់ (DS…)"><input id="phone" placeholder="លេខទូរស័ព្ទ">
+function ordersPage(){$('#app').innerHTML=`<div class="wrap"><h1>ពិនិត្យការកម្ម៉ង់ / ទាញយកសៀវភៅ</h1><div class="panel"><p>ដាក់ <b>លេខកូដកម្ម៉ង់ DS…</b> និង <b>លេខទូរស័ព្ទ</b> ដែលអ្នកបានប្រើពេលកម្ម៉ង់។ បើអនុម័តរួច ប៊ូតុងអាន និងទាញយកសៀវភៅនឹងបង្ហាញខាងក្រោម។</p><label class="fieldLabel">លេខកូដកម្ម៉ង់</label><input id="code" placeholder="ឧ. DS123456"><label class="fieldLabel">លេខទូរស័ព្ទ</label><input id="phone" inputmode="tel" placeholder="ឧ. 012 345 678">
 <button class="btn" onclick="lookup()">ពិនិត្យ / ទាញយក</button><div id="out"></div></div></div>`}
 async function lookup(){const res=await fetch('/api/orders/lookup',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:$('#code').value,phone:$('#phone').value})});
 const d=await res.json();$('#out').innerHTML=res.ok?`<p>ស្ថានភាព៖ <b>${d.order.status}</b> · $${d.order.total.toFixed(2)}${d.order.promoDiscount?' · 🎄 Christmas 25% -$'+d.order.promoDiscount.toFixed(2):''}${d.order.discount?' · 👑 VIP -$'+d.order.discount.toFixed(2):''} · VIP: ${d.vip.tier||'—'} (សរុបអនុម័ត $${d.vip.total.toFixed(2)})</p>
@@ -938,7 +1000,7 @@ async function uploadPreviews(id,input){const all=[...input.files],files=all.sli
  input.disabled=false;load()}
 function route(){const h=location.hash||'#/';pingVisit();window.scrollTo(0,0);
 if(h.startsWith('#/book/'))detail(h.slice(7));else if(h==='#/cart')cartPage();else if(h==='#/orders')ordersPage();
-else if(h==='#/vip')vipPage();else if(h==='#/admin')adminPage();else home()}
+else if(h==='#/how-to-buy')howToBuyPage();else if(h==='#/vip')vipPage();else if(h==='#/admin')adminPage();else home()}
 addEventListener('hashchange',route);load();
 
 /* --- PWA install --- */
