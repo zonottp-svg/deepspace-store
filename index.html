@@ -278,7 +278,9 @@ textarea:focus{border-color:#e8c766;box-shadow:0 0 0 3px #d4af3726}
 .createGrid input,.createGrid select{margin:3px 0 6px}
 .createWide{margin-top:4px}.createWide textarea{margin:3px 0 8px}
 .bookFields select{width:auto;max-width:230px;margin:3px 0 0;padding:9px 12px}
-@media(max-width:640px){.createGrid{grid-template-columns:1fr}.bookFields select{max-width:100%}}
+.bookFields .catCustom{width:230px;max-width:100%;margin:6px 0 0;padding:9px 12px}
+.createGrid .catCustom{margin:0 0 6px}
+@media(max-width:640px){.createGrid{grid-template-columns:1fr}.bookFields select,.bookFields .catCustom{max-width:100%;width:100%}}
 
 /* VIP page */
 .vipHero{text-align:center;padding:34px 22px;background:linear-gradient(160deg,#241a08,#100e0a 65%);border:1px solid var(--skin-accent,#d4af37);border-radius:24px;box-shadow:0 18px 40px #0007;margin:16px 0}
@@ -526,7 +528,17 @@ function dynCats(books){const seen=[];(books||CAT.books).forEach(b=>{const c=boo
 function catCount(c,books){return (books||CAT.books).filter(b=>bookCat(b)===c).length}
 function catOptions(selected,books){const opts=[...CATS];dynCats(books).forEach(c=>{if(!opts.includes(c))opts.push(c)});
  if(selected&&!opts.includes(selected))opts.push(selected);
- return opts.map(c=>`<option value="${esc(c)}"${c===selected?' selected':''}>${esc(c)}</option>`).join('')}
+ return opts.map(c=>`<option value="${esc(c)}"${c===selected?' selected':''}>${esc(c)}</option>`).join('')
+ +`<option value="__custom__">➕ ប្រភេទថ្មី (សរសេរខ្លួនឯង)…</option>`}
+// Custom categories: pick an existing category, or choose "➕ ប្រភេទថ្មី" and type
+// any name (e.g. ជីវិតប្រចាំថ្ងៃ). The server accepts any category string; once a
+// book uses it, chips/footer/Admin options pick it up automatically via dynCats.
+function catField(id,selected,books,showCustom){return `<select id="${id}" onchange="catCustomToggle('${id}')">${catOptions(selected,books)}</select><input id="${id}-custom" class="catCustom" maxlength="60" placeholder="ឬសរសេរប្រភេទថ្មី ឧ. ជីវិតប្រចាំថ្ងៃ" style="display:${showCustom?'block':'none'}" oninput="if(this.value.trim())document.getElementById('${id}').value='__custom__'">`}
+function catCustomToggle(id){const s=document.getElementById(id),t=document.getElementById(id+'-custom');if(!s||!t)return;
+ const on=s.value==='__custom__';t.style.display=on?'block':'none';if(on)t.focus()}
+function catValue(id){const s=document.getElementById(id);if(!s)return '';
+ if(s.value!=='__custom__')return s.value;
+ return document.getElementById(id+'-custom').value.trim().replace(/\s+/g,' ')}
 function setCat(c){CATF=c;home()}
 function goCat(c){CATF=c;if(location.hash&&location.hash!=='#/'){location.hash='#/'}else home();setTimeout(()=>document.getElementById('shelf')?.scrollIntoView({behavior:'smooth'}),60)}
 function scrollShelf(){document.getElementById('shelf')?.scrollIntoView({behavior:'smooth'})}
@@ -797,7 +809,7 @@ ${d.orders.map(o=>`<div class="orderRow"><div><span class="code">${o.code}</span
 <div class="createGrid">
 <div><label>ចំណងជើង *</label><input id="nb-title" placeholder="ចំណងជើងសៀវភៅ"></div>
 <div><label>អ្នកនិពន្ធ</label><input id="nb-author" value="Deep Space - លំហអារម្មណ៍"></div>
-<div><label>ប្រភេទ</label><select id="nb-cat">${catOptions(CATS[0],d.books)}</select></div>
+<div><label>ប្រភេទ</label>${catField('nb-cat',CATS[0],d.books,true)}</div>
 <div><label>ចំនួនទំព័រ</label><input id="nb-pages" type="number" min="0" placeholder="ឧ. 50"></div>
 <div><label>ចំនួនជំពូក</label><input id="nb-chapters" type="number" min="0" placeholder="ឧ. 4"></div>
 <div><label>តម្លៃ $ (ទុកទទេ = តាមទំព័រ)</label><input id="nb-price" type="number" step="0.01" min="0" placeholder="1.99 / 2.49 / 2.99"></div>
@@ -811,7 +823,7 @@ ${d.books.map(b=>`<div class="bookRow"${b.hidden?' style="opacity:.62"':''}>${b.
 <div><label>តម្លៃ $</label><input id="pr-${b.id}" type="number" step="0.01" value="${b.price}"></div>
 <div><label>ចំនួនទំព័រ</label><input id="pg-${b.id}" type="number" value="${b.pages||''}"></div>
 <div><label>ជំពូក</label><input id="ch-${b.id}" type="number" value="${b.chapters||''}"></div>
-<div><label>ប្រភេទ</label><select id="cat-${b.id}">${catOptions(bookCat(b),d.books)}</select></div>
+<div><label>ប្រភេទ</label>${catField('cat-'+b.id,bookCat(b),d.books,false)}</div>
 <label class="chk"><input type="checkbox" style="width:20px;height:20px;accent-color:#c9972f" id="pre-${b.id}" ${b.preorder?'checked':''}> Pre-Order កំពុងកែសម្រួល</label>
 <button class="btn sm" onclick="saveBook('${b.id}')">💾 Save</button><button class="btn sm ghost" onclick="copyBookLink('${b.id}',event)">🔗 កូពីលីង</button><button class="btn sm ghost" onclick="toggleBookHidden('${b.id}',${b.hidden?'false':'true'})">${b.hidden?'👁️ បង្ហាញវិញ':'🙈 លាក់សៀវភៅ'}</button><button class="btn sm danger" onclick="deleteBook('${b.id}')">🗑️ លុបសៀវភៅ</button></div>
 <div class="uploads">
@@ -850,11 +862,15 @@ const r=await fetch('/api/admin/settings',{method:'POST',headers:AH(),body:JSON.
 const d=await r.json().catch(()=>({}));if(!r.ok)return alert(d.error||'លុបមិនបាន');alert('លុប Token រួច');adminPage()}
 async function viewSlip(code){const r=await fetch('/api/admin/slip/'+code,{headers:{'x-admin-token':sessionStorage.adminToken}});const b=await r.blob();
 document.getElementById('slip-'+code).innerHTML=`<img src="${URL.createObjectURL(b)}">`}
-async function saveBook(id){const r=await fetch('/api/admin/books/'+id,{method:'POST',headers:AH(),body:JSON.stringify({price:+$('#pr-'+id).value,pages:+$('#pg-'+id).value||null,chapters:+$('#ch-'+id).value||null,category:$('#cat-'+id).value,preorder:$('#pre-'+id).checked})});
+async function saveBook(id){const category=catValue('cat-'+id);
+if(!category||category.length>60)return alert('សូមសរសេរឈ្មោះប្រភេទថ្មី (មិនលើស ៦០ តួ) ឬជ្រើសប្រភេទដែលមានស្រាប់');
+const r=await fetch('/api/admin/books/'+id,{method:'POST',headers:AH(),body:JSON.stringify({price:+$('#pr-'+id).value,pages:+$('#pg-'+id).value||null,chapters:+$('#ch-'+id).value||null,category,preorder:$('#pre-'+id).checked})});
 const d=await r.json().catch(()=>({}));if(!r.ok)return alert(d.error||'រក្សាទុកមិនបាន');alert('Saved ✅');load()}
 async function createBook(){const title=$('#nb-title').value.trim();if(!title)return alert('សូមបំពេញចំណងជើងសៀវភៅ');
+const category=catValue('nb-cat');
+if(!category||category.length>60)return alert('សូមសរសេរឈ្មោះប្រភេទថ្មី (មិនលើស ៦០ តួ) ឬជ្រើសប្រភេទដែលមានស្រាប់');
 const numOrNull=v=>v===''?null:+v;
-const r=await fetch('/api/admin/books-create',{method:'POST',headers:AH(),body:JSON.stringify({title,author:$('#nb-author').value.trim(),category:$('#nb-cat').value,pages:numOrNull($('#nb-pages').value),chapters:numOrNull($('#nb-chapters').value),price:numOrNull($('#nb-price').value),description:$('#nb-desc').value.trim()})});
+const r=await fetch('/api/admin/books-create',{method:'POST',headers:AH(),body:JSON.stringify({title,author:$('#nb-author').value.trim(),category,pages:numOrNull($('#nb-pages').value),chapters:numOrNull($('#nb-chapters').value),price:numOrNull($('#nb-price').value),description:$('#nb-desc').value.trim()})});
 const d=await r.json().catch(()=>({}));if(!r.ok)return alert(d.error||'បង្កើតមិនបាន');
 alert('បង្កើតសៀវភៅថ្មីរួច ✅ '+d.book.id+' · '+d.book.title+'\nUpload PDF/Cover នៅជួររបស់វាខាងក្រោម ទើបបើកលក់');load()}
 const fileDataUrl=f=>new Promise((r,j)=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.onerror=j;fr.readAsDataURL(f)});
