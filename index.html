@@ -600,7 +600,7 @@ $('#app').innerHTML=`<section class="hero"><div class="heroGrid"><div>
 ${spineShelfHTML()}
 <div class="trust"><div><b>📖 PDF, checked by hand</b><span class="muted">គ្រប់ក្បាលពិនិត្យមុនលក់ អានលើទូរស័ព្ទបាន</span></div>
 <div><b>🧾 Bakong KHQR</b><span class="muted">ស្កេនតាម ABA, ACLEDA, Wing ឬ Bakong app</span></div>
-<div><b>🎧 សៀវភៅមានសម្លេង</b><span class="muted">ស្ដាប់សាកល្បង ១ នាទី មុនសម្រេចទិញ</span></div>
+<div><b>🎧 សៀវភៅមានសម្លេង</b><span class="muted">ស្ដាប់សាកល្បង ៣ នាទី ពីកន្លែងសំខាន់ក្នុងសៀវភៅ មុនសម្រេចទិញ</span></div>
 <div><b>👑 VIP ឥតគិតថ្លៃ</b><span class="muted">Silver បញ្ចុះ 5% · Gold បញ្ចុះ 10%</span></div></div>
 <div class="wrap" id="shelf"><div class="shelfHead"><div><div class="eyebrow">Our shelf</div><h2>E-books on sale now (${list.length})</h2>
 <div class="muted">ចុចលើខូវើ ដើម្បីមើលព័ត៌មាន និងសាកអាន</div></div>
@@ -618,7 +618,7 @@ function aboutHTML(b){
  const chArr=Array.isArray(chRaw)?chRaw:(typeof chRaw==='string'&&chRaw.trim()?chRaw.split(/\n|;/).map(x=>x.trim()).filter(Boolean):[]);
  const hl=[];
  if((b.previews||[]).length)hl.push(`👀 សាកអានមុនទិញ — មានរូបសាកអាន ${b.previews.length} រូប ចុចមើលធំបាន`);
- if(b.hasAudio)hl.push('🎧 មានសម្លេងអានពេញសៀវភៅ — ស្ដាប់សាកល្បង ១ នាទីដំបូងបានឥតគិតថ្លៃ');
+ if(b.hasAudio)hl.push('🎧 មានសម្លេងអានពេញសៀវភៅ — ស្ដាប់សាកល្បង ៣ នាទី ពីកន្លែងសំខាន់ក្នុងសៀវភៅបានឥតគិតថ្លៃ');
  if(b.pages)hl.push(`📄 ${b.pages} ទំព័រ${b.chapters?` · ${b.chapters} ជំពូក`:''} ទម្រង់ PDF អានលើទូរស័ព្ទ និងកុំព្យូទ័របាន`);
  hl.push('💳 បង់តាម KHQR (ABA · ACLEDA · Wing) ផ្ញើ slip រួចទាញយកក្រោយយើងផ្ទៀងផ្ទាត់ (៧ព្រឹក–១០យប់)');
  hl.push('👑 VIP ឥតគិតថ្លៃ — Silver បញ្ចុះ 5% · Gold បញ្ចុះ 10% តាមលេខទូរស័ព្ទ');
@@ -643,7 +643,7 @@ $('#app').innerHTML=`<div class="wrap"><button class="btn ghost" onclick="go('#/
 ${promoOn()?'<span class="badge promo">🎄 Christmas -25%</span> ':''}${b.hasAudio?'<span class="badge">🎧 មានសម្លេង</span>':''}${b.preorder?'<span class="badge pre">Pre-Order កំពុងកែសម្រួល</span>':''}
 <h1>${esc(b.title)}</h1><p class="muted">${esc(b.author)} · ${b.pages?b.pages+' ទំព័រ · ':''}${b.chapters?b.chapters+' ជំពូក · ':''}PDF ខ្មែរ</p>
 ${b.description&&!/ទំព័រ.*PDF/.test(b.description)?`<p>${esc(b.description)}</p>`:''}<h2 class="price">${priceHTML(b.price)}</h2>${promoOn()?'<p class="promoNote">🎄 តម្លៃប្រូម៉ូសិនណូអែល — VIP បញ្ចុះបន្ថែមទៀតពេលកម្ម៉ង់</p>':''}
-${b.hasAudio&&b.audioReady?`<div class="panel audioPanel">🎧 ស្ដាប់សាកល្បង ១ នាទីដំបូង<br><audio controls src="/api/audio-preview/${b.id}"></audio></div>`:b.hasAudio?'<p class="muted">🎧 មានសម្លេង (audio import needed)</p>':''}
+${b.hasAudio&&b.audioReady?`<div class="panel audioPanel">🎧 ស្ដាប់សាកល្បង ៣ នាទី ពីកន្លែងសំខាន់ក្នុងសៀវភៅ<br><audio controls src="/api/audio-preview/${b.id}"></audio></div>`:b.hasAudio?'<p class="muted">🎧 មានសម្លេង (audio import needed)</p>':''}
 ${b.preorder?`<a class="btn" href="https://t.me/HR6866662" target="_blank">ចុះឈ្មោះ Pre-Order តាម Telegram</a><p class="muted">មិនទាន់បង់ប្រាក់ទេ</p>`
 :b.importNeeded?'<button class="btn" disabled>PDF ត្រូវនាំចូលសិន</button>'
 :`<button class="btn" onclick="addCart('${b.id}')">ដាក់ក្នុងកន្ត្រក</button> <button class="btn ghost" onclick="addCart('${b.id}');go('#/cart')">ទិញឥឡូវ</button>`}
@@ -807,7 +807,7 @@ ${d.books.map(b=>`<div class="bookRow"${b.hidden?' style="opacity:.62"':''}>${b.
 <button class="btn sm" onclick="saveBook('${b.id}')">💾 Save</button><button class="btn sm ghost" onclick="copyBookLink('${b.id}',event)">🔗 កូពីលីង</button><button class="btn sm ghost" onclick="toggleBookHidden('${b.id}',${b.hidden?'false':'true'})">${b.hidden?'👁️ បង្ហាញវិញ':'🙈 លាក់សៀវភៅ'}</button><button class="btn sm danger" onclick="deleteBook('${b.id}')">🗑️ លុបសៀវភៅ</button></div>
 <div class="uploads">
 <label>📄 PDF<input type="file" accept=".pdf" onchange="uploadBook('${b.id}','pdf',this)"></label>
-<label>🎧 Audio MP3<input type="file" accept=".mp3,.m4a,.wav,audio/*" onchange="uploadBook('${b.id}','audio',this)"></label>
+<label>🎧 Audio MP3 (preview ៣ នាទីពី 20% នៃសៀវភៅ · preview ចាស់ត្រូវ upload សម្លេងឡើងវិញ)<input type="file" accept=".mp3,.m4a,.wav,audio/*" onchange="uploadBook('${b.id}','audio',this)"></label>
 <label>🖼️ Cover<input type="file" accept="image/*" onchange="uploadBook('${b.id}','cover',this)"></label>
 <label>👀 រូបសាកអាន ដល់ ៥ រូប (ជំនួសឈុតចាស់ · ឥឡូវមាន ${((b.previewUrls||[]).filter(Boolean).length||(b.previews||[]).length)} រូប)<input type="file" accept="image/*" multiple onchange="uploadPreviews('${b.id}',this)"></label>
 </div></div></div>`).join('')}</div>`})}
@@ -849,15 +849,23 @@ const r=await fetch('/api/admin/books-create',{method:'POST',headers:AH(),body:J
 const d=await r.json().catch(()=>({}));if(!r.ok)return alert(d.error||'បង្កើតមិនបាន');
 alert('បង្កើតសៀវភៅថ្មីរួច ✅ '+d.book.id+' · '+d.book.title+'\nUpload PDF/Cover នៅជួររបស់វាខាងក្រោម ទើបបើកលក់');load()}
 const fileDataUrl=f=>new Promise((r,j)=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.onerror=j;fr.readAsDataURL(f)});
-// Auto-create the 1-minute preview in the browser so Deep never touches Supabase Storage:
-// decode the uploaded audio, render only the first 60s (mono 22050Hz), encode WAV.
+// Auto-create the 3-minute preview in the browser so Deep never touches Supabase Storage:
+// decode the uploaded audio, render 180s starting at 20% into the book (an important
+// middle section, not the intro), mono 22050Hz, encode WAV. Short books (<3min) preview
+// whole; books under ~3:45 start earlier so the slice still ends at the book's end.
+// NOTE: previews generated before this change stay 1 minute until the audio is re-uploaded.
 async function makePreviewBlob(f){
  const AC=window.AudioContext||window.webkitAudioContext;if(!AC)throw new Error('no WebAudio');
  const ctx=new AC();let decoded;
  try{decoded=await ctx.decodeAudioData(await f.arrayBuffer())}finally{ctx.close()}
- const dur=Math.min(60,decoded.duration),rate=22050;
+ const total=decoded.duration,dur=Math.min(180,total),rate=22050;
+ const startAt=Math.max(0,Math.min(total*0.20,total-dur));
  const off=new OfflineAudioContext(1,Math.ceil(rate*dur),rate);
- const src=off.createBufferSource();src.buffer=decoded;src.connect(off.destination);src.start(0);
+ const src=off.createBufferSource();src.buffer=decoded;
+ const gain=off.createGain(),fade=Math.min(0.6,dur/4); // gentle fade so the mid-book cut is not abrupt
+ gain.gain.setValueAtTime(0,0);gain.gain.linearRampToValueAtTime(1,fade);
+ gain.gain.setValueAtTime(1,Math.max(fade,dur-fade));gain.gain.linearRampToValueAtTime(0,dur);
+ src.connect(gain);gain.connect(off.destination);src.start(0,startAt,dur);
  const rendered=await off.startRendering(),ch=rendered.getChannelData(0);
  const buf=new ArrayBuffer(44+ch.length*2),v=new DataView(buf);
  const wstr=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};
@@ -887,8 +895,8 @@ async function uploadBook(id,kind,input){const f=input.files[0];if(!f)return;inp
  try{
   await directUpload(id,kind,f);
   if(kind==='audio'){
-   try{await directUpload(id,'preview',new File([await makePreviewBlob(f)],id+'-preview.wav',{type:'audio/wav'}));alert('Upload សម្លេង + សាកល្បង ១ នាទីរួច ✅')}
-   catch(e){alert('Upload សម្លេងរួច ✅ តែបង្កើតសាកល្បង ១ នាទីមិនបាន — ប្រើ fallback សិន')}
+   try{await directUpload(id,'preview',new File([await makePreviewBlob(f)],id+'-preview.wav',{type:'audio/wav'}));alert('Upload សម្លេង + សាកល្បង ៣ នាទីរួច ✅')}
+   catch(e){alert('Upload សម្លេងរួច ✅ តែបង្កើតសាកល្បង ៣ នាទីមិនបាន — ប្រើ fallback សិន')}
   }else alert('Upload រួច ✅');
  }catch(e){alert('បរាជ័យ ❌ '+(e.message||''))}
  input.disabled=false;load()}
