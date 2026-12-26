@@ -453,10 +453,17 @@ const salePrice=price=>money(price*(1-PROMO_RATE));
 function priceHTML(price,cls=''){if(!promoOn())return `<span class="${cls}">$${price.toFixed(2)}</span> <span class="muted">(${khr(price)})</span>`;
  const sp=salePrice(price);
  return `<span class="oldPrice">$${price.toFixed(2)}</span><span class="salePrice ${cls}">$${sp.toFixed(2)}</span> <span class="muted">(${khr(sp)})</span> <span class="promoNote">🎄 -25%</span>`}
+/* --- New Year bundle: 10 books = $9.99, ONLY 2026-12-27..31 PP (server decides; settings.bundle) --- */
+function bundleOn(){return!!(CAT.settings&&CAT.settings.bundle&&CAT.settings.bundle.active)}
+function bundleCalcUI(items){if(!bundleOn()||items.length<10)return{discount:0,extra:0};
+ const sorted=[...items].sort((a,b)=>b.price-a.price),top=sorted.slice(0,10),extra=sorted.slice(10);
+ const d=money(top.reduce((x,b)=>x+b.price,0)-9.99);return d>0?{discount:d,extra:extra.length}:{discount:0,extra:0}}
 function renderPromo(){const el=document.getElementById('promoBanner');if(!el)return;
- if(!promoOn()){el.className='';el.innerHTML='';return}
- el.className='show';
- el.innerHTML=`<div class="big">🎄 ប្រូម៉ូសិនបុណ្យណូអែល បញ្ចុះ 25% គ្រប់សៀវភៅ! 🎁</div><div class="sub">ថ្ងៃទី ២៥ ធ្នូ តែមួយថ្ងៃប៉ុណ្ណោះ · សមាជិក VIP បញ្ចុះបន្ថែមទៀត (Silver 5% · Gold 10%) លើតម្លៃក្រោយប្រូម៉ូសិន</div>`}
+ const parts=[];
+ if(promoOn())parts.push(`<div class="big">🎄 ប្រូម៉ូសិនបុណ្យណូអែល បញ្ចុះ 25% គ្រប់សៀវភៅ! 🎁</div><div class="sub">ថ្ងៃទី ២៥ ធ្នូ តែមួយថ្ងៃប៉ុណ្ណោះ · សមាជិក VIP បញ្ចុះបន្ថែមទៀត (Silver 5% · Gold 10%) លើតម្លៃក្រោយប្រូម៉ូសិន</div>`);
+ if(bundleOn())parts.push(`<div class="big">🎆 ប្រូម៉ូសិនឆ្នាំថ្មី៖ សៀវភៅ ១០ ក្បាល = $9.99! 🎉</div><div class="sub">ថ្ងៃទី ២៧–៣១ ធ្នូ ២០២៦ ប៉ុណ្ណោះ · ជ្រើសសៀវភៅណាក៏បាន ១០ ក្បាលក្នុងកន្ត្រក តម្លៃសរុប $9.99 · លើស ១០ ក្បាល ក្បាលលើសគិតតម្លៃធម្មតា · VIP បញ្ចុះបន្ថែមទៀត</div>`);
+ if(!parts.length){el.className='';el.innerHTML='';return}
+ el.className='show';el.innerHTML=parts.join('<hr style="border-color:#c9a22755;margin:10px 0">')}
 function go(h){location.hash=h}function openLightbox(src){const l=$('#lightbox');l.querySelector('img').src=src;l.classList.add('open')}function saveCart(){localStorage.cart=JSON.stringify(cart);$('#cartN').textContent=cart.length}
 
 /* --- Seasonal skins: auto by date in Asia/Phnom_Penh --- */
@@ -547,7 +554,7 @@ async function copyBookLink(id,ev){if(ev){ev.stopPropagation();ev.preventDefault
  else{const ta=document.createElement('textarea');ta.value=url;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.focus();ta.select();document.execCommand('copy');ta.remove()}
  showToast('កូពីលីងរួច ✅')}catch(e){prompt('កូពីលីងនេះ៖',url)}}
 function card(b){return `<div class="card" onclick="go('#/book/${b.id}')"><div class="coverWrap">${b.cover?`<img class="coverImg" loading="lazy" src="${b.cover}">`:'<div style="aspect-ratio:2/3;display:grid;place-items:center;font-size:54px">📖</div>'}<div class="badges">
-${promoOn()?'<span class="badge promo">🎄 -25%</span>':''}${b.hasAudio?'<span class="badge">🎧 មានសម្លេង</span>':''}${b.preorder?'<span class="badge pre">Pre-Order កំពុងកែសម្រួល</span>':''}${b.importNeeded?'<span class="badge pre">Import needed</span>':''}</div><button type="button" class="shareBtn" aria-label="កូពីលីងសៀវភៅ" title="កូពីលីង" onclick="copyBookLink('${b.id}',event)">🔗</button></div><div class="b">
+${promoOn()?'<span class="badge promo">🎄 -25%</span>':''}${bundleOn()&&!b.preorder&&!b.importNeeded?'<span class="badge promo">🎆 ១០=$9.99</span>':''}${b.hasAudio?'<span class="badge">🎧 មានសម្លេង</span>':''}${b.preorder?'<span class="badge pre">Pre-Order កំពុងកែសម្រួល</span>':''}${b.importNeeded?'<span class="badge pre">Import needed</span>':''}</div><button type="button" class="shareBtn" aria-label="កូពីលីងសៀវភៅ" title="កូពីលីង" onclick="copyBookLink('${b.id}',event)">🔗</button></div><div class="b">
 <div class="t">${esc(b.title)}</div><div class="muted">${b.pages?b.pages+' ទំព័រ · ':''}PDF ខ្មែរ${b.copiesSold!==undefined?' · លក់បាន '+b.copiesSold:''}</div>
 <div class="price">${priceHTML(b.price)}</div></div></div>`}
 const CATS=['អភិវឌ្ឍខ្លួន','អាជីវកម្ម & ហិរញ្ញវត្ថុ','ជំនាញ & ការគ្រប់គ្រងគំនិត','រឿងនិទាន','ភាសា','ប្រលោមលោក'];
@@ -722,9 +729,9 @@ function recommendedHTML(b){const pool=CAT.books.filter(x=>x.id!==b.id&&!x.preor
 function detail(id){const b=CAT.books.find(x=>x.id===id);if(!b)return home();
 $('#app').innerHTML=`<div class="wrap"><button class="btn ghost" onclick="go('#/')">← ធ្នើសៀវភៅ</button><div class="detail" style="margin-top:16px">
 <div class="coverBox">${b.cover?`<img class="cover" src="${b.cover}">`:''}</div><div>
-${promoOn()?'<span class="badge promo">🎄 Christmas -25%</span> ':''}${b.hasAudio?'<span class="badge">🎧 មានសម្លេង</span>':''}${b.preorder?'<span class="badge pre">Pre-Order កំពុងកែសម្រួល</span>':''}
+${promoOn()?'<span class="badge promo">🎄 Christmas -25%</span> ':''}${bundleOn()&&!b.preorder&&!b.importNeeded?'<span class="badge promo">🎆 ឆ្នាំថ្មី ១០ ក្បាល $9.99</span> ':''}${b.hasAudio?'<span class="badge">🎧 មានសម្លេង</span>':''}${b.preorder?'<span class="badge pre">Pre-Order កំពុងកែសម្រួល</span>':''}
 <h1>${esc(b.title)}</h1><p class="muted">${esc(b.author)} · ${b.pages?b.pages+' ទំព័រ · ':''}${b.chapters?b.chapters+' ជំពូក · ':''}PDF ខ្មែរ</p>
-${b.description&&!/ទំព័រ.*PDF|import-needed/.test(b.description)?`<p>${esc(b.description)}</p>`:''}<h2 class="price">${priceHTML(b.price)}</h2>${promoOn()?'<p class="promoNote">🎄 តម្លៃប្រូម៉ូសិនណូអែល — VIP បញ្ចុះបន្ថែមទៀតពេលកម្ម៉ង់</p>':''}
+${b.description&&!/ទំព័រ.*PDF|import-needed/.test(b.description)?`<p>${esc(b.description)}</p>`:''}<h2 class="price">${priceHTML(b.price)}</h2>${promoOn()?'<p class="promoNote">🎄 តម្លៃប្រូម៉ូសិនណូអែល — VIP បញ្ចុះបន្ថែមទៀតពេលកម្ម៉ង់</p>':''}${bundleOn()&&!b.preorder&&!b.importNeeded?'<p class="promoNote">🎆 ប្រូម៉ូសិនឆ្នាំថ្មី ២៧–៣១ ធ្នូ៖ ដាក់សៀវភៅ ១០ ក្បាលក្នុងកន្ត្រក តម្លៃសរុប $9.99 (លើស ១០ ក្បាលលើសគិតធម្មតា)</p>':''}
 ${b.hasAudio&&b.audioReady?`<div class="panel audioPanel">🎧 ស្ដាប់សាកល្បង ៣ នាទី ពីកន្លែងសំខាន់ក្នុងសៀវភៅ<br><audio controls src="/api/audio-preview/${b.id}"></audio></div>`:b.hasAudio?'<p class="muted">🎧 មានសម្លេង (audio import needed)</p>':''}
 ${b.preorder?`<a class="btn" href="https://t.me/HR6866662" target="_blank">ចុះឈ្មោះ Pre-Order តាម Telegram</a><p class="muted">មិនទាន់បង់ប្រាក់ទេ</p>`
 :b.importNeeded?'<button class="btn" disabled>PDF ត្រូវនាំចូលសិន</button>'
@@ -736,13 +743,16 @@ ${aboutHTML(b)}
 function addCart(id){if(!cart.includes(id))cart.push(id);saveCart();alert('ដាក់ក្នុងកន្ត្រករួច ✅')}
 function cartPage(){const items=cart.map(id=>CAT.books.find(b=>b.id===id)).filter(Boolean);
 const subtotal=money(items.reduce((s,b)=>s+b.price,0));
-const promoDiscount=promoOn()?money(subtotal*PROMO_RATE):0;
-const total=money(subtotal-promoDiscount);
+const bundle=bundleCalcUI(items),bundleDiscount=bundle.discount;
+const promoDiscount=promoOn()?money((subtotal-bundleDiscount)*PROMO_RATE):0;
+const total=money(subtotal-bundleDiscount-promoDiscount);
 $('#app').innerHTML=`<div class="wrap"><h1>🛒 កន្ត្រក / បង់ប្រាក់</h1><div class="checkSteps"><div class="checkStep"><span class="n">1</span><b>ពិនិត្យសៀវភៅ</b><p>មើលឈ្មោះ និងតម្លៃសរុបខាងក្រោម</p></div><div class="checkStep"><span class="n">2</span><b>ស្កេន KHQR</b><p>បង់តាមតម្លៃសរុប ហើយថត Slip ទុក</p></div><div class="checkStep"><span class="n">3</span><b>ដាក់ព័ត៌មាន + Slip</b><p>ឈ្មោះ លេខទូរស័ព្ទ និងរូប Slip</p></div><div class="checkStep"><span class="n">4</span><b>ផ្ញើកម្ម៉ង់</b><p>រក្សាលេខកូដ DS… សម្រាប់ទាញយក</p></div></div>${items.map(b=>`<div class="panel">${esc(b.title)} — <b class="price">${priceHTML(b.price)}</b> <button class="btn ghost" onclick="cart=cart.filter(x=>x!=='${b.id}');saveCart();cartPage()">ដកចេញ</button></div>`).join('')||'<p>កន្ត្រកទទេ</p>'}
 <div class="panel"><div class="cartLines">
 <div class="row"><span>តម្លៃដើមសរុប</span><b>$${subtotal.toFixed(2)} (${khr(subtotal)})</b></div>
+${bundleOn()&&items.length<10?`<div class="row"><span>🎆 ឆ្នាំថ្មី៖ មាន ${items.length}/១០ ក្បាល — ដាក់បន្ថែម ${10-items.length} ក្បាលទៀត សរុបតែ $9.99</span><b></b></div>`:''}
+${bundleDiscount?`<div class="row save"><span>🎆 New Year Bundle ១០ ក្បាល = $9.99${bundle.extra?' (លើស '+bundle.extra+' ក្បាលគិតធម្មតា)':''}</span><b>-$${bundleDiscount.toFixed(2)}</b></div>`:''}
 ${promoDiscount?`<div class="row save"><span>🎄 Christmas 25%</span><b>-$${promoDiscount.toFixed(2)}</b></div>`:''}
-<div class="row"><span>សរុបត្រូវបង់${promoDiscount?' (ក្រោយប្រូម៉ូសិន)':''}</span><b class="price">$${total.toFixed(2)} (${khr(total)})</b></div>
+<div class="row"><span>សរុបត្រូវបង់${promoDiscount||bundleDiscount?' (ក្រោយប្រូម៉ូសិន)':''}</span><b class="price">$${total.toFixed(2)} (${khr(total)})</b></div>
 </div><p class="muted">👑 VIP Silver/Gold បញ្ចុះតម្លៃបន្ថែមទៀតស្វ័យប្រវត្តិតាមលេខទូរស័ព្ទ${promoDiscount?' លើតម្លៃក្រោយប្រូម៉ូសិន':''} — តម្លៃចុងក្រោយបង្ហាញពេលផ្ញើកម្ម៉ង់រួច។ សូមបង់តាម KHQR តាមតម្លៃក្រោយបញ្ចុះ រួចភ្ជាប់ slip៖</p>
 <h2 style="color:#f0d27a">ជំហានទី ២៖ ស្កេន KHQR នេះដើម្បីបង់ប្រាក់</h2><img class="khqr" src="/api/khqr"><p class="muted" style="text-align:center">បើក ABA, ACLEDA, Wing ឬ Bakong → ស្កេន KHQR → បង់តាមតម្លៃសរុបខាងលើ → ថតរូប Slip ទុក</p><h2 style="color:#f0d27a">ជំហានទី ៣៖ ដាក់ព័ត៌មាន និងភ្ជាប់ Slip</h2><label class="fieldLabel">ឈ្មោះរបស់អ្នក</label><input id="name" placeholder="ឧ. សុខា"><label class="fieldLabel">លេខទូរស័ព្ទ (សម្រាប់ទាញយកសៀវភៅ និង VIP)</label><input id="phone" inputmode="tel" placeholder="ឧ. 012 345 678"><label class="slipBox">📎 ចុចទីនេះដើម្បីភ្ជាប់រូប Slip<small>ជ្រើសរូប Slip ដែលអ្នកថតទុកពីកម្មវិធីធនាគារ</small><input type="file" id="slip" accept="image/*"></label><h2 style="color:#f0d27a">ជំហានទី ៤៖ ផ្ញើការកម្ម៉ង់</h2><button class="btn" onclick="checkout()">✅ ផ្ញើការកម្ម៉ង់</button><p class="muted">ពេលផ្ញើរួច សូមរក្សាលេខកូដ DS… ទុក។ យើងផ្ទៀងផ្ទាត់ Slip ម៉ោង ៧ព្រឹក–១០យប់។</p><div id="msg"></div></div></div>`}
 async function checkout(){if(!cart.length)return alert('កន្ត្រកទទេ សូមជ្រើសសៀវភៅសិន');if(!$('#name').value.trim())return alert('សូមដាក់ឈ្មោះរបស់អ្នកសិន');if(!$('#phone').value.trim())return alert('សូមដាក់លេខទូរស័ព្ទសិន សម្រាប់ទាញយកសៀវភៅ');const f=$('#slip').files[0];if(!f)return alert('សូមចុចប្រអប់ «ភ្ជាប់រូប Slip» ហើយជ្រើសរូប Slip សិន');
@@ -751,13 +761,13 @@ const res=await fetch('/api/orders',{method:'POST',headers:{'Content-Type':'appl
 const d=await res.json();if(!res.ok)return alert(d.error);
 cart=[];saveCart();$('#app').innerHTML=`<div class="wrap"><div class="panel"><h1>✅ ទទួលការកម្ម៉ង់រួច</h1>
 <p>លេខកូដ៖ <b style="font-size:24px;color:#d4af37">${d.code}</b> · សរុប $${d.total.toFixed(2)}</p>
-${d.subtotal!==undefined?`<div class="cartLines"><div class="row"><span>តម្លៃដើម</span><b>$${d.subtotal.toFixed(2)}</b></div>${d.promoDiscount?`<div class="row save"><span>🎄 Christmas 25%</span><b>-$${d.promoDiscount.toFixed(2)}</b></div>`:''}${d.discount?`<div class="row save"><span>👑 VIP ${esc(d.vipTier||'')} បញ្ចុះបន្ថែម</span><b>-$${d.discount.toFixed(2)}</b></div>`:''}<div class="row"><span>សរុបត្រូវបង់</span><b class="price">$${d.total.toFixed(2)} (${khr(d.total)})</b></div></div>`:''}
+${d.subtotal!==undefined?`<div class="cartLines"><div class="row"><span>តម្លៃដើម</span><b>$${d.subtotal.toFixed(2)}</b></div>${d.bundleDiscount?`<div class="row save"><span>🎆 New Year Bundle ១០ ក្បាល $9.99</span><b>-$${d.bundleDiscount.toFixed(2)}</b></div>`:''}${d.promoDiscount?`<div class="row save"><span>🎄 Christmas 25%</span><b>-$${d.promoDiscount.toFixed(2)}</b></div>`:''}${d.discount?`<div class="row save"><span>👑 VIP ${esc(d.vipTier||'')} បញ្ចុះបន្ថែម</span><b>-$${d.discount.toFixed(2)}</b></div>`:''}<div class="row"><span>សរុបត្រូវបង់</span><b class="price">$${d.total.toFixed(2)} (${khr(d.total)})</b></div></div>`:''}
 <p>⚠️ រក្សាលេខកូដនេះទុក! យើងពិនិត្យ slip ៧ព្រឹក–១០យប់ រួចចូល «ពិនិត្យការកម្ម៉ង់» ដោយលេខកូដ + ទូរស័ព្ទ ដើម្បី download។</p>
 <button class="btn" onclick="go('#/orders')">ពិនិត្យការកម្ម៉ង់ / ទាញយកសៀវភៅ</button></div></div>`}
 function ordersPage(){$('#app').innerHTML=`<div class="wrap"><h1>ពិនិត្យការកម្ម៉ង់ / ទាញយកសៀវភៅ</h1><div class="panel"><p>ដាក់ <b>លេខកូដកម្ម៉ង់ DS…</b> និង <b>លេខទូរស័ព្ទ</b> ដែលអ្នកបានប្រើពេលកម្ម៉ង់។ បើអនុម័តរួច ប៊ូតុងអាន និងទាញយកសៀវភៅនឹងបង្ហាញខាងក្រោម។</p><label class="fieldLabel">លេខកូដកម្ម៉ង់</label><input id="code" placeholder="ឧ. DS123456"><label class="fieldLabel">លេខទូរស័ព្ទ</label><input id="phone" inputmode="tel" placeholder="ឧ. 012 345 678">
 <button class="btn" onclick="lookup()">ពិនិត្យ / ទាញយក</button><div id="out"></div></div></div>`}
 async function lookup(){const res=await fetch('/api/orders/lookup',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:$('#code').value,phone:$('#phone').value})});
-const d=await res.json();$('#out').innerHTML=res.ok?`<p>ស្ថានភាព៖ <b>${d.order.status}</b> · $${d.order.total.toFixed(2)}${d.order.promoDiscount?' · 🎄 Christmas 25% -$'+d.order.promoDiscount.toFixed(2):''}${d.order.discount?' · 👑 VIP -$'+d.order.discount.toFixed(2):''} · VIP: ${d.vip.tier||'—'} (សរុបអនុម័ត $${d.vip.total.toFixed(2)})</p>
+const d=await res.json();$('#out').innerHTML=res.ok?`<p>ស្ថានភាព៖ <b>${d.order.status}</b> · $${d.order.total.toFixed(2)}${d.order.bundleDiscount?' · 🎆 Bundle ១០ ក្បាល $9.99 -$'+d.order.bundleDiscount.toFixed(2):''}${d.order.promoDiscount?' · 🎄 Christmas 25% -$'+d.order.promoDiscount.toFixed(2):''}${d.order.discount?' · 👑 VIP -$'+d.order.discount.toFixed(2):''} · VIP: ${d.vip.tier||'—'} (សរុបអនុម័ត $${d.vip.total.toFixed(2)})</p>
 ${d.order.items.map(i=>`<div>${esc(i.title)}</div>`).join('')}
 ${(window._dlLinks=d.links).map((l,ix)=>`<p>${l.type==='pdf'?`<button class="btn" onclick="openReader(${ix})">📖 អានសៀវភៅ ${esc(l.title)}</button> `:''}<a class="btn ghost" href="${l.url}">⬇ Download ${esc(l.title)} (${l.type.toUpperCase()})</a></p>`).join('')||'<p class="muted">រង់ចាំការអនុម័ត slip សិន</p>'}`:'<p>'+esc(d.error)+'</p>'}
 function vipPage(){$('#app').innerHTML=`<div class="wrap">
@@ -844,6 +854,7 @@ $('#app').innerHTML=`<div class="wrap"><div class="adminHead"><h1 class="pageTit
 <div class="panel settingsCard"><b style="color:#f0d27a">⚙️ ការកំណត់</b>
 <label class="switch"><input type="checkbox" ${d.settings.showCopiesSold?'checked':''} onchange="toggleSold(this.checked)"> បង្ហាញចំនួនលក់បាន (Show copies sold)</label>
 <label class="switch"><input type="checkbox" ${d.settings.promo25?'checked':''} onchange="togglePromo(this.checked)"> 🎄 ប្រូម៉ូសិនណូអែល 25% (បើកដោយដៃសម្រាប់សាកល្បង — ថ្ងៃ ២៥ ធ្នូ បើកស្វ័យប្រវត្តិ${d.settings.promoActive?' · ឥឡូវកំពុងដំណើរការ ✅':''})</label>
+<label class="switch"><input type="checkbox" ${d.settings.bundlePreview?'checked':''} onchange="toggleBundle(this.checked)"> 🎆 New Year Bundle ១០ ក្បាល $9.99 (បើកដោយដៃសម្រាប់សាកល្បង — ថ្ងៃ ២៧–៣១ ធ្នូ ២០២៦ បើកស្វ័យប្រវត្តិ${d.settings.bundleActive?' · ឥឡូវកំពុងដំណើរការ ✅':''})</label>
 <div class="tgFields">
 <div><label>✈️ Telegram Bot Token ${d.settings.telegramTokenSet?'· ✅ បានកំណត់រួច':'· ❌ មិនទាន់កំណត់'}</label>
 <input type="password" id="tg-token" autocomplete="off" placeholder="${d.settings.telegramTokenSet?'•••••••• (ទុកទទេ = រក្សាដដែល)':'ឧ. 123456789:AA... ពី @BotFather'}"></div>
@@ -857,7 +868,7 @@ ${d.settings.telegramTokenSet?'<button class="btn danger sm" onclick="clearTeleg
 <h2 class="secTitle">កម្ម៉ង់ · Orders (${d.orders.length})</h2>
 ${d.orders.map(o=>`<div class="orderRow"><div><span class="code">${o.code}</span><span class="pill ${o.status}">${o.status==='pending'?'រង់ចាំពិនិត្យ':o.status==='approved'?'អនុម័តរួច':'បដិសេធ'}</span>
 <div class="who">👤 ${esc(o.name)} · 📱 ${esc(o.phone)}</div>
-<div class="items">${o.items.map(i=>'📖 '+esc(i.title)).join('<br>')}${o.promoDiscount?'<br>🎄 Christmas 25%: -$'+o.promoDiscount.toFixed(2)+' (ដើម $'+(o.subtotal||0).toFixed(2)+')':''}${o.discount?'<br>👑 VIP '+(o.vipTier||'')+': -$'+o.discount.toFixed(2):''}</div></div>
+<div class="items">${o.items.map(i=>'📖 '+esc(i.title)).join('<br>')}${o.bundleDiscount?'<br>🎆 New Year Bundle ១០ ក្បាល $9.99: -$'+o.bundleDiscount.toFixed(2)+' (ដើម $'+(o.subtotal||0).toFixed(2)+')':''}${o.promoDiscount?'<br>🎄 Christmas 25%: -$'+o.promoDiscount.toFixed(2)+' (ដើម $'+(o.subtotal||0).toFixed(2)+')':''}${o.discount?'<br>👑 VIP '+(o.vipTier||'')+': -$'+o.discount.toFixed(2):''}</div></div>
 <div><div class="total">$${o.total.toFixed(2)}</div>
 <div class="orderBtns" style="margin-top:10px"><button class="btn ghost sm" onclick="viewSlip('${o.code}')">🧾 មើល slip</button>
 <button class="btn sm" onclick="setStatus('${o.code}','approved')">✅ Approve</button>
@@ -917,6 +928,9 @@ async function toggleSold(v){await fetch('/api/admin/settings',{method:'POST',he
 async function togglePromo(v){const r=await fetch('/api/admin/settings',{method:'POST',headers:AH(),body:JSON.stringify({promo25:v})});
 const d=await r.json().catch(()=>({}));if(!r.ok)return alert(d.error||'រក្សាទុកមិនបាន');
 alert(v?'🎄 បើកប្រូម៉ូសិនណូអែល 25% រួច — តម្លៃគ្រប់សៀវភៅបញ្ចុះភ្លាម':'បិទប្រូម៉ូសិនដោយដៃរួច (ថ្ងៃ ២៥ ធ្នូ នៅបើកស្វ័យប្រវត្តិ)');load()}
+async function toggleBundle(v){const r=await fetch('/api/admin/settings',{method:'POST',headers:AH(),body:JSON.stringify({bundlePreview:v})});
+const d=await r.json().catch(()=>({}));if(!r.ok)return alert(d.error||'រក្សាទុកមិនបាន');
+alert(v?'🎆 បើក New Year Bundle សាកល្បងរួច — ១០ ក្បាល $9.99':'បិទ Bundle សាកល្បងរួច (ថ្ងៃ ២៧–៣១ ធ្នូ ២០២៦ នៅបើកស្វ័យប្រវត្តិ)');load()}
 async function saveTelegram(silent){const r=await fetch('/api/admin/settings',{method:'POST',headers:AH(),body:JSON.stringify({telegramBotToken:$('#tg-token').value,telegramChatId:$('#tg-chat').value})});
 const d=await r.json().catch(()=>({}));if(!r.ok){alert(d.error||'រក្សាទុកមិនបាន');return false}
 if(!silent){alert('រក្សាទុក Telegram រួច ✅');adminPage()}return true}
