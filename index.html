@@ -887,7 +887,7 @@ ${d.books.map(b=>`<div class="bookRow"${b.hidden?' style="opacity:.62"':''}>${b.
 <div><label>ប្រភេទ</label>${catField('cat-'+b.id,bookCat(b),d.books,false)}</div>
 <div class="bookDesc"><label>ការពិពណ៌នា</label><textarea id="desc-${b.id}" placeholder="សរសេរអំពីសៀវភៅនេះ…">${esc(b.description||'')}</textarea></div>
 <label class="chk"><input type="checkbox" style="width:20px;height:20px;accent-color:#c9972f" id="pre-${b.id}" ${b.preorder?'checked':''}> Pre-Order កំពុងកែសម្រួល</label>
-<button class="btn sm" onclick="saveBook('${b.id}')">💾 Save</button><button class="btn sm ghost" onclick="copyBookLink('${b.id}',event)">🔗 កូពីលីង</button><button class="btn sm ghost" onclick="toggleBookHidden('${b.id}',${b.hidden?'false':'true'})">${b.hidden?'👁️ បង្ហាញវិញ':'🙈 លាក់សៀវភៅ'}</button><button class="btn sm danger" onclick="deleteBook('${b.id}')">🗑️ លុបសៀវភៅ</button></div>
+<button class="btn sm" onclick="saveBook('${b.id}')">💾 Save</button><button class="btn sm ghost" onclick="copyBookLink('${b.id}',event)">🔗 កូពីលីង</button><button class="btn sm ghost" onclick="toggleBookHidden('${b.id}',${b.hidden?'false':'true'})">${b.hidden?'👁️ បង្ហាញវិញ':'🙈 លាក់សៀវភៅ'}</button>${b.hasAudio?`<button class="btn sm danger" onclick="removeBookAudio('${b.id}')">🔇 ដកសម្លេងចេញ</button>`:''}<button class="btn sm danger" onclick="deleteBook('${b.id}')">🗑️ លុបសៀវភៅ</button></div>
 <div class="uploads">
 <label>📄 PDF<input type="file" accept=".pdf" onchange="uploadBook('${b.id}','pdf',this)"></label>
 <label>🎧 Audio MP3 (preview ៣ នាទីពី 20% នៃសៀវភៅ · preview ចាស់ត្រូវ upload សម្លេងឡើងវិញ)<input type="file" accept=".mp3,.m4a,.wav,audio/*" onchange="uploadBook('${b.id}','audio',this)"></label>
@@ -905,6 +905,10 @@ const d=await r.json().catch(()=>({}));if(!r.ok)return alert(d.error||'លុប
 async function toggleBookHidden(id,hidden){const r=await fetch('/api/admin/book-visibility',{method:'POST',headers:AH(),body:JSON.stringify({id,hidden})});
 const d=await r.json().catch(()=>({}));if(!r.ok)return alert(d.error||'រក្សាទុកមិនបាន');
 alert(hidden?'🙈 លាក់សៀវភៅរួច — មិនចេញលើធ្នើ ស្វែងរក និងលីងសាធារណៈទេ':'👁️ បង្ហាញសៀវភៅវិញរួច');load()}
+async function removeBookAudio(id){const b=(window._adminBooks||[]).find(x=>x.id===id);
+if(!await askConfirm('ដកសម្លេងចេញពីសៀវភៅ «'+esc(b?b.title:id)+'» មែនទេ?<br>សម្លេងពេញ និងសម្លេងសាកល្បងនឹងត្រូវលុប អ្នកទិញរួចទាញយកសម្លេងលែងបាន។ PDF នៅដដែល។'))return;
+const r=await fetch('/api/admin/book-audio-remove',{method:'POST',headers:AH(),body:JSON.stringify({id})});
+const d=await r.json().catch(()=>({}));if(!r.ok)return alert(d.error||'ដកសម្លេងមិនបាន');alert('ដកសម្លេងចេញរួច 🔇');load()}
 async function deleteBook(id){const b=(window._adminBooks||[]).find(x=>x.id===id);
 if(!await askConfirm('លុបសៀវភៅ «'+esc(b?b.title:id)+'» មែនទេ?<br>លុបហើយយកវិញមិនបានទេ ហើយអ្នកទិញរួចនឹងទាញយកសៀវភៅនេះលែងបាន។<br>បើគ្រាន់តែមិនចង់បង្ហាញ ប្រើ «🙈 លាក់សៀវភៅ» វិញ។'))return;
 const r=await fetch('/api/admin/book-delete',{method:'POST',headers:AH(),body:JSON.stringify({id})});
