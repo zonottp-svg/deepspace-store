@@ -414,6 +414,7 @@ background:linear-gradient(90deg,transparent,rgba(70,45,8,.28) 38%,rgba(40,24,2,
 .insideCover{font-size:14px;padding:8px}.readerFoot button{padding:10px 16px}}
 @media(max-width:819px) and (orientation:portrait){.rotateHint{display:block}}
 @media(max-height:500px) and (orientation:landscape){.readerStage{padding:10px 12px 14px}.readerBar{padding:6px 10px}.readerBar button{padding:6px 10px}.readerFoot{padding:6px}.readerFoot button{padding:8px 18px}}
+.recBooks{margin:36px 0 10px}.recBooks h2{color:#f0d27a;margin-bottom:4px}.recBooks .grid{margin-top:16px}
 </style></head><body><div id="skinBanner" role="banner"></div><div id="promoBanner" role="banner"></div><canvas id="skinFx" aria-hidden="true"></canvas>
 <header><div class="logo" onclick="go('#/')">📚 បណ្ណាគារ លំហអារម្មណ៍</div><span class="muted">Khmer E-Book Store</span><div class="sp"></div>
 <button class="btn ghost" id="installBtn" onclick="installApp()">📲 ដាក់លើអេក្រង់</button>
@@ -714,6 +715,10 @@ ${chArr.length?`<h3>📑 មាតិកា / ជំពូក</h3><ol class="chL
 <h3>ℹ️ ព័ត៌មានសៀវភៅ</h3><div class="metaGrid">${meta.map(m=>`<div class="m"><span class="k">${esc(m[0])}</span><span class="v">${esc(m[1])}</span></div>`).join('')}</div>
 </section>`}
 
+function recommendedHTML(b){const pool=CAT.books.filter(x=>x.id!==b.id&&!x.preorder&&!x.importNeeded&&x.cover);
+ const same=pool.filter(x=>bookCat(x)===bookCat(b)),voiced=pool.filter(x=>x.hasAudio&&bookCat(x)!==bookCat(b)),rest=pool.filter(x=>bookCat(x)!==bookCat(b)&&!x.hasAudio);
+ const picks=[...same,...voiced,...rest].slice(0,8);if(!picks.length)return'';
+ return `<section class="recBooks"><h2>📚 សៀវភៅណែនាំសម្រាប់អ្នក</h2><p class="muted">សៀវភៅប្រភេទ «${esc(bookCat(b))}» និងសៀវភៅមានសម្លេងដែលអ្នកអាចចូលចិត្ត — ចុចលើខូវើដើម្បីមើលលម្អិត</p><div class="grid">${picks.map(card).join('')}</div></section>`}
 function detail(id){const b=CAT.books.find(x=>x.id===id);if(!b)return home();
 $('#app').innerHTML=`<div class="wrap"><button class="btn ghost" onclick="go('#/')">← ធ្នើសៀវភៅ</button><div class="detail" style="margin-top:16px">
 <div class="coverBox">${b.cover?`<img class="cover" src="${b.cover}">`:''}</div><div>
@@ -727,7 +732,7 @@ ${b.preorder?`<a class="btn" href="https://t.me/HR6866662" target="_blank">ច�
 ${!b.preorder&&!b.importNeeded?buyMiniHTML():''}${(b.previews||[]).length?`<button class="btn" onclick="openDemoReader('${b.id}')">📖 សាកអានបង្វិលទំព័រ</button> `:''}<button class="btn ghost" onclick="copyBookLink('${b.id}',event)">🔗 កូពីលីងសៀវភៅ</button>
 ${aboutHTML(b)}
 <h3>សាកអាន</h3><div class="prev">${(b.previews||[]).map(p=>`<img src="${p}" onclick="openLightbox('${p}')">`).join('')||'<span class="muted">មិនទាន់មានរូបសាកអាន</span>'}</div>
-</div></div></div>`}
+</div></div>${recommendedHTML(b)}</div>${footerHTML()}`}
 function addCart(id){if(!cart.includes(id))cart.push(id);saveCart();alert('ដាក់ក្នុងកន្ត្រករួច ✅')}
 function cartPage(){const items=cart.map(id=>CAT.books.find(b=>b.id===id)).filter(Boolean);
 const subtotal=money(items.reduce((s,b)=>s+b.price,0));
