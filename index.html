@@ -474,6 +474,11 @@ function parseCartKey(k){const i=String(k).lastIndexOf(':');return i>0?{id:Strin
 function cartItems(){return cart.map(k=>{const{id,format}=parseCartKey(k);const b=CAT.books.find(x=>x.id===id);
  if(!b)return null;const fmt=format==='audio'&&b.hasAudio?'audio':'pdf';
  return{key:cartKey(id,fmt),b,format:fmt,price:variantPrice(b,fmt)}}).filter(Boolean)}
+function fmtDT(iso){if(!iso)return'';try{return new Date(iso).toLocaleString('km-KH',{timeZone:'Asia/Phnom_Penh',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}catch(e){return iso}}
+function dlStatusHTML(o){if(o.status!=='approved')return'';
+ const ds=o.downloads||[];
+ if(!ds.length)return'<br><span class="pill pre">⏳ មិនទាន់ទាញយក</span>';
+ return '<br><span class="pill approved">✅ ទាញយករួច</span>'+ds.map(d=>'<br><span class="muted">⬇️ '+esc(d.title||d.bookId)+' ('+(d.type==='audio'?'🎧 MP3':'PDF')+') · '+(d.downloadCount?'ទាញយក '+d.downloadCount+' ដង':'')+(d.downloadCount&&d.readCount?' · ':'')+(d.readCount?'បើកអាន '+d.readCount+' ដង':'')+' · ចុងក្រោយ '+fmtDT(d.lastAt)+'</span>').join('')}
 function selectedFmt(id){const el=document.querySelector('input[name="fmt-'+id+'"]:checked');return el?el.value:'pdf'}
 function fmtChanged(id){const b=CAT.books.find(x=>x.id===id);if(!b)return;
  const el=document.getElementById('detailPrice');if(el)el.innerHTML=priceHTML(variantPrice(b,selectedFmt(id)))}
@@ -803,7 +808,7 @@ function ordersPage(){$('#app').innerHTML=`<div class="wrap"><h1>ពិនិត
 <button class="btn" onclick="lookup()">ពិនិត្យ / ទាញយក</button><div id="out"></div></div></div>`}
 async function lookup(){const res=await fetch('/api/orders/lookup',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:$('#code').value,phone:$('#phone').value})});
 const d=await res.json();$('#out').innerHTML=res.ok?`<p>ស្ថានភាព៖ <b>${d.order.status}</b> · $${d.order.total.toFixed(2)}${d.order.bundleDiscount?' · 🎆 Bundle ១០ ក្បាល $9.99 -$'+d.order.bundleDiscount.toFixed(2):''}${d.order.promoDiscount?' · 🎄 Christmas 25% -$'+d.order.promoDiscount.toFixed(2):''}${d.order.discount?' · 👑 VIP -$'+d.order.discount.toFixed(2):''} · VIP: ${d.vip.tier||'—'} (សរុបអនុម័ត $${d.vip.total.toFixed(2)})</p>
-${d.order.items.map(i=>`<div>📖 ${esc(i.title)} <span class="muted">${i.format?fmtLabel(i.format):''}</span></div>`).join('')}
+${d.order.items.map(i=>`<div>📖 ${esc(i.title)} <span class="muted">${i.format?fmtLabel(i.format):''}</span></div>`).join('')}${(d.order.downloads||[]).length?`<p class="muted">⬇️ អ្នកបានទាញយក/បើកអានរួច៖ ${d.order.downloads.map(x=>esc(x.title||x.bookId)+' ('+(x.type==='audio'?'MP3':'PDF')+')').join(' · ')}</p>`:''}
 ${(window._dlLinks=d.links).map((l,ix)=>`<p>${l.type==='pdf'?`<button class="btn" onclick="openReader(${ix})">📖 អានសៀវភៅ ${esc(l.title)}</button> `:''}<a class="btn ghost" href="${l.url}">⬇ Download ${esc(l.title)} (${l.type.toUpperCase()})</a></p>`).join('')||'<p class="muted">រង់ចាំការអនុម័ត slip សិន</p>'}`:'<p>'+esc(d.error)+'</p>'}
 function vipPage(){$('#app').innerHTML=`<div class="wrap">
 <div class="vipHero"><div class="crown">👑</div><h1>សមាជិក VIP</h1>
@@ -900,10 +905,10 @@ $('#app').innerHTML=`<div class="wrap"><div class="adminHead"><h1 class="pageTit
 <div class="tgBtns"><button class="btn sm" onclick="saveTelegram()">💾 រក្សាទុក Telegram</button>
 <button class="btn ghost sm" onclick="testTelegram()">✈️ សាកផ្ញើសារ Test</button>
 ${d.settings.telegramTokenSet?'<button class="btn danger sm" onclick="clearTelegramToken()">លុប Token</button>':''}</div></div>
-<h2 class="secTitle">កម្ម៉ង់ · Orders (${d.orders.length})</h2>
+<h2 class="secTitle">កម្ម៉ង់ · Orders (${d.orders.length})</h2><p class="muted">⬇️ ការតាមដានការទាញយកចាប់ពីថ្ងៃ ២៩ ធ្នូ ២០២៦ — កម្ម៉ង់ចាស់ដែលគេទាញយកមុនថ្ងៃនេះ អាចបង្ហាញថា «មិនទាន់ទាញយក» ទោះគេយករួចក៏ដោយ។</p>
 ${d.orders.map(o=>`<div class="orderRow"><div><span class="code">${o.code}</span><span class="pill ${o.status}">${o.status==='pending'?'រង់ចាំពិនិត្យ':o.status==='approved'?'អនុម័តរួច':'បដិសេធ'}</span>
 <div class="who">👤 ${esc(o.name)} · 📱 ${esc(o.phone)}</div>
-<div class="items">${o.items.map(i=>'📖 '+esc(i.title)+(i.format?' <span class="muted">('+fmtLabel(i.format)+' $'+(+i.price).toFixed(2)+')</span>':'')).join('<br>')}${o.bundleDiscount?'<br>🎆 New Year Bundle ១០ ក្បាល $9.99: -$'+o.bundleDiscount.toFixed(2)+' (ដើម $'+(o.subtotal||0).toFixed(2)+')':''}${o.promoDiscount?'<br>🎄 Christmas 25%: -$'+o.promoDiscount.toFixed(2)+' (ដើម $'+(o.subtotal||0).toFixed(2)+')':''}${o.discount?'<br>👑 VIP '+(o.vipTier||'')+': -$'+o.discount.toFixed(2):''}</div></div>
+<div class="items">${o.items.map(i=>'📖 '+esc(i.title)+(i.format?' <span class="muted">('+fmtLabel(i.format)+' $'+(+i.price).toFixed(2)+')</span>':'')).join('<br>')}${o.bundleDiscount?'<br>🎆 New Year Bundle ១០ ក្បាល $9.99: -$'+o.bundleDiscount.toFixed(2)+' (ដើម $'+(o.subtotal||0).toFixed(2)+')':''}${o.promoDiscount?'<br>🎄 Christmas 25%: -$'+o.promoDiscount.toFixed(2)+' (ដើម $'+(o.subtotal||0).toFixed(2)+')':''}${o.discount?'<br>👑 VIP '+(o.vipTier||'')+': -$'+o.discount.toFixed(2):''}${dlStatusHTML(o)}</div></div>
 <div><div class="total">$${o.total.toFixed(2)}</div>
 <div class="orderBtns" style="margin-top:10px"><button class="btn ghost sm" onclick="viewSlip('${o.code}')">🧾 មើល slip</button>
 <button class="btn sm" onclick="setStatus('${o.code}','approved')">✅ Approve</button>
@@ -1203,7 +1208,7 @@ renderSeq:_reader.renderSeq,renderChain:_reader.renderChain,tasks:{},pendingRend
 resetReaderLeaves(); /* page 1 (cover) goes right, left stays generic cream */
 $('#readerTitle').textContent='📖 '+l.title;$('#readerModal').classList.add('open');document.body.style.overflow='hidden';
 $('#bookWrap').style.display='none';const msg=$('#readerMsg');msg.style.display='block';msg.textContent='កំពុងបើកសៀវភៅ…';readerSync();
-try{await loadPdfJs();const r=await fetch(l.url);if(!r.ok)throw new Error(r.status);
+try{await loadPdfJs();const r=await fetch(l.url+'&via=reader');if(!r.ok)throw new Error(r.status);
 const data=await r.arrayBuffer();if(session!==_reader.session)return;
 const doc=await pdfjsLib.getDocument({data}).promise;
 if(session!==_reader.session){doc.destroy();return} /* a newer book opened meanwhile */
