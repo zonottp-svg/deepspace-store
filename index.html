@@ -217,10 +217,11 @@ footer{padding-bottom:110px}
 .spineHead{position:relative;text-align:center;margin-bottom:2px}
 .spineHead .eyebrow{color:#e8c766}
 .spineHead h2{font-family:Moul,serif;font-weight:400;font-size:clamp(20px,3vw,30px);margin:4px 0 0;color:#fff3d6;text-shadow:0 4px 22px #000}
-.spineScroll{position:relative;height:280px;overflow:hidden;padding:18px 0 0}
+.spineScroll{position:relative;padding:14px 0 0}
+.spineScroll+.spinePlank{margin-bottom:6px}
 .spineScroll::-webkit-scrollbar{height:6px}.spineScroll::-webkit-scrollbar-thumb{background:#c9972f66;border-radius:99px}
-.spineRow{display:flex;align-items:flex-end;flex-wrap:nowrap;gap:0;width:100%;height:262px;padding:0}
-.spine{position:relative;flex:1 1 0;min-width:0;height:var(--h);max-height:262px;margin:0;padding:0;border:0;cursor:pointer;
+.spineRow{display:flex;align-items:flex-end;flex-wrap:nowrap;gap:3px;width:100%;height:222px;padding:0 2px}
+.spine{position:relative;flex:1 1 0;min-width:0;height:calc(var(--h) * .88);max-height:222px;border-radius:3px 3px 0 0;margin:0;padding:0;border:0;cursor:pointer;
  border-radius:2px 2px 0 0;overflow:hidden;background:#3a2412;
  transform:translate3d(0,0,0);transform-origin:bottom center;will-change:transform;backface-visibility:hidden;
  box-shadow:inset 2px 0 3px rgba(0,0,0,.45),inset -1px 0 0 rgba(232,199,102,.55),inset -3px 0 4px rgba(0,0,0,.35);
@@ -267,9 +268,9 @@ footer{padding-bottom:110px}
 @media(max-width:760px){
  .spineShelf{padding:0 8px;margin-top:18px}
  .spineCabinet{border-radius:20px;padding-top:24px}
- .spine{flex:0 0 34px;height:calc(var(--h) * .92);max-height:242px}
- .spineRow{display:flex;flex-wrap:nowrap;width:max-content;min-width:100%;height:242px;justify-content:flex-start;padding:0}
- .spineScroll{height:258px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
+ .spine{flex:0 0 42px;height:calc(var(--h) * .82);max-height:205px}
+ .spineRow{display:flex;flex-wrap:nowrap;width:max-content;min-width:100%;height:205px;justify-content:flex-start;padding:0 2px}
+ .spineScroll{overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;padding-top:12px}
  .spineScroll{scroll-padding:0 40vw}
  .spineCaption{font-size:13.5px}
 }
@@ -650,9 +651,8 @@ function spineHTML(b,i){const n=b.num||(+(String(b.id).match(/\d+/)||[i+1])[0]);
 function spineShelfHTML(){if(!CAT.books.length)return'';
  return `<section class="spineShelf" aria-label="ធ្នើសៀវភៅ"><div class="spineCabinet">
  <div class="spineHead"><div class="eyebrow">✦ The Spine Shelf ✦</div><h2>ធ្នើសៀវភៅទាំង ${CAT.books.length} ក្បាល</h2></div>
- <div class="spineScroll" onscroll="spineLeave(true)"><div class="spineRow">${CAT.books.map(spineHTML).join('')}</div></div>
- <div class="spinePlank"></div>
- <div class="spineCaption">ចុចលើសៀវភៅ ដើម្បីមើលព័ត៌មានលម្អិត · <b>${CAT.books.length} ក្បាល</b></div>
+ ${(()=>{const per=Math.ceil(CAT.books.length/3),rows=[];for(let i=0;i<CAT.books.length;i+=per)rows.push(CAT.books.slice(i,i+per));return rows.map(r=>`<div class="spineScroll" onscroll="spineLeave(true)"><div class="spineRow">${r.map(spineHTML).join('')}</div></div><div class="spinePlank"></div>`).join('')})()}
+ <div class="spineCaption">ចុចលើសៀវភៅ ដើម្បីមើលព័ត៌មានលម្អិត · អូសឆ្វេងស្តាំលើទូរស័ព្ទ · <b>${CAT.books.length} ក្បាល</b></div>
  </div></section><div id="spineTip" onmouseenter="clearTimeout(window._spineT)" onmouseleave="spineLeave()"></div>`}
 function spineShow(el,id){const b=CAT.books.find(x=>x.id===id),tip=$('#spineTip');if(!b||!tip)return;
  document.querySelectorAll('.spineRow .spine.active,.spineRow .spine.near').forEach(s=>{if(s!==el)s.classList.remove('active','near')});
